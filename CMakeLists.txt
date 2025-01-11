@@ -8,7 +8,12 @@ link_directories("${CMAKE_SOURCE_DIR}/external/mingw(CLion+VSC)/SDL2-2.26.0-alli
 
 add_executable(Isaac main.c
         map.c
-        map.h)
+        map.h
+        draw.c
+        draw.h
+        structs.h
+        input.c
+        input.h)
 target_link_libraries(Isaac PRIVATE
         mingw32
         SDL2main
