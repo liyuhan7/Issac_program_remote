@@ -13,7 +13,10 @@ add_executable(Isaac main.c
         draw.h
         structs.h
         input.c
-        input.h)
+        input.h
+        common.h
+        interface.h
+        interface.c)
 target_link_libraries(Isaac PRIVATE
         mingw32
         SDL2main
