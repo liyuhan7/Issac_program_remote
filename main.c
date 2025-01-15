@@ -1,5 +1,4 @@
 #include "common.h"
-#include "interface.h"
 
 #undef main
 
@@ -8,16 +7,17 @@ int main(void)
     SDL_Init(SDL_INIT_VIDEO);
     IMG_Init(IMG_INIT_JPG | IMG_INIT_PNG);
 
-    SDL_Window *window = SDL_CreateWindow("Mayi",INTERFACE_LOCATION_X , INTERFACE_LOCATION_Y, INTERFACE_WIDTH, INTERFACE_HEIGHT, SDL_WINDOW_SHOWN);
+    SDL_Window *window = SDL_CreateWindow("Mayi",WINDOW_LOCATION_X , WINDOW_LOCATION_Y, WINDOW_WIDTH, WINDOW_HEIGHT, SDL_WINDOW_SHOWN);
     SDL_Renderer *GlobalRenderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
 
-    Interface_Init(window, GlobalRenderer);
-    SDL_Event event;
+    InterfaceInit(window, GlobalRenderer);
+    SDL_Event EventStart;
+    bool IsStart = false;
     while (1)
     {
-        while (SDL_PollEvent(&event))
+        while (SDL_PollEvent(&EventStart))
         {
-            switch (event.type)
+            switch (EventStart.type)
             {
             case SDL_QUIT:
                 SDL_DestroyWindow(window);
@@ -26,15 +26,37 @@ int main(void)
                 SDL_Quit();
                 return 0;
             case SDL_KEYDOWN:
-                if (event.key.keysym.sym == SDLK_SPACE)
+                if (EventStart.key.keysym.sym == SDLK_SPACE)
                 {
-                    SDL_DestroyWindow(window);
-                    SDL_DestroyRenderer(GlobalRenderer);
-                    IMG_Quit();
-                    SDL_Quit();
-                    return 0;
+                    IsStart = true;
                 }
                 break;
+            default:
+                break;
+            }
+        }
+        SDL_Delay(5);
+        if (IsStart)break;
+    }
+    SDL_SetRenderDrawColor(GlobalRenderer, 0, 0, 0, 0xFF);
+    SDL_RenderClear(GlobalRenderer);
+    SDL_RenderPresent(GlobalRenderer);
+    Room *InitialRoom = CreateBeginningRoom();
+    LoadSquares(InitialRoom,GlobalRenderer);
+    LoadEntities(InitialRoom,GlobalRenderer);
+    SDL_Event op;
+    while (1)
+    {
+        while (SDL_PollEvent(&op))
+        {
+            switch (op.type)
+            {
+            case SDL_QUIT:
+                SDL_DestroyWindow(window);
+                SDL_DestroyRenderer(GlobalRenderer);
+                IMG_Quit();
+                SDL_Quit();
+                return 0;
             default:
                 break;
             }

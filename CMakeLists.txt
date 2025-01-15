@@ -16,7 +16,11 @@ add_executable(Isaac main.c
         input.h
         common.h
         interface.h
-        interface.c)
+        interface.c
+        player.c
+        player.h
+        entity.c
+        entity.h)
 target_link_libraries(Isaac PRIVATE
         mingw32
         SDL2main

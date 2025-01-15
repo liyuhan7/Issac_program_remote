@@ -6,6 +6,16 @@
 #define DRAW_H
 
 #include "common.h"
+#include "structs.h"
 
+void DrawInterfaceMayi(SDL_Renderer*);
+
+void DrawTittle(SDL_Window*,SDL_Renderer*);
+
+void DrawHintText(SDL_Window*,SDL_Renderer*);
+
+void DrawSquare(Square*,SDL_Renderer*);
+
+void DrawEntities(EntityList*,SDL_Renderer*);
 
 #endif //DRAW_H

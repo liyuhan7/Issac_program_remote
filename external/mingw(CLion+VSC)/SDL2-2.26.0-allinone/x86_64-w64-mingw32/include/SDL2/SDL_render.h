@@ -330,10 +330,10 @@ extern DECLSPEC int SDLCALL SDL_GetRendererOutputSize(SDL_Renderer * renderer,
  * \sa SDL_QueryTexture
  * \sa SDL_UpdateTexture
  */
-extern DECLSPEC SDL_Texture * SDLCALL SDL_CreateTexture(SDL_Renderer * renderer,
-                                                        Uint32 format,
-                                                        int access, int w,
-                                                        int h);
+extern DECLSPEC struct SDL_Texture* SDLCALL SDL_CreateTexture(SDL_Renderer* renderer,
+                                                              Uint32 format,
+                                                              int access, int w,
+                                                              int h);
 
 /**
  * Create a texture from an existing surface.
@@ -359,7 +359,7 @@ extern DECLSPEC SDL_Texture * SDLCALL SDL_CreateTexture(SDL_Renderer * renderer,
  * \sa SDL_DestroyTexture
  * \sa SDL_QueryTexture
  */
-extern DECLSPEC SDL_Texture * SDLCALL SDL_CreateTextureFromSurface(SDL_Renderer * renderer, SDL_Surface * surface);
+extern DECLSPEC struct SDL_Texture* SDLCALL SDL_CreateTextureFromSurface(SDL_Renderer* renderer, SDL_Surface* surface);
 
 /**
  * Query the attributes of a texture.
@@ -383,7 +383,7 @@ extern DECLSPEC SDL_Texture * SDLCALL SDL_CreateTextureFromSurface(SDL_Renderer 
  *
  * \sa SDL_CreateTexture
  */
-extern DECLSPEC int SDLCALL SDL_QueryTexture(SDL_Texture * texture,
+extern DECLSPEC int SDLCALL SDL_QueryTexture(struct SDL_Texture* texture,
                                              Uint32 * format, int *access,
                                              int *w, int *h);
 
@@ -411,7 +411,7 @@ extern DECLSPEC int SDLCALL SDL_QueryTexture(SDL_Texture * texture,
  * \sa SDL_GetTextureColorMod
  * \sa SDL_SetTextureAlphaMod
  */
-extern DECLSPEC int SDLCALL SDL_SetTextureColorMod(SDL_Texture * texture,
+extern DECLSPEC int SDLCALL SDL_SetTextureColorMod(struct SDL_Texture* texture,
                                                    Uint8 r, Uint8 g, Uint8 b);
 
 
@@ -430,7 +430,7 @@ extern DECLSPEC int SDLCALL SDL_SetTextureColorMod(SDL_Texture * texture,
  * \sa SDL_GetTextureAlphaMod
  * \sa SDL_SetTextureColorMod
  */
-extern DECLSPEC int SDLCALL SDL_GetTextureColorMod(SDL_Texture * texture,
+extern DECLSPEC int SDLCALL SDL_GetTextureColorMod(struct SDL_Texture* texture,
                                                    Uint8 * r, Uint8 * g,
                                                    Uint8 * b);
 
@@ -455,7 +455,7 @@ extern DECLSPEC int SDLCALL SDL_GetTextureColorMod(SDL_Texture * texture,
  * \sa SDL_GetTextureAlphaMod
  * \sa SDL_SetTextureColorMod
  */
-extern DECLSPEC int SDLCALL SDL_SetTextureAlphaMod(SDL_Texture * texture,
+extern DECLSPEC int SDLCALL SDL_SetTextureAlphaMod(struct SDL_Texture* texture,
                                                    Uint8 alpha);
 
 /**
@@ -471,7 +471,7 @@ extern DECLSPEC int SDLCALL SDL_SetTextureAlphaMod(SDL_Texture * texture,
  * \sa SDL_GetTextureColorMod
  * \sa SDL_SetTextureAlphaMod
  */
-extern DECLSPEC int SDLCALL SDL_GetTextureAlphaMod(SDL_Texture * texture,
+extern DECLSPEC int SDLCALL SDL_GetTextureAlphaMod(struct SDL_Texture* texture,
                                                    Uint8 * alpha);
 
 /**
@@ -490,7 +490,7 @@ extern DECLSPEC int SDLCALL SDL_GetTextureAlphaMod(SDL_Texture * texture,
  * \sa SDL_GetTextureBlendMode
  * \sa SDL_RenderCopy
  */
-extern DECLSPEC int SDLCALL SDL_SetTextureBlendMode(SDL_Texture * texture,
+extern DECLSPEC int SDLCALL SDL_SetTextureBlendMode(struct SDL_Texture* texture,
                                                     SDL_BlendMode blendMode);
 
 /**
@@ -505,7 +505,7 @@ extern DECLSPEC int SDLCALL SDL_SetTextureBlendMode(SDL_Texture * texture,
  *
  * \sa SDL_SetTextureBlendMode
  */
-extern DECLSPEC int SDLCALL SDL_GetTextureBlendMode(SDL_Texture * texture,
+extern DECLSPEC int SDLCALL SDL_GetTextureBlendMode(struct SDL_Texture* texture,
                                                     SDL_BlendMode *blendMode);
 
 /**
@@ -521,7 +521,7 @@ extern DECLSPEC int SDLCALL SDL_GetTextureBlendMode(SDL_Texture * texture,
  *
  * \sa SDL_GetTextureScaleMode
  */
-extern DECLSPEC int SDLCALL SDL_SetTextureScaleMode(SDL_Texture * texture,
+extern DECLSPEC int SDLCALL SDL_SetTextureScaleMode(struct SDL_Texture* texture,
                                                     SDL_ScaleMode scaleMode);
 
 /**
@@ -535,7 +535,7 @@ extern DECLSPEC int SDLCALL SDL_SetTextureScaleMode(SDL_Texture * texture,
  *
  * \sa SDL_SetTextureScaleMode
  */
-extern DECLSPEC int SDLCALL SDL_GetTextureScaleMode(SDL_Texture * texture,
+extern DECLSPEC int SDLCALL SDL_GetTextureScaleMode(struct SDL_Texture* texture,
                                                     SDL_ScaleMode *scaleMode);
 
 /**
@@ -549,7 +549,7 @@ extern DECLSPEC int SDLCALL SDL_GetTextureScaleMode(SDL_Texture * texture,
  *
  * \sa SDL_GetTextureUserData
  */
-extern DECLSPEC int SDLCALL SDL_SetTextureUserData(SDL_Texture * texture,
+extern DECLSPEC int SDLCALL SDL_SetTextureUserData(struct SDL_Texture* texture,
                                                    void *userdata);
 
 /**
@@ -563,7 +563,7 @@ extern DECLSPEC int SDLCALL SDL_SetTextureUserData(SDL_Texture * texture,
  *
  * \sa SDL_SetTextureUserData
  */
-extern DECLSPEC void * SDLCALL SDL_GetTextureUserData(SDL_Texture * texture);
+extern DECLSPEC void * SDLCALL SDL_GetTextureUserData(struct SDL_Texture* texture);
 
 /**
  * Update the given texture rectangle with new pixel data.
@@ -594,7 +594,7 @@ extern DECLSPEC void * SDLCALL SDL_GetTextureUserData(SDL_Texture * texture);
  * \sa SDL_LockTexture
  * \sa SDL_UnlockTexture
  */
-extern DECLSPEC int SDLCALL SDL_UpdateTexture(SDL_Texture * texture,
+extern DECLSPEC int SDLCALL SDL_UpdateTexture(struct SDL_Texture* texture,
                                               const SDL_Rect * rect,
                                               const void *pixels, int pitch);
 
@@ -625,7 +625,7 @@ extern DECLSPEC int SDLCALL SDL_UpdateTexture(SDL_Texture * texture,
  *
  * \sa SDL_UpdateTexture
  */
-extern DECLSPEC int SDLCALL SDL_UpdateYUVTexture(SDL_Texture * texture,
+extern DECLSPEC int SDLCALL SDL_UpdateYUVTexture(struct SDL_Texture* texture,
                                                  const SDL_Rect * rect,
                                                  const Uint8 *Yplane, int Ypitch,
                                                  const Uint8 *Uplane, int Upitch,
@@ -651,10 +651,10 @@ extern DECLSPEC int SDLCALL SDL_UpdateYUVTexture(SDL_Texture * texture,
  *
  * \since This function is available since SDL 2.0.16.
  */
-extern DECLSPEC int SDLCALL SDL_UpdateNVTexture(SDL_Texture * texture,
-                                                 const SDL_Rect * rect,
-                                                 const Uint8 *Yplane, int Ypitch,
-                                                 const Uint8 *UVplane, int UVpitch);
+extern DECLSPEC int SDLCALL SDL_UpdateNVTexture(struct SDL_Texture* texture,
+                                                const SDL_Rect * rect,
+                                                const Uint8 *Yplane, int Ypitch,
+                                                const Uint8 *UVplane, int UVpitch);
 
 /**
  * Lock a portion of the texture for **write-only** pixel access.
@@ -683,7 +683,7 @@ extern DECLSPEC int SDLCALL SDL_UpdateNVTexture(SDL_Texture * texture,
  *
  * \sa SDL_UnlockTexture
  */
-extern DECLSPEC int SDLCALL SDL_LockTexture(SDL_Texture * texture,
+extern DECLSPEC int SDLCALL SDL_LockTexture(struct SDL_Texture* texture,
                                             const SDL_Rect * rect,
                                             void **pixels, int *pitch);
 
@@ -719,9 +719,9 @@ extern DECLSPEC int SDLCALL SDL_LockTexture(SDL_Texture * texture,
  * \sa SDL_LockTexture
  * \sa SDL_UnlockTexture
  */
-extern DECLSPEC int SDLCALL SDL_LockTextureToSurface(SDL_Texture *texture,
-                                            const SDL_Rect *rect,
-                                            SDL_Surface **surface);
+extern DECLSPEC int SDLCALL SDL_LockTextureToSurface(struct SDL_Texture* texture,
+                                                     const SDL_Rect *rect,
+                                                     SDL_Surface **surface);
 
 /**
  * Unlock a texture, uploading the changes to video memory, if needed.
@@ -740,7 +740,7 @@ extern DECLSPEC int SDLCALL SDL_LockTextureToSurface(SDL_Texture *texture,
  *
  * \sa SDL_LockTexture
  */
-extern DECLSPEC void SDLCALL SDL_UnlockTexture(SDL_Texture * texture);
+extern DECLSPEC void SDLCALL SDL_UnlockTexture(struct SDL_Texture* texture);
 
 /**
  * Determine whether a renderer supports the use of render targets.
@@ -777,7 +777,7 @@ extern DECLSPEC SDL_bool SDLCALL SDL_RenderTargetSupported(SDL_Renderer *rendere
  * \sa SDL_GetRenderTarget
  */
 extern DECLSPEC int SDLCALL SDL_SetRenderTarget(SDL_Renderer *renderer,
-                                                SDL_Texture *texture);
+                                                struct SDL_Texture* texture);
 
 /**
  * Get the current render target.
@@ -792,7 +792,7 @@ extern DECLSPEC int SDLCALL SDL_SetRenderTarget(SDL_Renderer *renderer,
  *
  * \sa SDL_SetRenderTarget
  */
-extern DECLSPEC SDL_Texture * SDLCALL SDL_GetRenderTarget(SDL_Renderer *renderer);
+extern DECLSPEC struct SDL_Texture* SDLCALL SDL_GetRenderTarget(SDL_Renderer* renderer);
 
 /**
  * Set a device independent resolution for rendering.
@@ -1407,7 +1407,7 @@ extern DECLSPEC int SDLCALL SDL_RenderFillRects(SDL_Renderer * renderer,
  * \sa SDL_SetTextureColorMod
  */
 extern DECLSPEC int SDLCALL SDL_RenderCopy(SDL_Renderer * renderer,
-                                           SDL_Texture * texture,
+                                           struct SDL_Texture* texture,
                                            const SDL_Rect * srcrect,
                                            const SDL_Rect * dstrect);
 
@@ -1451,7 +1451,7 @@ extern DECLSPEC int SDLCALL SDL_RenderCopy(SDL_Renderer * renderer,
  * \sa SDL_SetTextureColorMod
  */
 extern DECLSPEC int SDLCALL SDL_RenderCopyEx(SDL_Renderer * renderer,
-                                           SDL_Texture * texture,
+                                             struct SDL_Texture* texture,
                                            const SDL_Rect * srcrect,
                                            const SDL_Rect * dstrect,
                                            const double angle,
@@ -1588,7 +1588,7 @@ extern DECLSPEC int SDLCALL SDL_RenderFillRectsF(SDL_Renderer * renderer,
  * \since This function is available since SDL 2.0.10.
  */
 extern DECLSPEC int SDLCALL SDL_RenderCopyF(SDL_Renderer * renderer,
-                                            SDL_Texture * texture,
+                                            struct SDL_Texture* texture,
                                             const SDL_Rect * srcrect,
                                             const SDL_FRect * dstrect);
 
@@ -1614,7 +1614,7 @@ extern DECLSPEC int SDLCALL SDL_RenderCopyF(SDL_Renderer * renderer,
  * \since This function is available since SDL 2.0.10.
  */
 extern DECLSPEC int SDLCALL SDL_RenderCopyExF(SDL_Renderer * renderer,
-                                            SDL_Texture * texture,
+                                              struct SDL_Texture* texture,
                                             const SDL_Rect * srcrect,
                                             const SDL_FRect * dstrect,
                                             const double angle,
@@ -1642,7 +1642,7 @@ extern DECLSPEC int SDLCALL SDL_RenderCopyExF(SDL_Renderer * renderer,
  * \sa SDL_Vertex
  */
 extern DECLSPEC int SDLCALL SDL_RenderGeometry(SDL_Renderer *renderer,
-                                               SDL_Texture *texture,
+                                               struct SDL_Texture* texture,
                                                const SDL_Vertex *vertices, int num_vertices,
                                                const int *indices, int num_indices);
 
@@ -1672,7 +1672,7 @@ extern DECLSPEC int SDLCALL SDL_RenderGeometry(SDL_Renderer *renderer,
  * \sa SDL_Vertex
  */
 extern DECLSPEC int SDLCALL SDL_RenderGeometryRaw(SDL_Renderer *renderer,
-                                               SDL_Texture *texture,
+                                                  struct SDL_Texture* texture,
                                                const float *xy, int xy_stride,
                                                const SDL_Color *color, int color_stride,
                                                const float *uv, int uv_stride,
@@ -1760,7 +1760,7 @@ extern DECLSPEC void SDLCALL SDL_RenderPresent(SDL_Renderer * renderer);
  * \sa SDL_CreateTexture
  * \sa SDL_CreateTextureFromSurface
  */
-extern DECLSPEC void SDLCALL SDL_DestroyTexture(SDL_Texture * texture);
+extern DECLSPEC void SDLCALL SDL_DestroyTexture(struct SDL_Texture* texture);
 
 /**
  * Destroy the rendering context for a window and free associated textures.
@@ -1843,7 +1843,7 @@ extern DECLSPEC int SDLCALL SDL_RenderFlush(SDL_Renderer * renderer);
  * \sa SDL_GL_MakeCurrent
  * \sa SDL_GL_UnbindTexture
  */
-extern DECLSPEC int SDLCALL SDL_GL_BindTexture(SDL_Texture *texture, float *texw, float *texh);
+extern DECLSPEC int SDLCALL SDL_GL_BindTexture(struct SDL_Texture* texture, float *texw, float *texh);
 
 /**
  * Unbind an OpenGL/ES/ES2 texture from the current context.
@@ -1858,7 +1858,7 @@ extern DECLSPEC int SDLCALL SDL_GL_BindTexture(SDL_Texture *texture, float *texw
  * \sa SDL_GL_BindTexture
  * \sa SDL_GL_MakeCurrent
  */
-extern DECLSPEC int SDLCALL SDL_GL_UnbindTexture(SDL_Texture *texture);
+extern DECLSPEC int SDLCALL SDL_GL_UnbindTexture(struct SDL_Texture* texture);
 
 /**
  * Get the CAMetalLayer associated with the given Metal renderer.
