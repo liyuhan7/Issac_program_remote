@@ -13,5 +13,7 @@ void AppendEntity(EntityList*, Entity*);
 
 Entity* CreateEntity(EntityType);
 
+void FreeEntity(EntityList*);
+
 
 #endif //ENTITY_H

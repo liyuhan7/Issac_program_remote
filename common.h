@@ -10,7 +10,7 @@
 #define WINDOW_HEIGHT 640
 #define WINDOW_LOCATION_X 240
 #define WINDOW_LOCATION_Y 120
-#define FPS 60
+#define FPS 120
 #define FRAME_DELAY (int)1000/FPS
 
 #define MIN(a,b) (((a)<(b))?(a):(b))
@@ -29,5 +29,7 @@
 #include "structs.h"
 #include "player.h"
 #include "entity.h"
+
+
 
 #endif //COMMON_H

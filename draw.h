@@ -18,4 +18,6 @@ void DrawSquare(Square*,SDL_Renderer*);
 
 void DrawEntities(EntityList*,SDL_Renderer*);
 
+void DrawPlayerIcon(SDL_Renderer*,Entity*);
+
 #endif //DRAW_H

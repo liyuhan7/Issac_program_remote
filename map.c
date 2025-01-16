@@ -73,3 +73,13 @@ Room* CreateInitialRoom(Room* room)
     AppendEntity(&(room->entities),InitPlayer());
     return room;
 }
+void FreeRoom(Room* room)
+{
+    FreeEntity(&(room->entities));
+    for (int i = 0 ; i < room->RoomHeight ; i++)
+    {
+        free(room->Squares[i]);
+    }
+    free(room->Squares);
+    free(room);
+}

@@ -8,6 +8,7 @@ Entity* InitPlayer()
 bool JudgeLocationValid(Room* room,Entity* player)
 {
     return player->x>=1*SQUARE_SIZE && player->x<=(room->RoomWidth-2)*SQUARE_SIZE && player->y>=1*SQUARE_SIZE && player->y<=(room->RoomHeight-2)*SQUARE_SIZE;
+    //TODO
 }
 
 void MovePlayer(Room* room,Entity* player,int dx, int dy)
@@ -41,10 +42,12 @@ void DoPlayer(Room* room,Entity* player,SDL_Event* op,Uint32* DeltaTime,bool* Is
                 }
                 if (scancode == SDL_SCANCODE_D)
                 {
+                    player->surface = IMG_Load("./external/image/Mayi_right.png");
                     MovePlayer(room,player,10,0);
                 }
                 if (scancode == SDL_SCANCODE_A)
                 {
+                    player->surface = IMG_Load("./external/image/Mayi_left.png");
                     MovePlayer(room,player,-10,0);
                 }
             }else if (op->type == SDL_QUIT)

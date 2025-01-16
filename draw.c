@@ -5,7 +5,7 @@
 
 void DrawInterfaceMayi(SDL_Renderer* renderer)
 {
-    SDL_Surface *SurfaceMayi =  IMG_Load("./external/image/Mayi.png");
+    SDL_Surface *SurfaceMayi =  IMG_Load("./external/image/Mayi_left.png");
     SDL_Texture *TextureMayi = SDL_CreateTextureFromSurface(renderer, SurfaceMayi);
     SDL_Rect RectMayi = {.x=420, .y=300, .w=120, .h=120};
     SDL_RenderCopy(renderer, TextureMayi, NULL, &RectMayi);
@@ -47,6 +47,7 @@ void DrawSquare(Square* square,SDL_Renderer* renderer)
     SDL_Texture* texture = SDL_CreateTextureFromSurface(renderer, square->surface);
     SDL_Rect RectSquare = {.x=ROOM_RENDER_X+square->x*SQUARE_SIZE, .y=ROOM_RENDER_Y+square->y*SQUARE_SIZE, .w=SQUARE_SIZE, .h=SQUARE_SIZE};
     SDL_RenderCopy(renderer, texture, NULL, &RectSquare);
+    SDL_DestroyTexture(texture);
 }
 
 void DrawEntities(EntityList* entities,SDL_Renderer* renderer)
@@ -57,6 +58,39 @@ void DrawEntities(EntityList* entities,SDL_Renderer* renderer)
         SDL_Texture* texture = SDL_CreateTextureFromSurface(renderer, entity->surface);
         SDL_Rect RectSquare = {.x=ROOM_RENDER_X+entity->x, .y=ROOM_RENDER_Y+entity->y, .w=SQUARE_SIZE, .h=SQUARE_SIZE};
         SDL_RenderCopy(renderer, texture, NULL, &RectSquare);
+        SDL_DestroyTexture(texture);
         entity = entity->next;
     }
+}
+void DrawPlayerIcon(SDL_Renderer* renderer,Entity* player)
+{
+    SDL_Surface *SurfacePlayer = player->surface;
+    SDL_Texture *TexturePlayer = SDL_CreateTextureFromSurface(renderer, SurfacePlayer);
+    SDL_Rect RectPlayer = {.x = ROOM_RENDER_X-SQUARE_SIZE*6/5,.y = 20,.w = SQUARE_SIZE,.h=SQUARE_SIZE};
+    SDL_RenderCopy(renderer, TexturePlayer, NULL, &RectPlayer);
+    SDL_DestroyTexture(TexturePlayer);
+
+    for (int i = 0 ; i < player->hp_max ; i+=2)
+    {
+        SDL_Surface* Surface = NULL;
+        if (i < player->hp)
+        {
+            if (player->hp - i >= 2)
+            {
+                Surface = IMG_Load("./external/image/full_hp.png");
+            }else if (player->hp - i == 1)
+            {
+                Surface = IMG_Load("./external/image/half_hp.png");
+            }
+        }else
+        {
+            Surface = IMG_Load("./external/image/spare_hp.png");
+        }
+        SDL_Texture* Texture = SDL_CreateTextureFromSurface(renderer, Surface);
+        SDL_Rect rect = {.x = ROOM_RENDER_X+i/2*30,.y = 20,.w = 30,.h = 30};
+        SDL_RenderCopy(renderer, Texture, NULL, &rect);
+        SDL_DestroyTexture(Texture);
+        SDL_FreeSurface(Surface);
+    }
+
 }

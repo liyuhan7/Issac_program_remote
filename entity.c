@@ -37,7 +37,7 @@ Entity* CreateEntity(EntityType type)
             entity->x = 7*SQUARE_SIZE;
             entity->y = 4*SQUARE_SIZE;
             entity->IsMoveable = true;
-            entity->MoveSpeed = 5;
+            entity->MoveSpeed = 1;
             entity->MoveWay = Straight;
             entity->IsLive = true;
             entity->hp_max = 6;
@@ -48,8 +48,20 @@ Entity* CreateEntity(EntityType type)
             entity->HurtValue = 0;
             entity->HaveShield = false;
             entity->ShieldValue = 0;
-            entity->surface = IMG_Load("./external/image/Mayi.png");
+            entity->surface = IMG_Load("./external/image/Mayi_left.png");
         }
         return entity;
+    }
+}
+
+void FreeEntity(EntityList* entities)
+{
+    Entity* entity = entities->head;
+    while(entity != NULL)
+    {
+        Entity* temp = entity;
+        entity = entity->next;
+        SDL_FreeSurface(temp->surface);
+        free(temp);
     }
 }

@@ -14,7 +14,6 @@ int main(void)
     SDL_Event EventStart;
     bool IsStart = false;
     Uint32 frameStart, frameTime;
-    SDL_Event EventClose;
     while (!IsStart)
     {
         frameStart = SDL_GetTicks();
@@ -43,9 +42,6 @@ int main(void)
             SDL_Delay(FRAME_DELAY - frameTime);
         };
     }
-    SDL_SetRenderDrawColor(GlobalRenderer, 0, 0, 0, 0xFF);
-    SDL_RenderClear(GlobalRenderer);
-    SDL_RenderPresent(GlobalRenderer);
     Room *InitialRoom = CreateBeginningRoom();
     SDL_Event op;
     Uint32 DeltaTime = 0;
@@ -54,9 +50,12 @@ int main(void)
     {
         frameStart = SDL_GetTicks();
         DeltaTime++;
+        SDL_SetRenderDrawColor(GlobalRenderer, 0, 0, 0, 0xFF);
+        SDL_RenderClear(GlobalRenderer);
         LoadSquares(InitialRoom,GlobalRenderer);
         LoadEntities(InitialRoom,GlobalRenderer);
         DoPlayer(InitialRoom,InitialRoom->entities.head,&op,&DeltaTime,&running);
+        DrawPlayerIcon(GlobalRenderer,InitialRoom->entities.head);
         SDL_RenderPresent(GlobalRenderer);
         frameTime = SDL_GetTicks() - frameStart;
         if (frameTime < FRAME_DELAY) {
@@ -64,6 +63,7 @@ int main(void)
         }
     }
     //TO DO free room and entity
+    FreeRoom(InitialRoom);
     SDL_DestroyWindow(window);
     SDL_DestroyRenderer(GlobalRenderer);
     IMG_Quit();
