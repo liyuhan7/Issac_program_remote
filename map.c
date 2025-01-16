@@ -32,13 +32,11 @@ void LoadSquares(Room* room,SDL_Renderer* renderer)
 void LoadEntities(Room* room,SDL_Renderer* renderer)
 {
     if (room == NULL) return;
-    EntityList entities;
     if (room->type == InitialRoom)
     {
-        Entity* Player = CreateEntity(player);
-        AppendEntity(&entities,Player);
+
     }
-    DrawEntities(&entities,renderer);
+    DrawEntities(&(room->entities),renderer);
 }
 
 
@@ -72,5 +70,6 @@ Room* CreateInitialRoom(Room* room)
             room->Squares[i][j].y = i;
         }
     }
+    AppendEntity(&(room->entities),InitPlayer());
     return room;
 }

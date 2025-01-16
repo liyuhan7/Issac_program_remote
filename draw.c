@@ -45,9 +45,8 @@ void DrawHintText(SDL_Window *window,SDL_Renderer* renderer)
 void DrawSquare(Square* square,SDL_Renderer* renderer)
 {
     SDL_Texture* texture = SDL_CreateTextureFromSurface(renderer, square->surface);
-    SDL_Rect RectSquare = {.x=ROOM_LOCATION_X+square->x*60, .y=ROOM_LOCATION_Y+square->y*60, .w=60, .h=60};
+    SDL_Rect RectSquare = {.x=ROOM_RENDER_X+square->x*SQUARE_SIZE, .y=ROOM_RENDER_Y+square->y*SQUARE_SIZE, .w=SQUARE_SIZE, .h=SQUARE_SIZE};
     SDL_RenderCopy(renderer, texture, NULL, &RectSquare);
-    SDL_RenderPresent(renderer);
 }
 
 void DrawEntities(EntityList* entities,SDL_Renderer* renderer)
@@ -56,9 +55,8 @@ void DrawEntities(EntityList* entities,SDL_Renderer* renderer)
     while(entity != NULL)
     {
         SDL_Texture* texture = SDL_CreateTextureFromSurface(renderer, entity->surface);
-        SDL_Rect RectSquare = {.x=ROOM_LOCATION_X+entity->x*60, .y=ROOM_LOCATION_Y+entity->y*60, .w=60, .h=60};
+        SDL_Rect RectSquare = {.x=ROOM_RENDER_X+entity->x, .y=ROOM_RENDER_Y+entity->y, .w=SQUARE_SIZE, .h=SQUARE_SIZE};
         SDL_RenderCopy(renderer, texture, NULL, &RectSquare);
-        SDL_RenderPresent(renderer);
         entity = entity->next;
     }
 }

@@ -5,13 +5,6 @@
 #ifndef STRUCTS_H
 #define STRUCTS_H
 
-typedef enum
-{
-    left,
-    right,
-    center,
-    KindsOfFacing
-}Facing;
 
 typedef enum
 {
@@ -41,9 +34,8 @@ typedef enum
 }SquareType;
 
 typedef struct entity {
-    double x;
-    double y;
-    Facing facing;
+    int x;
+    int y;
     bool IsMoveable;
     MoveWay MoveWay;
     unsigned int MoveSpeed;

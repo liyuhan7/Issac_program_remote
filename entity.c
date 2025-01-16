@@ -34,9 +34,8 @@ Entity* CreateEntity(EntityType type)
     {
         if (type == player)
         {
-            entity->x = 8.0;
-            entity->y = 5.5;
-            entity->facing = center;
+            entity->x = 7*SQUARE_SIZE;
+            entity->y = 4*SQUARE_SIZE;
             entity->IsMoveable = true;
             entity->MoveSpeed = 5;
             entity->MoveWay = Straight;

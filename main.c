@@ -2,6 +2,7 @@
 
 #undef main
 
+
 int main(void)
 {
     SDL_Init(SDL_INIT_VIDEO);
@@ -9,12 +10,14 @@ int main(void)
 
     SDL_Window *window = SDL_CreateWindow("Mayi",WINDOW_LOCATION_X , WINDOW_LOCATION_Y, WINDOW_WIDTH, WINDOW_HEIGHT, SDL_WINDOW_SHOWN);
     SDL_Renderer *GlobalRenderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
-
     InterfaceInit(window, GlobalRenderer);
     SDL_Event EventStart;
     bool IsStart = false;
-    while (1)
+    Uint32 frameStart, frameTime;
+    SDL_Event EventClose;
+    while (!IsStart)
     {
+        frameStart = SDL_GetTicks();
         while (SDL_PollEvent(&EventStart))
         {
             switch (EventStart.type)
@@ -35,35 +38,32 @@ int main(void)
                 break;
             }
         }
-        SDL_Delay(5);
-        if (IsStart)break;
+        frameTime = SDL_GetTicks() - frameStart;
+        if (frameTime < FRAME_DELAY) {
+            SDL_Delay(FRAME_DELAY - frameTime);
+        };
     }
     SDL_SetRenderDrawColor(GlobalRenderer, 0, 0, 0, 0xFF);
     SDL_RenderClear(GlobalRenderer);
     SDL_RenderPresent(GlobalRenderer);
     Room *InitialRoom = CreateBeginningRoom();
-    LoadSquares(InitialRoom,GlobalRenderer);
-    LoadEntities(InitialRoom,GlobalRenderer);
     SDL_Event op;
-    while (1)
+    Uint32 DeltaTime = 0;
+    bool running = true;
+    while (running)
     {
-        while (SDL_PollEvent(&op))
-        {
-            switch (op.type)
-            {
-            case SDL_QUIT:
-                SDL_DestroyWindow(window);
-                SDL_DestroyRenderer(GlobalRenderer);
-                IMG_Quit();
-                SDL_Quit();
-                return 0;
-            default:
-                break;
-            }
+        frameStart = SDL_GetTicks();
+        DeltaTime++;
+        LoadSquares(InitialRoom,GlobalRenderer);
+        LoadEntities(InitialRoom,GlobalRenderer);
+        DoPlayer(InitialRoom,InitialRoom->entities.head,&op,&DeltaTime,&running);
+        SDL_RenderPresent(GlobalRenderer);
+        frameTime = SDL_GetTicks() - frameStart;
+        if (frameTime < FRAME_DELAY) {
+            SDL_Delay(FRAME_DELAY - frameTime);
         }
-        SDL_Delay(5);
     }
-
+    //TO DO free room and entity
     SDL_DestroyWindow(window);
     SDL_DestroyRenderer(GlobalRenderer);
     IMG_Quit();
