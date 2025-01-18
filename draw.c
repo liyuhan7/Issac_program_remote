@@ -3,6 +3,8 @@
 //
 #include "common.h"
 
+extern int InvincibleTime;
+
 void DrawInterfaceMayi(SDL_Renderer* renderer)
 {
     SDL_Surface *SurfaceMayi =  IMG_Load("./external/image/Mayi_left.png");
@@ -55,8 +57,14 @@ void DrawEntities(EntityList* entities,SDL_Renderer* renderer)
     Entity* entity = entities->head;
     while(entity != NULL)
     {
+        if (entity == entities->head && entity->IsInvincible)
+        {
+            DrawInvincible(renderer, entity);
+            entity = entity->next;
+            continue;
+        }
         SDL_Texture* texture = SDL_CreateTextureFromSurface(renderer, entity->surface);
-        SDL_Rect RectSquare = {.x=ROOM_RENDER_X+entity->x, .y=ROOM_RENDER_Y+entity->y, .w=SQUARE_SIZE, .h=SQUARE_SIZE};
+        SDL_Rect RectSquare = {.x=ROOM_RENDER_X+entity->x, .y=ROOM_RENDER_Y+entity->y, .w=entity->w, .h=entity->h};
         SDL_RenderCopy(renderer, texture, NULL, &RectSquare);
         SDL_DestroyTexture(texture);
         entity = entity->next;
@@ -91,6 +99,21 @@ void DrawPlayerIcon(SDL_Renderer* renderer,Entity* player)
         SDL_RenderCopy(renderer, Texture, NULL, &rect);
         SDL_DestroyTexture(Texture);
         SDL_FreeSurface(Surface);
+    }
+}
+
+void DrawInvincible(SDL_Renderer* renderer,Entity* player)
+{
+    if (InvincibleTime % 10)
+    {
+        SDL_Texture* texture = SDL_CreateTextureFromSurface(renderer, player->surface);
+        SDL_Rect RectSquare = {.x=ROOM_RENDER_X+player->x, .y=ROOM_RENDER_Y+player->y, .w=player->w, .h=player->h};
+        SDL_RenderCopy(renderer, texture, NULL, &RectSquare);
+        SDL_DestroyTexture(texture);
+        InvincibleTime--;
+    }else
+    {
+        InvincibleTime--;
     }
 
 }

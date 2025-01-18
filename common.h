@@ -1,7 +1,7 @@
 //
 // Created by 24125 on 25-1-11.
 //
-
+#pragma once
 
 #ifndef COMMON_H
 #define COMMON_H

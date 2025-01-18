@@ -24,4 +24,14 @@ void LoadEntities(Room*,SDL_Renderer*);
 
 void FreeRoom(Room*);
 
+void DoEntity(Room*);
+
+void MoveEntity(Room*,Entity*);
+
+bool JudgeCrash(Entity*, Entity*);
+
+void DetectPlayer(Room* room);
+
+void DetectEntity(Room* room);
+
 #endif //MAP_H

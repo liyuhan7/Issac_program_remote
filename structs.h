@@ -8,6 +8,15 @@
 
 typedef enum
 {
+    U,
+    D,
+    L,
+    R,
+    C
+}Vector;
+
+typedef enum
+{
     Straight,
     KindsOfMoveWay
 }MoveWay;
@@ -33,34 +42,49 @@ typedef enum
     KindsOfSquare
 }SquareType;
 
-typedef struct entity {
-    int x;
-    int y;
-    bool IsMoveable;
-    MoveWay MoveWay;
-    unsigned int MoveSpeed;
-    bool CanShoot;
-    unsigned int ShootSpeed;
-    bool IsLive;
-    unsigned int hp;
-    unsigned int hp_max;
-    bool CanHurt;
-    unsigned int HurtValue;
-    bool HaveShield;
-    unsigned int ShieldValue;
-    SDL_Surface* surface;
-    struct entity *next;
-}Entity;
-
 typedef enum
 {
     player,
-    enemy,
+    monster,
     boss,
     barrier,
     tool,
+    buffet,
     kindsOfEntities
 }EntityType;
+
+typedef struct entity {
+    EntityType type;
+    unsigned long long ID;
+    int x;
+    int y;
+    int w;
+    int h;
+    Vector facing;
+    bool IsMoveable;
+    MoveWay MoveWay;
+    int MoveSpeed;
+    int MoveDelay;
+    bool CanShoot;
+    Vector ShootVector;
+    int ShootSpeed;
+    int ShootDelay;
+    int MoveDistance;
+    bool IsLive;
+    int hp;
+    int hp_max;
+    bool IsInvincible;
+    bool CanHurt;
+    int HurtValue;
+    bool HaveShield;
+    int ShieldValue;
+    bool IsTemporary;
+    int DelayTime;
+    SDL_Surface* surface;
+    struct entity *next;
+    struct entity *prev;
+}Entity;
+
 
 typedef struct entity_list
 {
@@ -76,8 +100,6 @@ typedef struct
     bool IsReach;
     SDL_Surface* surface;
 }Square;
-
-
 
 typedef struct ROOM
 {

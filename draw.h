@@ -20,4 +20,6 @@ void DrawEntities(EntityList*,SDL_Renderer*);
 
 void DrawPlayerIcon(SDL_Renderer*,Entity*);
 
+void  DrawInvincible(SDL_Renderer*,Entity*);
+
 #endif //DRAW_H

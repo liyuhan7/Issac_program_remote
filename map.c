@@ -1,6 +1,9 @@
 
 #include "common.h"
 
+extern int InvincibleTime;
+extern bool IsRunning;
+
 Room* CreateBeginningRoom()
 {
     Room *room = (Room*)calloc(1,sizeof(Room));
@@ -70,9 +73,53 @@ Room* CreateInitialRoom(Room* room)
             room->Squares[i][j].y = i;
         }
     }
-    AppendEntity(&(room->entities),InitPlayer());
+    AppendEntity(&(room->entities),InitPlayer(room));
+    AppendEntity(&(room->entities),CreateEntity(monster,room));
     return room;
 }
+
+void DoEntity(Room* room)
+{
+    Entity* target = room->entities.head->next;
+    while (target != NULL)
+    {
+        MoveEntity(room,target);
+        if (target->type == buffet)
+        {
+            if (target->DelayTime == 0)
+            {
+                RemoveEntity(&(room->entities),QueryEntity(&(room->entities),target->ID));
+            }
+            target->DelayTime--;
+        }
+        target = target->next;
+    }
+}
+
+void MoveEntity(Room* room,Entity* target)
+{
+    if (target->MoveWay == Straight)
+    {
+        if (target->facing == U)
+        {
+            target->y -= target->MoveDistance;
+            if (!JudgeLocationValid(room,target))target->DelayTime = 0;
+        }else if (target->facing == D)
+        {
+            target->y += target->MoveDistance;
+            if (!JudgeLocationValid(room,target))target->DelayTime = 0;
+        }else if (target->facing == L)
+        {
+            target->x -= target->MoveDistance;
+            if (!JudgeLocationValid(room,target))target->DelayTime = 0;
+        }else if (target->facing == R)
+        {
+            target->x += target->MoveDistance;
+            if (!JudgeLocationValid(room,target))target->DelayTime = 0;
+        }
+    }
+}
+
 void FreeRoom(Room* room)
 {
     FreeEntity(&(room->entities));
@@ -83,3 +130,44 @@ void FreeRoom(Room* room)
     free(room->Squares);
     free(room);
 }
+
+void DetectEntity(Room* room)
+{
+    DetectPlayer(room);
+}
+
+bool JudgeCrash(Entity* a, Entity* b)
+{
+    if (a->x < b->x + b->w && a->x + a->w > b->x && a->y < b->y + b->h && a->y + a->h && b->y) {
+        return true;
+    }
+    return false;
+}
+
+void DetectPlayer(Room* room)
+{
+    Entity* player = room->entities.head;
+    Entity* TargetEntity = player->next;
+    while (TargetEntity != NULL)
+    {
+        if (JudgeCrash(player,TargetEntity))
+        {
+            if (!player->IsInvincible)
+            {
+                if (TargetEntity->CanHurt)
+                {
+                    player->hp -= TargetEntity->HurtValue;
+                    player->IsInvincible = true;
+                    InvincibleTime = 120;
+                    if (player->hp <= 0)
+                    {
+                        IsRunning = false;
+                    }
+                }
+            }
+        }
+        TargetEntity = TargetEntity->next;
+    }
+    if (InvincibleTime == 0)player->IsInvincible = false;
+}
+
