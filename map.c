@@ -80,7 +80,7 @@ Room* CreateInitialRoom(Room* room)
 
 void DoEntity(Room* room)
 {
-    Entity* target = room->entities.head->next;
+    Entity* target = room->entities.head;
     while (target != NULL)
     {
         MoveEntity(room,target);
@@ -98,25 +98,13 @@ void DoEntity(Room* room)
 
 void MoveEntity(Room* room,Entity* target)
 {
-    if (target->MoveWay == Straight)
+    if (target->type == player )
     {
-        if (target->facing == U)
-        {
-            target->y -= target->MoveDistance;
-            if (!JudgeLocationValid(room,target))target->DelayTime = 0;
-        }else if (target->facing == D)
-        {
-            target->y += target->MoveDistance;
-            if (!JudgeLocationValid(room,target))target->DelayTime = 0;
-        }else if (target->facing == L)
-        {
-            target->x -= target->MoveDistance;
-            if (!JudgeLocationValid(room,target))target->DelayTime = 0;
-        }else if (target->facing == R)
-        {
-            target->x += target->MoveDistance;
-            if (!JudgeLocationValid(room,target))target->DelayTime = 0;
-        }
+        MovePlayer(room,target);
+    }
+    else if (target->type == buffet )
+    {
+        MoveBuffet(room,target);
     }
 }
 
@@ -138,7 +126,7 @@ void DetectEntity(Room* room)
 
 bool JudgeCrash(Entity* a, Entity* b)
 {
-    if (a->x < b->x + b->w && a->x + a->w > b->x && a->y < b->y + b->h && a->y + a->h && b->y) {
+    if (a->x < b->x + b->w && a->x + a->w > b->x && a->y < b->y + b->h && a->y + a->h > b->y) {
         return true;
     }
     return false;
@@ -171,3 +159,76 @@ void DetectPlayer(Room* room)
     if (InvincibleTime == 0)player->IsInvincible = false;
 }
 
+void MovePlayer(Room* room,Entity* target)
+{
+    if (target->vx == 0 && target->vy == 0 && target->ax == 0 &&target->ay == 0)return;
+    if (target->MoveWay == Straight)
+    {
+        if (target->ax == 0)
+        {
+            if (target->vx < 0)
+            {
+                target->vx += ACC_SPEED;
+            }else if (target->vx > 0)
+            {
+                target->vx -= ACC_SPEED;
+            }
+        }else
+        {
+            if (ABS(target->vx) < target->MoveSpeedLimit)
+            {
+                target->vx += target->ax;
+            }
+        }
+        if (target->ay == 0)
+        {
+            if (target->vy < 0)
+            {
+                target->vy += ACC_SPEED;
+            }else if (target->vy > 0)
+            {
+                target->vy -= ACC_SPEED;
+            }
+        }else
+        {
+            if (ABS(target->vy) < target->MoveSpeedLimit)
+            {
+                target->vy += target->ay;
+            }
+        }
+        target->x += target->vx;
+        target->y += target->vy;
+        if (!JudgeLocationValid(room,target))
+        {
+            target->x -= target->vx;
+            target->y -= target->vy;
+        }
+        target->ax = 0;
+        target->ay = 0;
+    }
+}
+
+void MoveBuffet(Room* room,Entity* target)
+{
+    if (target->MoveWay == Straight)
+    {
+        target->x += target->vx;
+        target->y += target->vy;
+        if (!JudgeLocationValid(room,target))
+        {
+            target->DelayTime = 0;
+        }
+    }
+}
+
+void IsLimitValue(int *value, const int limit)
+{
+    if (ABS(*value) < limit)return;
+    if (*value > 0)
+    {
+        *value = limit;
+    }else
+    {
+        *value = -limit;
+    }
+}

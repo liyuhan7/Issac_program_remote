@@ -30,8 +30,14 @@ void MoveEntity(Room*,Entity*);
 
 bool JudgeCrash(Entity*, Entity*);
 
-void DetectPlayer(Room* room);
+void DetectPlayer(Room*);
 
-void DetectEntity(Room* room);
+void DetectEntity(Room*);
+
+void MovePlayer(Room*,Entity*);
+
+void MoveBuffet(Room*,Entity*);
+
+void IsLimitValue(int*,const int);
 
 #endif //MAP_H

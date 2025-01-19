@@ -115,5 +115,4 @@ void DrawInvincible(SDL_Renderer* renderer,Entity* player)
     {
         InvincibleTime--;
     }
-
 }

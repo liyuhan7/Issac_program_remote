@@ -105,9 +105,7 @@ void CreatePlayer(Entity* entity)
     entity->h = SQUARE_SIZE;
     entity->facing = C;
     entity->IsMoveable = true;
-    entity->MoveSpeed = 2;
-    entity->MoveDistance = 10;
-    entity->MoveDelay = 2;
+    entity->MoveSpeedLimit = 10;
     entity->MoveWay = Straight;
     entity->IsLive = true;
     entity->hp_max = 6;
@@ -128,30 +126,37 @@ void CreateBuffet(Room* room,Entity* buffet)
     Entity* player = room->entities.head;
     buffet->w = SQUARE_SIZE/5;
     buffet->h = SQUARE_SIZE/5;
+    buffet->MoveSpeedLimit = 10;
+    buffet->MoveWay = Straight;
     switch(player->ShootVector)
     {
     case U:
         buffet->x = player->x+(player->w-buffet->w)/2;
         buffet->y = player->y-buffet->h;
+        buffet->vy = -buffet->MoveSpeedLimit;
         break;
     case D:
         buffet->x = player->x+(player->w-buffet->w)/2;;
         buffet->y = player->y+player->h;
+        buffet->vy = buffet->MoveSpeedLimit;
         break;
     case L:
         buffet->x = player->x-buffet->w;;
         buffet->y = player->y+(player->h-buffet->h)/2;
+        buffet->vx = -buffet->MoveSpeedLimit;
         break;
     case R:
         buffet->x = player->x+player->w;;
         buffet->y = player->y+(player->w-buffet->w)/2;
+        buffet->vx = buffet->MoveSpeedLimit;
         break;
     }
+    buffet->vx += room->entities.head->vx;
+    IsLimitValue(&buffet->vx,buffet->MoveSpeedLimit);
+    IsLimitValue(&buffet->vy,buffet->MoveSpeedLimit);
+    buffet->vy += room->entities.head->vy;
     buffet->facing = room->entities.head->ShootVector;
     buffet->IsMoveable = true;
-    buffet->MoveSpeed = 1;
-    buffet->MoveDistance = 5;
-    buffet->MoveWay = Straight;
     buffet->IsTemporary = true;
     buffet->DelayTime = 40;
     buffet->CanHurt = true;

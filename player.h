@@ -12,7 +12,7 @@ Entity* InitPlayer(Room*);
 
 void DoPlayer(Room*,Entity*);
 
-void MovePlayer(Room*,Entity*);
+void ToMovePlayer(Room*,Entity*);
 
 void ShootPlayer(Room*,Entity*);
 

@@ -25,6 +25,5 @@ void RemoveEntity(EntityList*,Entity*);
 
 void CreateMonster(Entity*);
 
-void DetectEntity();
 
 #endif //ENTITY_H

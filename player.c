@@ -15,49 +15,40 @@ bool JudgeLocationValid(Room* room,Entity* player)
     //TODO
 }
 
-void MovePlayer(Room* room,Entity* player)
+void ToMovePlayer(Room* room,Entity* player)
 {
     const Uint8* keyState = SDL_GetKeyboardState(NULL);
     if (keyState[SDL_SCANCODE_W])
     {
         player->facing = U;
-        player->y -= player->MoveDistance;
-        if (!JudgeLocationValid(room,player))player->y += player->MoveDistance;
+        player->ay = -ACC_SPEED;
     }
     if (keyState[SDL_SCANCODE_S])
     {
         player->facing = D;
-        player->y += player->MoveDistance;
-        if (!JudgeLocationValid(room,player))player->y += player->MoveDistance;
+        player->ay = ACC_SPEED;
     }
     if (keyState[SDL_SCANCODE_D])
     {
         player->facing = R;
         player->surface = IMG_Load("./external/image/Mayi_right.png");
-        player->x += player->MoveDistance;
-        if (!JudgeLocationValid(room,player))player->x -= player->MoveDistance;
+        player->ax = ACC_SPEED;
     }
     if (keyState[SDL_SCANCODE_A])
     {
         player->facing = L;
         player->surface = IMG_Load("./external/image/Mayi_left.png");
-        player->x -= player->MoveDistance;
-        if (!JudgeLocationValid(room,player))player->x += player->MoveDistance;
+        player->ax = -ACC_SPEED;
     }
 }
 
 void DoPlayer(Room* room,Entity* player)
 {
-    if (player->MoveDelay>0)player->MoveDelay--;
     if (player->ShootDelay>0)player->ShootDelay--;
     while (SDL_PollEvent(&op)){
         if (op.type == SDL_KEYDOWN)
         {
-            if (!player->MoveDelay)
-            {
-                MovePlayer(room,player);
-                player->MoveDelay = player->MoveSpeed;
-            }
+            ToMovePlayer(room,player);
             if (!player->ShootDelay)
             {
                 ShootPlayer(room,player);
