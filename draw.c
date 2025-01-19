@@ -4,6 +4,7 @@
 #include "common.h"
 
 extern int InvincibleTime;
+extern Room* room;
 
 void DrawInterfaceMayi(SDL_Renderer* renderer)
 {

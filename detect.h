@@ -1,0 +1,24 @@
+//
+// Created by 24125 on 25-1-19.
+//
+
+#ifndef DETECT_H
+#define DETECT_H
+
+#include "common.h"
+
+void IsLimitValue(int*,const int);
+
+void DetectPlayer();
+
+void DetectEntity();
+
+void DetectBullet(Entity*);
+
+void DetectMonster(Entity*);
+
+bool JudgeCrash(Entity*, Entity*);
+
+bool JudgeMonsterRange(Entity*, Entity*);
+
+#endif //DETECT_H

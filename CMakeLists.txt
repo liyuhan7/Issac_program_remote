@@ -6,21 +6,10 @@ set(CMAKE_C_STANDARD 17)
 include_directories("${CMAKE_SOURCE_DIR}/external/mingw(CLion+VSC)/SDL2-2.26.0-allinone/x86_64-w64-mingw32/include")
 link_directories("${CMAKE_SOURCE_DIR}/external/mingw(CLion+VSC)/SDL2-2.26.0-allinone/x86_64-w64-mingw32/lib")
 
-add_executable(Isaac main.c
-        map.c
-        map.h
-        draw.c
-        draw.h
-        structs.h
-        input.c
-        input.h
-        common.h
-        interface.h
-        interface.c
-        player.c
-        player.h
-        entity.c
-        entity.h)
+file(GLOB SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/*.c")
+file(GLOB HEADERS "${CMAKE_CURRENT_SOURCE_DIR}/*.h")
+add_executable(Isaac ${SOURCES} ${HEADERS})
+
 target_link_libraries(Isaac PRIVATE
         mingw32
         SDL2main

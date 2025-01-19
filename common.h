@@ -12,7 +12,8 @@
 #define WINDOW_LOCATION_Y 120
 #define FPS 120
 #define FRAME_DELAY (int)1000/FPS
-#define ACC_SPEED 4
+#define ACC_SPEED_START 5
+#define ACC_SPEED_STOP 1
 
 #define MIN(a,b) (((a)<(b))?(a):(b))
 #define MAX(a,b) (((a)>(b))?(a):(b))
@@ -21,6 +22,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdbool.h>
+
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
 #include <SDL2/SDL_mixer.h>
@@ -31,7 +33,9 @@
 #include "structs.h"
 #include "player.h"
 #include "entity.h"
+#include "move.h"
+#include "detect.h"
 
-
+int Distance(int,int,int,int);
 
 #endif //COMMON_H

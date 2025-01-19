@@ -8,14 +8,12 @@
 
 #include "common.h"
 
-Entity* InitPlayer(Room*);
+void DoPlayer(Entity*);
 
-void DoPlayer(Room*,Entity*);
+void ToMovePlayer(Entity*);
 
-void ToMovePlayer(Room*,Entity*);
+void ShootPlayer(Entity*);
 
-void ShootPlayer(Room*,Entity*);
-
-bool JudgeLocationValid(Room*,Entity*);
+bool JudgeLocationValid(Entity*);
 
 #endif //PLAYER_H

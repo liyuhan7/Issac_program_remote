@@ -11,19 +11,19 @@ bool IsEmpty(EntityList*);
 
 void AppendEntity(EntityList*, Entity*);
 
-Entity* CreateEntity(EntityType,Room*);
+void CreateEntity(EntityType,Room*);
 
 void FreeEntity(EntityList*);
 
-void CreatePlayer(Entity*);
+void CreatePlayer(Room*);
 
-void CreateBuffet(Room*,Entity*);
+void CreateBullet(Entity*);
 
 Entity* QueryEntity(EntityList*,unsigned long long);
 
 void RemoveEntity(EntityList*,Entity*);
 
-void CreateMonster(Entity*);
+void CreateMonster(Room*);
 
 
 #endif //ENTITY_H

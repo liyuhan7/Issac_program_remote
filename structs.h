@@ -35,7 +35,7 @@ typedef enum
 
 typedef enum
 {
-    floor,
+    Floor,
     wall,
     hole,
     door,
@@ -49,12 +49,27 @@ typedef enum
     boss,
     barrier,
     tool,
-    buffet,
+    bullet,
     kindsOfEntities
 }EntityType;
 
+typedef enum
+{
+    friendly,
+    hostile,
+    neutral
+}Attribute;
+
+typedef enum
+{
+    straight,
+    Round,
+    KindsOfVisionWay
+}VisionWay;
+
 typedef struct entity {
     EntityType type;
+    Attribute attr;
     unsigned long long ID;
     int x;
     int y;
@@ -77,11 +92,13 @@ typedef struct entity {
     int hp_max;
     bool IsInvincible;
     bool CanHurt;
-    int HurtValue;
+    int DamageValue;
     bool HaveShield;
     int ShieldValue;
     bool IsTemporary;
     int DelayTime;
+    VisionWay DetectWay;
+    int DetectRange;
     SDL_Surface* surface;
     struct entity *next;
     struct entity *prev;

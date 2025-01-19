@@ -2,10 +2,8 @@
 
 #undef main
 
-unsigned long long ID_LIBRARY;
-int InvincibleTime;
-SDL_Event op;
-bool IsRunning = true;
+extern bool IsRunning;
+extern Room* room;
 
 int main(void)
 {
@@ -47,6 +45,7 @@ int main(void)
         };
     }
     Room *InitialRoom = CreateBeginningRoom();
+    room = InitialRoom;
     Uint32 DeltaTime = 0;
     while (IsRunning)
     {
@@ -55,11 +54,11 @@ int main(void)
         SDL_SetRenderDrawColor(GlobalRenderer, 0, 0, 0, 0xFF);
         SDL_RenderClear(GlobalRenderer);
         DoEntity(InitialRoom);
-        DoPlayer(InitialRoom,InitialRoom->entities.head);
+        DoPlayer(InitialRoom->entities.head);
         DetectEntity(InitialRoom);
         DrawPlayerIcon(GlobalRenderer,InitialRoom->entities.head);
-        LoadSquares(InitialRoom,GlobalRenderer);
-        LoadEntities(InitialRoom,GlobalRenderer);
+        LoadSquares(GlobalRenderer);
+        LoadEntities(GlobalRenderer);
         SDL_RenderPresent(GlobalRenderer);
         frameTime = SDL_GetTicks() - frameStart;
         if (frameTime < FRAME_DELAY) {

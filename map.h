@@ -18,26 +18,13 @@ Room* RoomInit(Room*);
 
 Room* CreateInitialRoom(Room*);
 
-void LoadSquares(Room*,SDL_Renderer*);
+void LoadSquares(SDL_Renderer*);
 
-void LoadEntities(Room*,SDL_Renderer*);
+void LoadEntities(SDL_Renderer*);
 
-void FreeRoom(Room*);
+void FreeRoom();
 
-void DoEntity(Room*);
+void DoEntity();
 
-void MoveEntity(Room*,Entity*);
-
-bool JudgeCrash(Entity*, Entity*);
-
-void DetectPlayer(Room*);
-
-void DetectEntity(Room*);
-
-void MovePlayer(Room*,Entity*);
-
-void MoveBuffet(Room*,Entity*);
-
-void IsLimitValue(int*,const int);
 
 #endif //MAP_H
