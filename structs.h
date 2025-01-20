@@ -148,13 +148,20 @@ typedef struct ROOM
     int RoomHeight;
     Square **Squares;
     EntityList entities;
+    Square* door;
     struct ROOM *U;
     struct ROOM *D;
     struct ROOM *L;
     struct ROOM *R;
-    
+    bool IsExistMonster;
+    struct ROOM *next;
 }Room;
 
+typedef struct
+{
+    Room* head;
+    Room* tail;
+}Map;
 
 
 #endif //STRUCTS_H

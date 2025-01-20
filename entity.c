@@ -6,14 +6,14 @@ extern unsigned long long ID_LIBRARY;
 extern Room* room;
 extern Player* player;
 
-bool IsEmpty(EntityList* entities)
+bool IsEmptyRoom(EntityList* entities)
 {
     return entities->head == NULL;
 }
 
 void AppendEntity(EntityList* entities,Entity* entity)
 {
-    if(IsEmpty(entities))
+    if(IsEmptyRoom(entities))
     {
         entities->head = entity;
         entities->tail = entity;
@@ -41,7 +41,7 @@ Entity* QueryEntity(EntityList* entities,unsigned long long targetID)
 
 void RemoveEntity(EntityList* entities,Entity* entity)
 {
-    if(IsEmpty(entities) || entity == NULL)return;
+    if(IsEmptyRoom(entities) || entity == NULL)return;
     if(entity->prev == NULL)
     {
         entities->head = entity->next;
@@ -71,11 +71,11 @@ void FreeEntity(EntityList* entities)
     }
 }
 
-void CreateEntity(EntityType type,Room* ROOM)
+void CreateEntity(EntityType type,Room* ROOM,int x,int y)
 {
     if(type == monster)
     {
-        CreateMonster(ROOM);
+        CreateMonster(ROOM,x,y);
     }
 }
 
@@ -147,14 +147,14 @@ void CreateBulletPlayer()
     AppendEntity(&(room->entities),Bullet);
 }
 
-void CreateMonster(Room* ROOM)
+void CreateMonster(Room* ROOM,int x,int y)
 {
     Entity* Monster = (Entity*)calloc(1,sizeof(Entity));
     Monster->type = monster;
     Monster->attr = hostile;
     Monster->ID = ID_LIBRARY++;
-    Monster->x = 9*SQUARE_SIZE;
-    Monster->y = 3*SQUARE_SIZE;//TODO
+    Monster->x = x*SQUARE_SIZE;
+    Monster->y = y*SQUARE_SIZE;
     Monster->w = SQUARE_SIZE;
     Monster->h = SQUARE_SIZE;
     Monster->facing = C;
@@ -171,3 +171,4 @@ void CreateMonster(Room* ROOM)
     Monster->surface = IMG_Load("./external/image/Isaac.png");
     AppendEntity(&(ROOM->entities),Monster);
 }
+

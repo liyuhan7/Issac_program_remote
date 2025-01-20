@@ -4,23 +4,8 @@
 extern int InvincibleTime;
 extern bool IsRunning;
 extern Room* room;
-
-Room* CreateBeginningRoom()
-{
-    Room *ROOM = (Room*)calloc(1,sizeof(Room));
-    ROOM->type = InitialRoom;
-    return RoomInit(ROOM);
-}
-
-Room* RoomInit(Room* ROOM)
-{
-    if(ROOM == NULL) return NULL;
-    if (ROOM->type == InitialRoom)
-    {
-        return CreateInitialRoom(ROOM);
-    }
-
-}
+extern Map* map;
+extern Room* NextRoom;
 
 void LoadSquares()
 {
@@ -35,11 +20,6 @@ void LoadSquares()
 
 void LoadEntities()
 {
-    if (room == NULL) return;
-    if (room->type == InitialRoom)
-    {
-
-    }
     DrawEntities(&(room->entities));
 }
 
@@ -50,8 +30,10 @@ void LoadPlayer()
 }
 
 
-Room* CreateInitialRoom(Room* ROOM)
+Room* CreateInitialRoom()
 {
+    Room *ROOM = (Room*)calloc(1,sizeof(Room));
+    ROOM->type = InitialRoom;
     ROOM->IsVisible = true;
     ROOM->RoomWidth = COMMON_ROOM_WIDTH;
     ROOM->RoomHeight = COMMON_ROOM_HEIGHT;
@@ -80,8 +62,11 @@ Room* CreateInitialRoom(Room* ROOM)
             ROOM->Squares[i][j].y = i;
         }
     }
-    CreatePlayer(ROOM);
-    CreateMonster(ROOM);
+    ROOM->Squares[0][COMMON_ROOM_WIDTH/2].type = door;
+    ROOM->Squares[0][COMMON_ROOM_WIDTH/2].surface = IMG_Load("./external/image/CommonDoor.png");
+    ROOM->Squares[0][COMMON_ROOM_WIDTH/2].IsReach = true;
+    ROOM->door = &ROOM->Squares[0][COMMON_ROOM_WIDTH/2];
+    ROOM->IsExistMonster = false;
     return ROOM;
 }
 
@@ -95,13 +80,105 @@ void DoEntity()
     }
 }
 
-void FreeRoom()
+void FreeRoom(Room *ROOM)
 {
-    FreeEntity(&(room->entities));
-    for (int i = 0 ; i < room->RoomHeight ; i++)
+    FreeEntity(&(ROOM->entities));
+    for (int i = 0 ; i < ROOM->RoomHeight ; i++)
     {
-        free(room->Squares[i]);
+        free(ROOM->Squares[i]);
     }
-    free(room->Squares);
-    free(room);
+    free(ROOM->Squares);
+    free(ROOM);
+}
+
+void CreateMap1()
+{
+    Map* map1 = calloc(1,sizeof(Map));
+    Room *InitialRoom = CreateInitialRoom();
+    AppendRoom(map1, InitialRoom);
+    Room *CommonRoom1 = CreateCommonRoom1();
+    AppendRoom(map1, CommonRoom1);
+    InitialRoom->U = CommonRoom1;
+    CommonRoom1->D = InitialRoom;
+    room = InitialRoom;
+    map = map1;
+}
+
+bool IsEmptyMap(Map* map)
+{
+    return map->head == NULL;
+}
+
+void AppendRoom(Map* map,Room* ROOM)
+{
+    if(IsEmptyMap(map))
+    {
+        map->head = ROOM;
+        map->tail = ROOM;
+        ROOM->next = NULL;
+    }else
+    {
+        map->tail->next = ROOM;
+        map->tail = ROOM;
+        ROOM->next = NULL;
+    }
+}
+
+void FreeMap(Map* map)
+{
+    Room *ROOM = map->head;
+    while (ROOM != NULL)
+    {
+        Room *temp = ROOM;
+        ROOM = ROOM->next;
+        FreeRoom(temp);
+    }
+    free(map);
+}
+
+Room* CreateCommonRoom1()
+{
+    Room *ROOM = (Room*)calloc(1,sizeof(Room));
+    ROOM->type = CommonRoom;
+    ROOM->IsVisible = true;
+    ROOM->RoomWidth = COMMON_ROOM_WIDTH;
+    ROOM->RoomHeight = COMMON_ROOM_HEIGHT;
+    ROOM->D = NULL;
+    ROOM->U = NULL;
+    ROOM->L = NULL;
+    ROOM->R = NULL;
+    ROOM->Squares = calloc(ROOM->RoomHeight, sizeof(*ROOM->Squares));
+    for (int i = 0 ; i < ROOM->RoomHeight ; i++)
+    {
+        ROOM->Squares[i] = calloc(ROOM->RoomWidth,sizeof(Square));
+        for (int j = 0 ; j < ROOM->RoomWidth ; j++)
+        {
+            if (i == 0 || i == ROOM->RoomHeight-1|| j == 0 || j == ROOM->RoomWidth-1)
+            {
+                ROOM->Squares[i][j].type = wall;
+                ROOM->Squares[i][j].surface = IMG_Load("./external/image/wall1.png");
+                ROOM->Squares[i][j].IsReach = false;
+            }else
+            {
+                ROOM->Squares[i][j].type = Floor;
+                ROOM->Squares[i][j].surface = IMG_Load("./external/image/floor2.png");
+                ROOM->Squares[i][j].IsReach = true;
+            }
+            ROOM->Squares[i][j].x = j;
+            ROOM->Squares[i][j].y = i;
+        }
+    }
+    ROOM->Squares[COMMON_ROOM_HEIGHT-1][COMMON_ROOM_WIDTH/2].type = door;
+    ROOM->Squares[COMMON_ROOM_HEIGHT-1][COMMON_ROOM_WIDTH/2].surface = IMG_Load("./external/image/CommonDoor.png");
+    ROOM->Squares[COMMON_ROOM_HEIGHT-1][COMMON_ROOM_WIDTH/2].IsReach = false;
+    ROOM->door = &ROOM->Squares[COMMON_ROOM_HEIGHT-1][COMMON_ROOM_WIDTH/2];
+    CreateEntity(monster,ROOM,7,5);
+    ROOM->IsExistMonster = true;
+    return ROOM;
+}
+
+void UpdateRoom()
+{
+    room = NextRoom;
+    NextRoom = NULL;
 }

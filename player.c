@@ -6,11 +6,6 @@ extern bool IsRunning;
 extern Room* room;
 extern Player* player;
 
-bool JudgeLocationValidPlayer()
-{
-    return player->x>=1*SQUARE_SIZE && player->x<=(room->RoomWidth-1)*SQUARE_SIZE-player->w && player->y>=1*SQUARE_SIZE && player->y<=(room->RoomHeight-1)*SQUARE_SIZE-player->h;
-    //TODO
-}
 
 void ToMovePlayer()
 {

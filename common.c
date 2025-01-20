@@ -12,7 +12,10 @@ bool IsRunning = true;
 Room* room;
 SDL_Window *window;
 SDL_Renderer *renderer;
-Player* *player;
+Player* player;
+Map* map;
+bool IsUpdateRoom = false;
+Room* NextRoom;
 
 int Distance(int x1, int y1, int x2, int y2)
 {
@@ -56,8 +59,3 @@ int IsStart()
     return -1;
 }
 
-void CreateMap1()
-{
-    Room *InitialRoom = CreateBeginningRoom();
-    room = InitialRoom;
-}

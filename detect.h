@@ -17,6 +17,8 @@ void DetectBullet(Entity*);
 
 void DetectMonster(Entity*);
 
+Room* PlayerReachDoor();
+
 bool JudgeCrashPlayer(Entity*);
 
 bool JudgeCrashEntity(Entity*, Entity*);
@@ -24,5 +26,12 @@ bool JudgeCrashEntity(Entity*, Entity*);
 bool JudgeMonsterRange(Entity*);
 
 bool JudgeLocationValidEntity(Entity*);
+
+bool JudgeLocationValidPlayer();
+
+bool DetectExistMonster();
+
+void DetectDoorSituation();
+
 
 #endif //DETECT_H

@@ -56,6 +56,8 @@ void DetectEntity()
         else if (target->type == monster)DetectMonster(target);
         target = target->next;
     }
+    room->IsExistMonster = DetectExistMonster();
+    DetectDoorSituation();
 }
 
 void DetectBullet(Entity* bullet)
@@ -86,6 +88,58 @@ void DetectMonster(Entity* monster)
     {
         RemoveEntity(&(room->entities),QueryEntity(&(room->entities),monster->ID));
     }
+}
+
+Room* PlayerReachDoor()
+{
+    if (room->U != NULL)
+    {
+        if (player->x/SQUARE_SIZE == room->RoomWidth/2 && player->y == 0)
+        {
+            player->x = room->U->RoomWidth/2*SQUARE_SIZE;
+            player->y = (room->U->RoomHeight-2)*SQUARE_SIZE;
+            return room->U;
+        }
+    }
+    if (room->D != NULL)
+    {
+        if (player->x/SQUARE_SIZE == room->RoomWidth/2 && player->y/SQUARE_SIZE == room->RoomHeight-1)
+        {
+            player->x = room->D->RoomWidth/2*SQUARE_SIZE;
+            player->y = SQUARE_SIZE;
+            return room->D;
+        }
+    }
+    if (room->R != NULL)
+    {
+        if (player->x/SQUARE_SIZE == room->RoomWidth-1 && player->y/SQUARE_SIZE == room->RoomHeight/2)
+        {
+            player->x = SQUARE_SIZE;
+            player->y = room->RoomHeight/2*SQUARE_SIZE;
+            return room->R;
+        }
+    }
+    if (room->L != NULL)
+    {
+        if (player->x == 0 && player->y/SQUARE_SIZE == room->RoomHeight/2)
+        {
+            player->x = (room->L->RoomWidth-2)*SQUARE_SIZE;
+            player->y = room->L->RoomHeight/2*SQUARE_SIZE;
+            return room->L;
+        }
+    }
+    return NULL;
+}
+
+bool DetectExistMonster()
+{
+    Entity* entity = room->entities.head;
+    while (entity != NULL)
+    {
+        if (entity->type == monster)return true;
+        entity = entity->next;
+    }
+    return false;
 }
 
 bool JudgeCrashPlayer(Entity* b)
@@ -120,6 +174,28 @@ bool JudgeCrashEntity(Entity* a, Entity* b)
 
 bool JudgeLocationValidEntity(Entity* target)
 {
-    return target->x>=1*SQUARE_SIZE && target->x<=(room->RoomWidth-1)*SQUARE_SIZE-target->w && target->y>=1*SQUARE_SIZE && target->y<=(room->RoomHeight-1)*SQUARE_SIZE-target->h;
-    //TODO
+    if (target->x < 0 || target->x + target->w > room->RoomWidth*SQUARE_SIZE || target->y < 0 || target->y + target->h > room->RoomHeight*SQUARE_SIZE)return false;
+    if (!room->Squares[target->y/SQUARE_SIZE][target->x/SQUARE_SIZE].IsReach)return false;
+    if (!room->Squares[(target->y+target->h-1)/SQUARE_SIZE][target->x/SQUARE_SIZE].IsReach)return false;
+    if (!room->Squares[target->y/SQUARE_SIZE][(target->x+target->w-1)/SQUARE_SIZE].IsReach)return false;
+    if (!room->Squares[(target->y+target->h-1)/SQUARE_SIZE][(target->x+target->w-1)/SQUARE_SIZE].IsReach)return false;
+    return true;
+}
+
+bool JudgeLocationValidPlayer()
+{
+    if (player->x < 0 || player->x + player->w > room->RoomWidth*SQUARE_SIZE || player->y < 0 || player->y + player->h > room->RoomHeight*SQUARE_SIZE)return false;
+    if (!room->Squares[player->y/SQUARE_SIZE][player->x/SQUARE_SIZE].IsReach)return false;
+    if (!room->Squares[(player->y+player->h-1)/SQUARE_SIZE][player->x/SQUARE_SIZE].IsReach)return false;
+    if (!room->Squares[player->y/SQUARE_SIZE][(player->x+player->w-1)/SQUARE_SIZE].IsReach)return false;
+    if (!room->Squares[(player->y+player->h-1)/SQUARE_SIZE][(player->x+player->w-1)/SQUARE_SIZE].IsReach)return false;
+    return true;
+}
+
+void DetectDoorSituation()
+{
+    if (!room->IsExistMonster)
+    {
+        room->door->IsReach = true;
+    }
 }

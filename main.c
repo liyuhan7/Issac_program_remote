@@ -8,6 +8,9 @@ extern SDL_Event op;
 extern SDL_Window* window;
 extern SDL_Renderer* renderer;
 extern Player* player;
+extern Map* map;
+extern bool IsUpdateRoom;
+extern Room* NextRoom;
 
 int main(void)
 {
@@ -34,6 +37,7 @@ int main(void)
         }
     }
     player = calloc(1, sizeof(Player));
+    CreatePlayer();
     CreateMap1();
     while (IsRunning)
     {
@@ -52,9 +56,14 @@ int main(void)
         if (frameTime < FRAME_DELAY) {
             SDL_Delay(FRAME_DELAY - frameTime);
         }
+        if (IsUpdateRoom)
+        {
+            UpdateRoom();
+            IsUpdateRoom = false;
+        }
     }
     //TO DO free room and entity
-    FreeRoom(room);
+    FreeMap(map);
     free(player);
     CloseScreen();
     return 0;

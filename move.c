@@ -6,6 +6,8 @@
 
 extern Room* room;
 extern Player* player;
+extern bool IsUpdateRoom;
+extern Room* NextRoom;
 
 void MoveEntity(Entity* target)
 {
@@ -60,6 +62,8 @@ void MovePlayer()
             player->x -= player->vx;
             player->y -= player->vy;
         }
+        NextRoom = PlayerReachDoor();
+        if (NextRoom)IsUpdateRoom = true;
         player->ax = 0;
         player->ay = 0;
 }

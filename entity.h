@@ -7,11 +7,11 @@
 
 #include "common.h"
 
-bool IsEmpty(EntityList*);
+bool IsEmptyRoom(EntityList*);
 
 void AppendEntity(EntityList*, Entity*);
 
-void CreateEntity(EntityType,Room*);
+void CreateEntity(EntityType,Room*,int,int);
 
 void FreeEntity(EntityList*);
 
@@ -23,7 +23,7 @@ Entity* QueryEntity(EntityList*,unsigned long long);
 
 void RemoveEntity(EntityList*,Entity*);
 
-void CreateMonster(Room*);
+void CreateMonster(Room*,int,int);
 
 
 #endif //ENTITY_H

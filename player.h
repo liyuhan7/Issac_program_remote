@@ -14,8 +14,6 @@ void ToMovePlayer();
 
 void ShootPlayer();
 
-bool JudgeLocationValidPlayer();
-
 void UpdatePlayer();
 
 #endif //PLAYER_H
