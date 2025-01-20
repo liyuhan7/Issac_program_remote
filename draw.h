@@ -8,18 +8,20 @@
 #include "common.h"
 #include "structs.h"
 
-void DrawInterfaceMayi(SDL_Renderer*);
+void DrawInterfaceMayi();
 
-void DrawTittle(SDL_Window*,SDL_Renderer*);
+void DrawTittle();
 
-void DrawHintText(SDL_Window*,SDL_Renderer*);
+void DrawHintText();
 
-void DrawSquare(Square*,SDL_Renderer*);
+void DrawSquare(Square*);
 
-void DrawEntities(EntityList*,SDL_Renderer*);
+void DrawEntities(EntityList*);
 
-void DrawPlayerIcon(SDL_Renderer*,Entity*);
+void DrawPlayerIcon();
 
-void  DrawInvincible(SDL_Renderer*,Entity*);
+void DrawPlayer();
+
+void  DrawInvincible();
 
 #endif //DRAW_H

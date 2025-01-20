@@ -5,8 +5,11 @@
 
 extern int InvincibleTime;
 extern Room* room;
+extern SDL_Renderer* renderer;
+extern SDL_Window* window;
+extern Player* player;
 
-void DrawInterfaceMayi(SDL_Renderer* renderer)
+void DrawInterfaceMayi()
 {
     SDL_Surface *SurfaceMayi =  IMG_Load("./external/image/Mayi_left.png");
     SDL_Texture *TextureMayi = SDL_CreateTextureFromSurface(renderer, SurfaceMayi);
@@ -16,7 +19,7 @@ void DrawInterfaceMayi(SDL_Renderer* renderer)
     SDL_DestroyTexture(TextureMayi);
     SDL_FreeSurface(SurfaceMayi);
 }
-void DrawTittle(SDL_Window *window,SDL_Renderer* renderer)
+void DrawTittle()
 {
     TTF_Init();
     TTF_Font *font = TTF_OpenFont("./external/font/ALGER.TTF", 200);
@@ -30,7 +33,7 @@ void DrawTittle(SDL_Window *window,SDL_Renderer* renderer)
     SDL_FreeSurface(TittleSurface);
     TTF_CloseFont(font);
 }
-void DrawHintText(SDL_Window *window,SDL_Renderer* renderer)
+void DrawHintText()
 {
     TTF_Init();
     TTF_Font *font = TTF_OpenFont("./external/font/ALGER.TTF", 150);
@@ -45,7 +48,7 @@ void DrawHintText(SDL_Window *window,SDL_Renderer* renderer)
     TTF_CloseFont(font);
 }
 
-void DrawSquare(Square* square,SDL_Renderer* renderer)
+void DrawSquare(Square* square)
 {
     SDL_Texture* texture = SDL_CreateTextureFromSurface(renderer, square->surface);
     SDL_Rect RectSquare = {.x=ROOM_RENDER_X+square->x*SQUARE_SIZE, .y=ROOM_RENDER_Y+square->y*SQUARE_SIZE, .w=SQUARE_SIZE, .h=SQUARE_SIZE};
@@ -53,17 +56,11 @@ void DrawSquare(Square* square,SDL_Renderer* renderer)
     SDL_DestroyTexture(texture);
 }
 
-void DrawEntities(EntityList* entities,SDL_Renderer* renderer)
+void DrawEntities(EntityList* entities)
 {
     Entity* entity = entities->head;
     while(entity != NULL)
     {
-        if (entity == entities->head && entity->IsInvincible)
-        {
-            DrawInvincible(renderer, entity);
-            entity = entity->next;
-            continue;
-        }
         SDL_Texture* texture = SDL_CreateTextureFromSurface(renderer, entity->surface);
         SDL_Rect RectSquare = {.x=ROOM_RENDER_X+entity->x, .y=ROOM_RENDER_Y+entity->y, .w=entity->w, .h=entity->h};
         SDL_RenderCopy(renderer, texture, NULL, &RectSquare);
@@ -71,7 +68,7 @@ void DrawEntities(EntityList* entities,SDL_Renderer* renderer)
         entity = entity->next;
     }
 }
-void DrawPlayerIcon(SDL_Renderer* renderer,Entity* player)
+void DrawPlayerIcon()
 {
     SDL_Surface *SurfacePlayer = player->surface;
     SDL_Texture *TexturePlayer = SDL_CreateTextureFromSurface(renderer, SurfacePlayer);
@@ -103,7 +100,7 @@ void DrawPlayerIcon(SDL_Renderer* renderer,Entity* player)
     }
 }
 
-void DrawInvincible(SDL_Renderer* renderer,Entity* player)
+void DrawInvincible()
 {
     if (InvincibleTime % 10)
     {
@@ -115,5 +112,17 @@ void DrawInvincible(SDL_Renderer* renderer,Entity* player)
     }else
     {
         InvincibleTime--;
+    }
+}
+
+void DrawPlayer()
+{
+    if (player->IsInvincible)DrawInvincible();
+    else
+    {
+        SDL_Texture* texture = SDL_CreateTextureFromSurface(renderer, player->surface);
+        SDL_Rect RectSquare = {.x=ROOM_RENDER_X+player->x, .y=ROOM_RENDER_Y+player->y, .w=player->w, .h=player->h};
+        SDL_RenderCopy(renderer, texture, NULL, &RectSquare);
+        SDL_DestroyTexture(texture);
     }
 }

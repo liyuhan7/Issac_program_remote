@@ -44,7 +44,6 @@ typedef enum
 
 typedef enum
 {
-    player,
     monster,
     boss,
     barrier,
@@ -67,6 +66,29 @@ typedef enum
     KindsOfVisionWay
 }VisionWay;
 
+typedef struct
+{
+    Attribute attr;
+    int x;
+    int y;
+    int w;
+    int h;
+    int vx;
+    int vy;
+    int ax;
+    int ay;
+    Vector facing;
+    int MoveSpeedLimit;
+    Vector ShootVector;
+    int ShootSpeed;
+    int ShootDelay;
+    int hp;
+    int hp_max;
+    bool IsInvincible;
+    int DamageValue;
+    SDL_Surface* surface;
+}Player;
+
 typedef struct entity {
     EntityType type;
     Attribute attr;
@@ -77,8 +99,6 @@ typedef struct entity {
     int h;
     int vx;
     int vy;
-    int ax;
-    int ay;
     Vector facing;
     bool IsMoveable;
     MoveWay MoveWay;

@@ -22,25 +22,31 @@ Room* RoomInit(Room* ROOM)
 
 }
 
-void LoadSquares(SDL_Renderer* renderer)
+void LoadSquares()
 {
     for (int i = 0 ; i < room->RoomHeight ; i++)
     {
         for (int j = 0 ; j < room->RoomWidth ; j++)
         {
-            DrawSquare(&(room->Squares[i][j]),renderer);
+            DrawSquare(&(room->Squares[i][j]));
         }
     }
 }
 
-void LoadEntities(SDL_Renderer* renderer)
+void LoadEntities()
 {
     if (room == NULL) return;
     if (room->type == InitialRoom)
     {
 
     }
-    DrawEntities(&(room->entities),renderer);
+    DrawEntities(&(room->entities));
+}
+
+void LoadPlayer()
+{
+    DrawPlayerIcon();
+    DrawPlayer();
 }
 
 

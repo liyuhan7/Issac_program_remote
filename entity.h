@@ -15,9 +15,9 @@ void CreateEntity(EntityType,Room*);
 
 void FreeEntity(EntityList*);
 
-void CreatePlayer(Room*);
+void CreatePlayer();
 
-void CreateBullet(Entity*);
+void CreateBulletPlayer();
 
 Entity* QueryEntity(EntityList*,unsigned long long);
 

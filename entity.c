@@ -4,6 +4,7 @@
 #include "common.h"
 extern unsigned long long ID_LIBRARY;
 extern Room* room;
+extern Player* player;
 
 bool IsEmpty(EntityList* entities)
 {
@@ -72,79 +73,71 @@ void FreeEntity(EntityList* entities)
 
 void CreateEntity(EntityType type,Room* ROOM)
 {
-    if (type == player)
-    {
-        CreatePlayer(ROOM);
-    }else if(type == monster)
+    if(type == monster)
     {
         CreateMonster(ROOM);
     }
 }
 
-void CreatePlayer(Room* ROOM)
+void CreatePlayer()
 {
-    Entity* entity = (Entity*)calloc(1,sizeof(Entity));
-    entity->type = player;
-    entity->attr = friendly;
-    entity->ID = ID_LIBRARY++;
-    entity->x = 7*SQUARE_SIZE;
-    entity->y = 4*SQUARE_SIZE;
-    entity->w = SQUARE_SIZE;
-    entity->h = SQUARE_SIZE;
-    entity->facing = C;
-    entity->IsMoveable = true;
-    entity->MoveSpeedLimit = 10;
-    entity->MoveWay = Straight;
-    entity->IsLive = true;
-    entity->hp_max = 6;
-    entity->hp = 6;
-    entity->CanShoot = true;
-    entity->ShootSpeed = 10;
-    entity->ShootDelay = 10;
-    entity->CanHurt = false;
-    entity->DamageValue = 0;
-    entity->HaveShield = false;
-    entity->ShieldValue = 0;
-    entity->surface = IMG_Load("./external/image/Mayi_left.png");
-    AppendEntity(&(ROOM->entities),entity);
+    player->attr = friendly;
+    player->x = 7*SQUARE_SIZE;
+    player->y = 4*SQUARE_SIZE;
+    player->w = SQUARE_SIZE;
+    player->h = SQUARE_SIZE;
+    player->vx = 0;
+    player->vy = 0;
+    player->ax = 0;
+    player->ay = 0;
+    player->facing = C;
+    player->MoveSpeedLimit = 10;
+    player->ShootVector = C;
+    player->ShootSpeed = 10;
+    player->ShootDelay = 10;
+    player->hp_max = 6;
+    player->hp = 6;
+    player->IsInvincible = false;
+    player->DamageValue = 0;
+    player->surface = IMG_Load("./external/image/Mayi_left.png");
 }
 
-void CreateBullet(Entity* entity)
+void CreateBulletPlayer()
 {
     Entity* Bullet = calloc(1,sizeof(Entity));
     Bullet->type = bullet;
-    Bullet->attr = entity->attr;
+    Bullet->attr = player->attr;
     Bullet->ID = ID_LIBRARY++;
     Bullet->w = SQUARE_SIZE/5;
     Bullet->h = SQUARE_SIZE/5;
     Bullet->MoveSpeedLimit = 10;
     Bullet->MoveWay = Straight;
-    switch(entity->ShootVector)
+    switch(player->ShootVector)
     {
     case U:
-        Bullet->x = entity->x+(entity->w-Bullet->w)/2;
-        Bullet->y = entity->y-Bullet->h;
+        Bullet->x = player->x+(player->w-Bullet->w)/2;
+        Bullet->y = player->y-Bullet->h;
         Bullet->vy = -Bullet->MoveSpeedLimit;
         break;
     case D:
-        Bullet->x = entity->x+(entity->w-Bullet->w)/2;;
-        Bullet->y = entity->y+entity->h;
+        Bullet->x = player->x+(player->w-Bullet->w)/2;;
+        Bullet->y = player->y+player->h;
         Bullet->vy = Bullet->MoveSpeedLimit;
         break;
     case L:
-        Bullet->x = entity->x-Bullet->w;;
-        Bullet->y = entity->y+(entity->h-Bullet->h)/2;
+        Bullet->x = player->x-Bullet->w;;
+        Bullet->y = player->y+(player->h-Bullet->h)/2;
         Bullet->vx = -Bullet->MoveSpeedLimit;
         break;
     case R:
-        Bullet->x = entity->x+entity->w;;
-        Bullet->y = entity->y+(entity->w-Bullet->w)/2;
+        Bullet->x = player->x+player->w;;
+        Bullet->y = player->y+(player->w-Bullet->w)/2;
         Bullet->vx = Bullet->MoveSpeedLimit;
         break;
     }
-    if (Bullet->vx == 0)Bullet->vx += entity->vx;
-    if (Bullet->vy == 0)Bullet->vy += entity->vy;
-    Bullet->facing = entity->ShootVector;
+    if (Bullet->vx == 0)Bullet->vx += player->vx;
+    if (Bullet->vy == 0)Bullet->vy += player->vy;
+    Bullet->facing = player->ShootVector;
     Bullet->IsMoveable = true;
     Bullet->IsTemporary = true;
     Bullet->DelayTime = 40;

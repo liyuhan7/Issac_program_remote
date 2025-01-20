@@ -17,8 +17,12 @@ void DetectBullet(Entity*);
 
 void DetectMonster(Entity*);
 
-bool JudgeCrash(Entity*, Entity*);
+bool JudgeCrashPlayer(Entity*);
 
-bool JudgeMonsterRange(Entity*, Entity*);
+bool JudgeCrashEntity(Entity*, Entity*);
+
+bool JudgeMonsterRange(Entity*);
+
+bool JudgeLocationValidEntity(Entity*);
 
 #endif //DETECT_H

@@ -38,4 +38,12 @@
 
 int Distance(int,int,int,int);
 
+void InitScreen();
+
+void CloseScreen();
+
+int IsStart();
+
+void CreateMap1();
+
 #endif //COMMON_H

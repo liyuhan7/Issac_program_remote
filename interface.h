@@ -7,9 +7,9 @@
 
 
 
-int InterfaceInit(SDL_Window*,SDL_Renderer*);
+int InterfaceInit();
 
-void BackgroundInit(SDL_Window*,SDL_Renderer*);
+void BackgroundInit();
 
 
 

@@ -5,14 +5,11 @@
 #include <math.h>
 
 extern Room* room;
+extern Player* player;
 
 void MoveEntity(Entity* target)
 {
-    if (target->type == player )
-    {
-        MovePlayer(target);
-    }
-    else if (target->type == bullet )
+    if (target->type == bullet )
     {
         MoveBullet(target);
     }else if (target->type == monster)
@@ -21,53 +18,50 @@ void MoveEntity(Entity* target)
     }
 }
 
-void MovePlayer(Entity* target)
+void MovePlayer()
 {
-    if (target->vx == 0 && target->vy == 0 && target->ax == 0 &&target->ay == 0)return;
-    if (target->MoveWay == Straight)
-    {
-        if (target->ax == 0)
+    if (player->vx == 0 && player->vy == 0 && player->ax == 0 &&player->ay == 0)return;
+        if (player->ax == 0)
         {
-            if (target->vx < 0)
+            if (player->vx < 0)
             {
-                target->vx += ACC_SPEED_STOP;
-            }else if (target->vx > 0)
+                player->vx += ACC_SPEED_STOP;
+            }else if (player->vx > 0)
             {
-                target->vx -= ACC_SPEED_STOP;
+                player->vx -= ACC_SPEED_STOP;
             }
         }else
         {
-            if (ABS(target->vx) < target->MoveSpeedLimit)
+            if (ABS(player->vx) < player->MoveSpeedLimit)
             {
-                target->vx += target->ax;
+                player->vx += player->ax;
             }
         }
-        if (target->ay == 0)
+        if (player->ay == 0)
         {
-            if (target->vy < 0)
+            if (player->vy < 0)
             {
-                target->vy += ACC_SPEED_STOP;
-            }else if (target->vy > 0)
+                player->vy += ACC_SPEED_STOP;
+            }else if (player->vy > 0)
             {
-                target->vy -= ACC_SPEED_STOP;
+                player->vy -= ACC_SPEED_STOP;
             }
         }else
         {
-            if (ABS(target->vy) < target->MoveSpeedLimit)
+            if (ABS(player->vy) < player->MoveSpeedLimit)
             {
-                target->vy += target->ay;
+                player->vy += player->ay;
             }
         }
-        target->x += target->vx;
-        target->y += target->vy;
-        if (!JudgeLocationValid(target))
+        player->x += player->vx;
+        player->y += player->vy;
+        if (!JudgeLocationValidPlayer())
         {
-            target->x -= target->vx;
-            target->y -= target->vy;
+            player->x -= player->vx;
+            player->y -= player->vy;
         }
-        target->ax = 0;
-        target->ay = 0;
-    }
+        player->ax = 0;
+        player->ay = 0;
 }
 
 void MoveBullet(Entity* target)
@@ -76,7 +70,7 @@ void MoveBullet(Entity* target)
     {
         target->x += target->vx;
         target->y += target->vy;
-        if (!JudgeLocationValid(target))
+        if (!JudgeLocationValidEntity(target))
         {
             target->DelayTime = 0;
         }
@@ -85,8 +79,7 @@ void MoveBullet(Entity* target)
 
 void MoveMonster(Entity* monster)
 {
-    Entity* player = room->entities.head;
-    if (JudgeMonsterRange(player,monster))
+    if (JudgeMonsterRange(monster))
     {
         double dx = player->x - monster->x;
         double dy = player->y - monster->y;
@@ -102,4 +95,9 @@ void MoveMonster(Entity* monster)
     }
     monster->x += monster->vx;
     monster->y += monster->vy;
+    if (!JudgeLocationValidEntity(monster))
+    {
+        monster->x -= monster->vx;
+        monster->y -= monster->vy;
+    }
 }

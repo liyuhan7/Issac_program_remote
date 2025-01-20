@@ -4,14 +4,15 @@
 extern SDL_Event op;
 extern bool IsRunning;
 extern Room* room;
+extern Player* player;
 
-bool JudgeLocationValid(Entity* player)
+bool JudgeLocationValidPlayer()
 {
     return player->x>=1*SQUARE_SIZE && player->x<=(room->RoomWidth-1)*SQUARE_SIZE-player->w && player->y>=1*SQUARE_SIZE && player->y<=(room->RoomHeight-1)*SQUARE_SIZE-player->h;
     //TODO
 }
 
-void ToMovePlayer(Entity* player)
+void ToMovePlayer()
 {
     const Uint8* keyState = SDL_GetKeyboardState(NULL);
     if (keyState[SDL_SCANCODE_W])
@@ -38,7 +39,7 @@ void ToMovePlayer(Entity* player)
     }
 }
 
-void DoPlayer(Entity* player)
+void DoPlayer()
 {
     if (player->ShootDelay>0)player->ShootDelay--;
     while (SDL_PollEvent(&op)){
@@ -57,24 +58,28 @@ void DoPlayer(Entity* player)
     }
 }
 
-void ShootPlayer(Entity* player)
+void ShootPlayer()
 {
     const Uint8* keyState = SDL_GetKeyboardState(NULL);
     if (keyState[SDL_SCANCODE_UP])
     {
         player->ShootVector = U;
-        CreateBullet(player);
+        CreateBulletPlayer();
     }else if (keyState[SDL_SCANCODE_DOWN])
     {
         player->ShootVector = D;
-        CreateBullet(player);
+        CreateBulletPlayer();
     }else if (keyState[SDL_SCANCODE_LEFT])
     {
         player->ShootVector = L;
-        CreateBullet(player);
+        CreateBulletPlayer();
     }else if (keyState[SDL_SCANCODE_RIGHT])
     {
         player->ShootVector = R;
-        CreateBullet(player);
+        CreateBulletPlayer();
     }
+}
+void UpdatePlayer()
+{
+    MovePlayer();
 }

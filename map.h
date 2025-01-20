@@ -18,9 +18,11 @@ Room* RoomInit(Room*);
 
 Room* CreateInitialRoom(Room*);
 
-void LoadSquares(SDL_Renderer*);
+void LoadSquares();
 
-void LoadEntities(SDL_Renderer*);
+void LoadEntities();
+
+void LoadPlayer();
 
 void FreeRoom();
 

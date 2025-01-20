@@ -10,8 +10,54 @@ int InvincibleTime;
 SDL_Event op;
 bool IsRunning = true;
 Room* room;
+SDL_Window *window;
+SDL_Renderer *renderer;
+Player* *player;
 
 int Distance(int x1, int y1, int x2, int y2)
 {
     return sqrt(pow(x2 - x1, 2) + pow(y2 - y1, 2));
+}
+
+void InitScreen()
+{
+    SDL_Init(SDL_INIT_VIDEO);
+    IMG_Init(IMG_INIT_JPG | IMG_INIT_PNG);
+    window = SDL_CreateWindow("Mayi",WINDOW_LOCATION_X , WINDOW_LOCATION_Y, WINDOW_WIDTH, WINDOW_HEIGHT, SDL_WINDOW_SHOWN);
+    renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
+}
+
+void CloseScreen()
+{
+    SDL_DestroyWindow(window);
+    SDL_DestroyRenderer(renderer);
+    IMG_Quit();
+    SDL_Quit();
+}
+int IsStart()
+{
+    while (SDL_PollEvent(&op))
+    {
+        switch (op.type)
+        {
+        case SDL_QUIT:
+            CloseScreen();
+            return 0;
+        case SDL_KEYDOWN:
+            if (op.key.keysym.sym == SDLK_SPACE)
+            {
+                return 1;
+            }
+            break;
+        default:
+            break;
+        }
+    }
+    return -1;
+}
+
+void CreateMap1()
+{
+    Room *InitialRoom = CreateBeginningRoom();
+    room = InitialRoom;
 }

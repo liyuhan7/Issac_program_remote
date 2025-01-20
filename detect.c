@@ -5,6 +5,7 @@
 extern int InvincibleTime;
 extern bool IsRunning;
 extern Room* room;
+extern Player* player;
 
 void IsLimitValue(int *value, const int limit)
 {
@@ -20,11 +21,10 @@ void IsLimitValue(int *value, const int limit)
 
 void DetectPlayer()
 {
-    Entity* player = room->entities.head;
-    Entity* TargetEntity = player->next;
+    Entity* TargetEntity = room->entities.head;
     while (TargetEntity != NULL)
     {
-        if (JudgeCrash(player,TargetEntity) && TargetEntity->CanHurt && player->attr != TargetEntity->attr)
+        if (JudgeCrashPlayer(TargetEntity) && TargetEntity->CanHurt && player->attr != TargetEntity->attr)
         {
             if (!player->IsInvincible)
             {
@@ -47,11 +47,12 @@ void DetectPlayer()
 
 void DetectEntity()
 {
+    DetectPlayer();
     Entity* target = room->entities.head;
     while (target != NULL)
     {
-        if (target->type == player)DetectPlayer(room);
-        else if (target->type == bullet)DetectBullet(target);
+
+        if (target->type == bullet)DetectBullet(target);
         else if (target->type == monster)DetectMonster(target);
         target = target->next;
     }
@@ -68,12 +69,12 @@ void DetectBullet(Entity* bullet)
 
 void DetectMonster(Entity* monster)
 {
-    Entity* entity = room->entities.head->next;
+    Entity* entity = room->entities.head;
     while (entity != NULL)
     {
         if (entity->type == bullet)
         {
-            if (JudgeCrash(entity,monster) && entity->attr != monster->attr)
+            if (JudgeCrashEntity(entity,monster) && entity->attr != monster->attr)
             {
                 entity->DelayTime = 0;
                 monster->hp -= entity->DamageValue;
@@ -87,15 +88,15 @@ void DetectMonster(Entity* monster)
     }
 }
 
-bool JudgeCrash(Entity* a, Entity* b)
+bool JudgeCrashPlayer(Entity* b)
 {
-    if (a->x < b->x + b->w && a->x + a->w > b->x && a->y < b->y + b->h && a->y + a->h > b->y) {
+    if (player->x < b->x + b->w && player->x + player->w > b->x && player->y < b->y + b->h && player->y + player->h > b->y) {
         return true;
     }
     return false;
 }
 
-bool JudgeMonsterRange(Entity* player, Entity* monster)
+bool JudgeMonsterRange(Entity* monster)
 {
     if (monster->DetectWay == Round)
     {
@@ -107,4 +108,18 @@ bool JudgeMonsterRange(Entity* player, Entity* monster)
         if ((player->x < monster->x + monster->w && player->x + player->w > monster->x) || (player->y < monster->y + monster->h && player->y + player->h > monster->y)) return true;
         return false;
     }
+}
+
+bool JudgeCrashEntity(Entity* a, Entity* b)
+{
+    if (a->x < b->x + b->w && a->x + a->w > b->x && a->y < b->y + b->h && a->y + a->h > b->y) {
+        return true;
+    }
+    return false;
+}
+
+bool JudgeLocationValidEntity(Entity* target)
+{
+    return target->x>=1*SQUARE_SIZE && target->x<=(room->RoomWidth-1)*SQUARE_SIZE-target->w && target->y>=1*SQUARE_SIZE && target->y<=(room->RoomHeight-1)*SQUARE_SIZE-target->h;
+    //TODO
 }

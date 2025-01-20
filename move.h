@@ -10,7 +10,7 @@
 
 void MoveEntity(Entity*);
 
-void MovePlayer(Entity*);
+void MovePlayer();
 
 void MoveBullet(Entity*);
 
