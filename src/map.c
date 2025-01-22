@@ -1,4 +1,6 @@
 
+#include <math.h>
+
 #include "common.h"
 
 extern int InvincibleTime;
@@ -63,7 +65,7 @@ Room* CreateInitialRoom()
         }
     }
     ROOM->Squares[0][COMMON_ROOM_WIDTH/2].type = door;
-    ROOM->Squares[0][COMMON_ROOM_WIDTH/2].surface = IMG_Load("./external/image/CommonDoor.png");
+    ROOM->Squares[0][COMMON_ROOM_WIDTH/2].surface = IMG_Load("./external/image/CommonDoorOpen.png");
     ROOM->Squares[0][COMMON_ROOM_WIDTH/2].IsReach = true;
     ROOM->door = &ROOM->Squares[0][COMMON_ROOM_WIDTH/2];
     ROOM->IsExistMonster = false;
@@ -148,31 +150,14 @@ Room* CreateCommonRoom1()
     ROOM->L = NULL;
     ROOM->R = NULL;
     ROOM->Squares = calloc(ROOM->RoomHeight, sizeof(*ROOM->Squares));
+    CreateSquares(ROOM,&CommonRoom1Squares);
     for (int i = 0 ; i < ROOM->RoomHeight ; i++)
     {
-        ROOM->Squares[i] = calloc(ROOM->RoomWidth,sizeof(Square));
         for (int j = 0 ; j < ROOM->RoomWidth ; j++)
         {
-            if (i == 0 || i == ROOM->RoomHeight-1|| j == 0 || j == ROOM->RoomWidth-1)
-            {
-                ROOM->Squares[i][j].type = wall;
-                ROOM->Squares[i][j].surface = IMG_Load("./external/image/wall1.png");
-                ROOM->Squares[i][j].IsReach = false;
-            }else
-            {
-                ROOM->Squares[i][j].type = Floor;
-                ROOM->Squares[i][j].surface = IMG_Load("./external/image/floor2.png");
-                ROOM->Squares[i][j].IsReach = true;
-            }
-            ROOM->Squares[i][j].x = j;
-            ROOM->Squares[i][j].y = i;
+            CreateEntity(CommonRoom1Entities[i][j],ROOM,j,i);
         }
     }
-    ROOM->Squares[COMMON_ROOM_HEIGHT-1][COMMON_ROOM_WIDTH/2].type = door;
-    ROOM->Squares[COMMON_ROOM_HEIGHT-1][COMMON_ROOM_WIDTH/2].surface = IMG_Load("./external/image/CommonDoor.png");
-    ROOM->Squares[COMMON_ROOM_HEIGHT-1][COMMON_ROOM_WIDTH/2].IsReach = false;
-    ROOM->door = &ROOM->Squares[COMMON_ROOM_HEIGHT-1][COMMON_ROOM_WIDTH/2];
-    CreateEntity(monster,ROOM,7,5);
     ROOM->IsExistMonster = true;
     return ROOM;
 }
@@ -181,4 +166,34 @@ void UpdateRoom()
 {
     room = NextRoom;
     NextRoom = NULL;
+}
+
+void CreateSquares(Room* ROOM,SquareType (*room)[COMMON_ROOM_WIDTH])
+{
+    for (int i = 0;i < ROOM-> RoomHeight ;i++)
+    {
+        ROOM->Squares[i] = calloc(ROOM->RoomWidth, sizeof(*ROOM->Squares[i]));
+        for (int j = 0 ; j < ROOM-> RoomWidth ; j++)
+        {
+            if (room[i][j] == wall)
+            {
+                ROOM->Squares[i][j].type = wall;
+                ROOM->Squares[i][j].surface = IMG_Load("./external/image/wall1.png");
+                ROOM->Squares[i][j].IsReach = false;
+            }else if (room[i][j] == Floor)
+            {
+                ROOM->Squares[i][j].type = Floor;
+                ROOM->Squares[i][j].surface = IMG_Load("./external/image/floor2.png");
+                ROOM->Squares[i][j].IsReach = true;
+            }else if (room[i][j] == door)
+            {
+                ROOM->Squares[i][j].type = door;
+                ROOM->Squares[i][j].surface = IMG_Load("./external/image/CommonDoorClose.png");
+                ROOM->Squares[i][j].IsReach = false;
+                ROOM->door = &ROOM->Squares[i][j];
+            }
+            ROOM->Squares[i][j].x = j;
+            ROOM->Squares[i][j].y = i;
+        }
+    }
 }

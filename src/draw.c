@@ -70,12 +70,14 @@ void DrawEntities(EntityList* entities)
 }
 void DrawPlayerIcon()
 {
-    SDL_Surface *SurfacePlayer = player->surface;
-    SDL_Texture *TexturePlayer = SDL_CreateTextureFromSurface(renderer, SurfacePlayer);
-    SDL_Rect RectPlayer = {.x = ROOM_RENDER_X-SQUARE_SIZE*6/5,.y = 20,.w = SQUARE_SIZE,.h=SQUARE_SIZE};
-    SDL_RenderCopy(renderer, TexturePlayer, NULL, &RectPlayer);
-    SDL_DestroyTexture(TexturePlayer);
-
+    // SDL_Surface *SurfacePlayer = player->surface;
+    // SDL_Texture *TexturePlayer = SDL_CreateTextureFromSurface(renderer, SurfacePlayer);
+    // SDL_Rect RectPlayer = {.x = ROOM_RENDER_X-SQUARE_SIZE*6/5,.y = 20,.w = SQUARE_SIZE,.h=SQUARE_SIZE};
+    // SDL_RenderCopy(renderer, TexturePlayer, NULL, &RectPlayer);
+    // SDL_DestroyTexture(TexturePlayer);
+    TTF_Init();
+    TTF_Font *font = TTF_OpenFont("./external/font/ALGER.TTF", 200);
+    SDL_Color FontColor = {.r=255, .g=255, .b=255, .a=255};
     for (int i = 0 ; i < player->hp_max ; i+=2)
     {
         SDL_Surface* Surface = NULL;
@@ -98,6 +100,51 @@ void DrawPlayerIcon()
         SDL_DestroyTexture(Texture);
         SDL_FreeSurface(Surface);
     }
+    //draw hp
+    SDL_Surface* SurfaceMoney = IMG_Load("./external/image/coin.png");
+    SDL_Texture* TextureMoney = SDL_CreateTextureFromSurface(renderer, SurfaceMoney);
+    SDL_Rect RectMoney = {.x = 0,.y = ROOM_RENDER_Y+SQUARE_SIZE,.w = 30,.h = 30};
+    SDL_RenderCopy(renderer, TextureMoney, NULL, &RectMoney);
+    SDL_DestroyTexture(TextureMoney);
+    SDL_FreeSurface(SurfaceMoney);
+    char money[4]={0};
+    sprintf(money, "%03d", player->Money);
+    SDL_Rect MoneyNumberRect = {.x = 40, .y = ROOM_RENDER_Y+SQUARE_SIZE, .w=60, .h=30};
+    SDL_Surface *MoneyNumberSurface = TTF_RenderText_Solid(font, money, FontColor);
+    SDL_Texture *MoneyNumberTexture = SDL_CreateTextureFromSurface(renderer, MoneyNumberSurface);
+    SDL_RenderCopy(renderer, MoneyNumberTexture, NULL, &MoneyNumberRect);
+    SDL_DestroyTexture(MoneyNumberTexture);
+    SDL_FreeSurface(MoneyNumberSurface);
+    //draw money
+    SDL_Surface* SurfaceBomb = IMG_Load("./external/image/bomb.png");
+    SDL_Texture* TextureBomb = SDL_CreateTextureFromSurface(renderer, SurfaceBomb);
+    SDL_Rect RectBomb = {.x = 0,.y = ROOM_RENDER_Y+SQUARE_SIZE+40,.w = 30,.h = 30};
+    SDL_RenderCopy(renderer, TextureBomb, NULL, &RectBomb);
+    SDL_DestroyTexture(TextureBomb);
+    SDL_FreeSurface(SurfaceBomb);
+    char bomb[4]={0};
+    sprintf(bomb, "%03d", player->BombNumber);
+    SDL_Rect BombNumberRect = {.x = 40, .y = ROOM_RENDER_Y+SQUARE_SIZE+40, .w=60, .h=30};
+    SDL_Surface *BombNumberSurface = TTF_RenderText_Solid(font, bomb, FontColor);
+    SDL_Texture *BombNumberTexture = SDL_CreateTextureFromSurface(renderer, BombNumberSurface);
+    SDL_RenderCopy(renderer, BombNumberTexture, NULL, &BombNumberRect);
+    SDL_DestroyTexture(BombNumberTexture);
+    SDL_FreeSurface(BombNumberSurface);
+    //draw boom
+    SDL_Surface* SurfaceKey = IMG_Load("./external/image/key.png");
+    SDL_Texture* TextureKey = SDL_CreateTextureFromSurface(renderer, SurfaceKey);
+    SDL_Rect RectKey = {.x = 0,.y = ROOM_RENDER_Y+SQUARE_SIZE+80,.w = 30,.h = 30};
+    SDL_RenderCopy(renderer, TextureKey, NULL, &RectKey);
+    SDL_DestroyTexture(TextureKey);
+    SDL_FreeSurface(SurfaceKey);
+    char key[4]={0};
+    sprintf(key, "%03d", player->KeyNumber);
+    SDL_Rect KeyNumberRect = {.x = 40, .y = ROOM_RENDER_Y+SQUARE_SIZE+80, .w=60, .h=30};
+    SDL_Surface *KeyNumberSurface = TTF_RenderText_Solid(font, key, FontColor);
+    SDL_Texture *KeyNumberTexture = SDL_CreateTextureFromSurface(renderer, KeyNumberSurface);
+    SDL_RenderCopy(renderer, KeyNumberTexture, NULL, &KeyNumberRect);
+    SDL_DestroyTexture(KeyNumberTexture);
+    SDL_FreeSurface(KeyNumberSurface);
 }
 
 void DrawInvincible()

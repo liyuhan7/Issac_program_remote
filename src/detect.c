@@ -54,6 +54,7 @@ void DetectEntity()
 
         if (target->type == bullet)DetectBullet(target);
         else if (target->type == monster)DetectMonster(target);
+        else if (target->type == bomb)DetectBomb(target);
         target = target->next;
     }
     room->IsExistMonster = DetectExistMonster();
@@ -88,6 +89,18 @@ void DetectMonster(Entity* monster)
     {
         RemoveEntity(&(room->entities),QueryEntity(&(room->entities),monster->ID));
     }
+}
+
+void DetectBomb(Entity* bomb)
+{
+    if (bomb->DelayTime == 5)
+    {
+        BombBlast(bomb);
+    }else if (bomb->DelayTime == 0)
+    {
+        RemoveEntity(&room->entities,bomb);
+    }
+    bomb->DelayTime--;
 }
 
 Room* PlayerReachDoor()
@@ -194,8 +207,9 @@ bool JudgeLocationValidPlayer()
 
 void DetectDoorSituation()
 {
-    if (!room->IsExistMonster)
+    if (!room->IsExistMonster && !room->door->IsReach)
     {
+        room->door->surface = IMG_Load("./external/image/CommonDoorOpen.png");
         room->door->IsReach = true;
     }
 }

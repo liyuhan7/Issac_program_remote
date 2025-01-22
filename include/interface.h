@@ -5,12 +5,8 @@
 #ifndef INTERFACE_H
 #define INTERFACE_H
 
-
-
 int InterfaceInit();
 
 void BackgroundInit();
-
-
 
 #endif //INTERFACE_H

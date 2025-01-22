@@ -49,75 +49,75 @@ cmake_ninja_workdir = D$:/CPL/Isaac/cmake-build-debug/
 
 build cmake_object_order_depends_target_Isaac: phony || .
 
-build CMakeFiles/Isaac.dir/common.c.obj: C_COMPILER__Isaac_unscanned_Debug D$:/CPL/Isaac/common.c || cmake_object_order_depends_target_Isaac
-  DEP_FILE = CMakeFiles\Isaac.dir\common.c.obj.d
-  FLAGS = -g -fdiagnostics-color=always
-  INCLUDES = -ID:/CPL/Isaac/external/mingw(CLion+VSC)/SDL2-2.26.0-allinone/x86_64-w64-mingw32/include
-  OBJECT_DIR = CMakeFiles\Isaac.dir
-  OBJECT_FILE_DIR = CMakeFiles\Isaac.dir
-
-build CMakeFiles/Isaac.dir/detect.c.obj: C_COMPILER__Isaac_unscanned_Debug D$:/CPL/Isaac/detect.c || cmake_object_order_depends_target_Isaac
-  DEP_FILE = CMakeFiles\Isaac.dir\detect.c.obj.d
-  FLAGS = -g -fdiagnostics-color=always
-  INCLUDES = -ID:/CPL/Isaac/external/mingw(CLion+VSC)/SDL2-2.26.0-allinone/x86_64-w64-mingw32/include
-  OBJECT_DIR = CMakeFiles\Isaac.dir
-  OBJECT_FILE_DIR = CMakeFiles\Isaac.dir
-
-build CMakeFiles/Isaac.dir/draw.c.obj: C_COMPILER__Isaac_unscanned_Debug D$:/CPL/Isaac/draw.c || cmake_object_order_depends_target_Isaac
-  DEP_FILE = CMakeFiles\Isaac.dir\draw.c.obj.d
-  FLAGS = -g -fdiagnostics-color=always
-  INCLUDES = -ID:/CPL/Isaac/external/mingw(CLion+VSC)/SDL2-2.26.0-allinone/x86_64-w64-mingw32/include
-  OBJECT_DIR = CMakeFiles\Isaac.dir
-  OBJECT_FILE_DIR = CMakeFiles\Isaac.dir
-
-build CMakeFiles/Isaac.dir/entity.c.obj: C_COMPILER__Isaac_unscanned_Debug D$:/CPL/Isaac/entity.c || cmake_object_order_depends_target_Isaac
-  DEP_FILE = CMakeFiles\Isaac.dir\entity.c.obj.d
-  FLAGS = -g -fdiagnostics-color=always
-  INCLUDES = -ID:/CPL/Isaac/external/mingw(CLion+VSC)/SDL2-2.26.0-allinone/x86_64-w64-mingw32/include
-  OBJECT_DIR = CMakeFiles\Isaac.dir
-  OBJECT_FILE_DIR = CMakeFiles\Isaac.dir
-
-build CMakeFiles/Isaac.dir/input.c.obj: C_COMPILER__Isaac_unscanned_Debug D$:/CPL/Isaac/input.c || cmake_object_order_depends_target_Isaac
-  DEP_FILE = CMakeFiles\Isaac.dir\input.c.obj.d
-  FLAGS = -g -fdiagnostics-color=always
-  INCLUDES = -ID:/CPL/Isaac/external/mingw(CLion+VSC)/SDL2-2.26.0-allinone/x86_64-w64-mingw32/include
-  OBJECT_DIR = CMakeFiles\Isaac.dir
-  OBJECT_FILE_DIR = CMakeFiles\Isaac.dir
-
-build CMakeFiles/Isaac.dir/interface.c.obj: C_COMPILER__Isaac_unscanned_Debug D$:/CPL/Isaac/interface.c || cmake_object_order_depends_target_Isaac
-  DEP_FILE = CMakeFiles\Isaac.dir\interface.c.obj.d
-  FLAGS = -g -fdiagnostics-color=always
-  INCLUDES = -ID:/CPL/Isaac/external/mingw(CLion+VSC)/SDL2-2.26.0-allinone/x86_64-w64-mingw32/include
-  OBJECT_DIR = CMakeFiles\Isaac.dir
-  OBJECT_FILE_DIR = CMakeFiles\Isaac.dir
-
 build CMakeFiles/Isaac.dir/main.c.obj: C_COMPILER__Isaac_unscanned_Debug D$:/CPL/Isaac/main.c || cmake_object_order_depends_target_Isaac
   DEP_FILE = CMakeFiles\Isaac.dir\main.c.obj.d
   FLAGS = -g -fdiagnostics-color=always
-  INCLUDES = -ID:/CPL/Isaac/external/mingw(CLion+VSC)/SDL2-2.26.0-allinone/x86_64-w64-mingw32/include
+  INCLUDES = -ID:/CPL/Isaac/include -ID:/CPL/Isaac/external/mingw(CLion+VSC)/SDL2-2.26.0-allinone/x86_64-w64-mingw32/include
   OBJECT_DIR = CMakeFiles\Isaac.dir
   OBJECT_FILE_DIR = CMakeFiles\Isaac.dir
 
-build CMakeFiles/Isaac.dir/map.c.obj: C_COMPILER__Isaac_unscanned_Debug D$:/CPL/Isaac/map.c || cmake_object_order_depends_target_Isaac
-  DEP_FILE = CMakeFiles\Isaac.dir\map.c.obj.d
+build CMakeFiles/Isaac.dir/src/common.c.obj: C_COMPILER__Isaac_unscanned_Debug D$:/CPL/Isaac/src/common.c || cmake_object_order_depends_target_Isaac
+  DEP_FILE = CMakeFiles\Isaac.dir\src\common.c.obj.d
   FLAGS = -g -fdiagnostics-color=always
-  INCLUDES = -ID:/CPL/Isaac/external/mingw(CLion+VSC)/SDL2-2.26.0-allinone/x86_64-w64-mingw32/include
+  INCLUDES = -ID:/CPL/Isaac/include -ID:/CPL/Isaac/external/mingw(CLion+VSC)/SDL2-2.26.0-allinone/x86_64-w64-mingw32/include
   OBJECT_DIR = CMakeFiles\Isaac.dir
-  OBJECT_FILE_DIR = CMakeFiles\Isaac.dir
+  OBJECT_FILE_DIR = CMakeFiles\Isaac.dir\src
 
-build CMakeFiles/Isaac.dir/move.c.obj: C_COMPILER__Isaac_unscanned_Debug D$:/CPL/Isaac/move.c || cmake_object_order_depends_target_Isaac
-  DEP_FILE = CMakeFiles\Isaac.dir\move.c.obj.d
+build CMakeFiles/Isaac.dir/src/detect.c.obj: C_COMPILER__Isaac_unscanned_Debug D$:/CPL/Isaac/src/detect.c || cmake_object_order_depends_target_Isaac
+  DEP_FILE = CMakeFiles\Isaac.dir\src\detect.c.obj.d
   FLAGS = -g -fdiagnostics-color=always
-  INCLUDES = -ID:/CPL/Isaac/external/mingw(CLion+VSC)/SDL2-2.26.0-allinone/x86_64-w64-mingw32/include
+  INCLUDES = -ID:/CPL/Isaac/include -ID:/CPL/Isaac/external/mingw(CLion+VSC)/SDL2-2.26.0-allinone/x86_64-w64-mingw32/include
   OBJECT_DIR = CMakeFiles\Isaac.dir
-  OBJECT_FILE_DIR = CMakeFiles\Isaac.dir
+  OBJECT_FILE_DIR = CMakeFiles\Isaac.dir\src
 
-build CMakeFiles/Isaac.dir/player.c.obj: C_COMPILER__Isaac_unscanned_Debug D$:/CPL/Isaac/player.c || cmake_object_order_depends_target_Isaac
-  DEP_FILE = CMakeFiles\Isaac.dir\player.c.obj.d
+build CMakeFiles/Isaac.dir/src/draw.c.obj: C_COMPILER__Isaac_unscanned_Debug D$:/CPL/Isaac/src/draw.c || cmake_object_order_depends_target_Isaac
+  DEP_FILE = CMakeFiles\Isaac.dir\src\draw.c.obj.d
   FLAGS = -g -fdiagnostics-color=always
-  INCLUDES = -ID:/CPL/Isaac/external/mingw(CLion+VSC)/SDL2-2.26.0-allinone/x86_64-w64-mingw32/include
+  INCLUDES = -ID:/CPL/Isaac/include -ID:/CPL/Isaac/external/mingw(CLion+VSC)/SDL2-2.26.0-allinone/x86_64-w64-mingw32/include
   OBJECT_DIR = CMakeFiles\Isaac.dir
-  OBJECT_FILE_DIR = CMakeFiles\Isaac.dir
+  OBJECT_FILE_DIR = CMakeFiles\Isaac.dir\src
+
+build CMakeFiles/Isaac.dir/src/entity.c.obj: C_COMPILER__Isaac_unscanned_Debug D$:/CPL/Isaac/src/entity.c || cmake_object_order_depends_target_Isaac
+  DEP_FILE = CMakeFiles\Isaac.dir\src\entity.c.obj.d
+  FLAGS = -g -fdiagnostics-color=always
+  INCLUDES = -ID:/CPL/Isaac/include -ID:/CPL/Isaac/external/mingw(CLion+VSC)/SDL2-2.26.0-allinone/x86_64-w64-mingw32/include
+  OBJECT_DIR = CMakeFiles\Isaac.dir
+  OBJECT_FILE_DIR = CMakeFiles\Isaac.dir\src
+
+build CMakeFiles/Isaac.dir/src/input.c.obj: C_COMPILER__Isaac_unscanned_Debug D$:/CPL/Isaac/src/input.c || cmake_object_order_depends_target_Isaac
+  DEP_FILE = CMakeFiles\Isaac.dir\src\input.c.obj.d
+  FLAGS = -g -fdiagnostics-color=always
+  INCLUDES = -ID:/CPL/Isaac/include -ID:/CPL/Isaac/external/mingw(CLion+VSC)/SDL2-2.26.0-allinone/x86_64-w64-mingw32/include
+  OBJECT_DIR = CMakeFiles\Isaac.dir
+  OBJECT_FILE_DIR = CMakeFiles\Isaac.dir\src
+
+build CMakeFiles/Isaac.dir/src/interface.c.obj: C_COMPILER__Isaac_unscanned_Debug D$:/CPL/Isaac/src/interface.c || cmake_object_order_depends_target_Isaac
+  DEP_FILE = CMakeFiles\Isaac.dir\src\interface.c.obj.d
+  FLAGS = -g -fdiagnostics-color=always
+  INCLUDES = -ID:/CPL/Isaac/include -ID:/CPL/Isaac/external/mingw(CLion+VSC)/SDL2-2.26.0-allinone/x86_64-w64-mingw32/include
+  OBJECT_DIR = CMakeFiles\Isaac.dir
+  OBJECT_FILE_DIR = CMakeFiles\Isaac.dir\src
+
+build CMakeFiles/Isaac.dir/src/map.c.obj: C_COMPILER__Isaac_unscanned_Debug D$:/CPL/Isaac/src/map.c || cmake_object_order_depends_target_Isaac
+  DEP_FILE = CMakeFiles\Isaac.dir\src\map.c.obj.d
+  FLAGS = -g -fdiagnostics-color=always
+  INCLUDES = -ID:/CPL/Isaac/include -ID:/CPL/Isaac/external/mingw(CLion+VSC)/SDL2-2.26.0-allinone/x86_64-w64-mingw32/include
+  OBJECT_DIR = CMakeFiles\Isaac.dir
+  OBJECT_FILE_DIR = CMakeFiles\Isaac.dir\src
+
+build CMakeFiles/Isaac.dir/src/move.c.obj: C_COMPILER__Isaac_unscanned_Debug D$:/CPL/Isaac/src/move.c || cmake_object_order_depends_target_Isaac
+  DEP_FILE = CMakeFiles\Isaac.dir\src\move.c.obj.d
+  FLAGS = -g -fdiagnostics-color=always
+  INCLUDES = -ID:/CPL/Isaac/include -ID:/CPL/Isaac/external/mingw(CLion+VSC)/SDL2-2.26.0-allinone/x86_64-w64-mingw32/include
+  OBJECT_DIR = CMakeFiles\Isaac.dir
+  OBJECT_FILE_DIR = CMakeFiles\Isaac.dir\src
+
+build CMakeFiles/Isaac.dir/src/player.c.obj: C_COMPILER__Isaac_unscanned_Debug D$:/CPL/Isaac/src/player.c || cmake_object_order_depends_target_Isaac
+  DEP_FILE = CMakeFiles\Isaac.dir\src\player.c.obj.d
+  FLAGS = -g -fdiagnostics-color=always
+  INCLUDES = -ID:/CPL/Isaac/include -ID:/CPL/Isaac/external/mingw(CLion+VSC)/SDL2-2.26.0-allinone/x86_64-w64-mingw32/include
+  OBJECT_DIR = CMakeFiles\Isaac.dir
+  OBJECT_FILE_DIR = CMakeFiles\Isaac.dir\src
 
 
 # =============================================================================
@@ -127,7 +127,7 @@ build CMakeFiles/Isaac.dir/player.c.obj: C_COMPILER__Isaac_unscanned_Debug D$:/C
 #############################################
 # Link the executable Isaac.exe
 
-build Isaac.exe: C_EXECUTABLE_LINKER__Isaac_Debug CMakeFiles/Isaac.dir/common.c.obj CMakeFiles/Isaac.dir/detect.c.obj CMakeFiles/Isaac.dir/draw.c.obj CMakeFiles/Isaac.dir/entity.c.obj CMakeFiles/Isaac.dir/input.c.obj CMakeFiles/Isaac.dir/interface.c.obj CMakeFiles/Isaac.dir/main.c.obj CMakeFiles/Isaac.dir/map.c.obj CMakeFiles/Isaac.dir/move.c.obj CMakeFiles/Isaac.dir/player.c.obj
+build Isaac.exe: C_EXECUTABLE_LINKER__Isaac_Debug CMakeFiles/Isaac.dir/main.c.obj CMakeFiles/Isaac.dir/src/common.c.obj CMakeFiles/Isaac.dir/src/detect.c.obj CMakeFiles/Isaac.dir/src/draw.c.obj CMakeFiles/Isaac.dir/src/entity.c.obj CMakeFiles/Isaac.dir/src/input.c.obj CMakeFiles/Isaac.dir/src/interface.c.obj CMakeFiles/Isaac.dir/src/map.c.obj CMakeFiles/Isaac.dir/src/move.c.obj CMakeFiles/Isaac.dir/src/player.c.obj
   FLAGS = -g
   LINK_LIBRARIES = -lmingw32  -lSDL2main  -lSDL2  -lSDL2_image  -lSDL2_mixer  -lSDL2_ttf  -lkernel32 -luser32 -lgdi32 -lwinspool -lshell32 -lole32 -loleaut32 -luuid -lcomdlg32 -ladvapi32
   LINK_PATH = -LD:/CPL/Isaac/external/mingw(CLion+VSC)/SDL2-2.26.0-allinone/x86_64-w64-mingw32/lib

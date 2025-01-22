@@ -40,11 +40,15 @@ void DoPlayer()
     while (SDL_PollEvent(&op)){
         if (op.type == SDL_KEYDOWN)
         {
-            ToMovePlayer(player);
+            ToMovePlayer();
             if (!player->ShootDelay)
             {
-                ShootPlayer(player);
+                ShootPlayer();
                 player->ShootDelay = player->ShootSpeed;
+            }
+            if (player->BombNumber > 0)
+            {
+                LayBomb();
             }
         }else if (op.type == SDL_QUIT)
         {
@@ -74,6 +78,17 @@ void ShootPlayer()
         CreateBulletPlayer();
     }
 }
+
+void LayBomb()
+{
+    const Uint8* keyState = SDL_GetKeyboardState(NULL);
+    if (keyState[SDL_SCANCODE_E])
+    {
+        player->BombNumber--;
+        CreateBomb();
+    }
+}
+
 void UpdatePlayer()
 {
     MovePlayer();

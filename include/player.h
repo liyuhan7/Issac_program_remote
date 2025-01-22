@@ -14,6 +14,8 @@ void ToMovePlayer();
 
 void ShootPlayer();
 
+void LayBomb();
+
 void UpdatePlayer();
 
 #endif //PLAYER_H

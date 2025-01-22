@@ -25,5 +25,9 @@ void RemoveEntity(EntityList*,Entity*);
 
 void CreateMonster(Room*,int,int);
 
+void CreateBomb();
 
+void BombBlast(Entity*);
+
+void CreateBarrier(Room*,int,int);
 #endif //ENTITY_H

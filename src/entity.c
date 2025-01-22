@@ -42,6 +42,10 @@ Entity* QueryEntity(EntityList* entities,unsigned long long targetID)
 void RemoveEntity(EntityList* entities,Entity* entity)
 {
     if(IsEmptyRoom(entities) || entity == NULL)return;
+    if(entity->type == barrier)
+    {
+        room->Squares[entity->y/SQUARE_SIZE][entity->x/SQUARE_SIZE].IsReach = true;
+    }
     if(entity->prev == NULL)
     {
         entities->head = entity->next;
@@ -76,6 +80,9 @@ void CreateEntity(EntityType type,Room* ROOM,int x,int y)
     if(type == monster)
     {
         CreateMonster(ROOM,x,y);
+    }else if(type == barrier)
+    {
+        CreateBarrier(ROOM,x,y);
     }
 }
 
@@ -97,8 +104,11 @@ void CreatePlayer()
     player->ShootDelay = 10;
     player->hp_max = 6;
     player->hp = 6;
+    player->DamageValue = 1;
+    player->Money = 0;
+    player->BombNumber = 1;
+    player->KeyNumber = 0;
     player->IsInvincible = false;
-    player->DamageValue = 0;
     player->surface = IMG_Load("./external/image/Mayi_left.png");
 }
 
@@ -142,7 +152,7 @@ void CreateBulletPlayer()
     Bullet->IsTemporary = true;
     Bullet->DelayTime = 40;
     Bullet->CanHurt = true;
-    Bullet->DamageValue = 1;
+    Bullet->DamageValue = player->DamageValue;
     Bullet->surface = IMG_Load("./external/image/buffet.png");
     AppendEntity(&(room->entities),Bullet);
 }
@@ -170,5 +180,58 @@ void CreateMonster(Room* ROOM,int x,int y)
     Monster->DetectRange = 200;
     Monster->surface = IMG_Load("./external/image/Isaac.png");
     AppendEntity(&(ROOM->entities),Monster);
+}
+
+void CreateBomb()
+{
+    Entity* Bomb = (Entity*)calloc(1,sizeof(Entity));
+    Bomb->type = bomb;
+    Bomb->ID = ID_LIBRARY++;
+    Bomb->DelayTime = 60;
+    Bomb->x = player->x;
+    Bomb->y = player->y;
+    Bomb->w = SQUARE_SIZE;
+    Bomb->h = SQUARE_SIZE;
+    Bomb->DamageValue = 5;
+    Bomb->surface = IMG_Load("./external/image/bomb.png");
+    AppendEntity(&room->entities,Bomb);
+}
+
+void BombBlast(Entity* bomb)
+{
+    if (ABS(player->x - bomb->x+bomb->w/2)*2 < 5*SQUARE_SIZE && ABS(player->y - bomb->y+bomb->h/2)*2 < 5*SQUARE_SIZE)player->hp--;
+    Entity* target = room->entities.head;
+    while (target!=NULL)
+    {
+        if (ABS(target->x - bomb->x+bomb->w/2)*2 < 5*SQUARE_SIZE && ABS(target->y - bomb->y+bomb->h/2)*2 < 5*SQUARE_SIZE)
+        {
+            if (target->type == monster)
+            {
+                target->hp -= bomb->DamageValue;
+            }else if (target->type == barrier)
+            {
+                Entity* temp = target;
+                target = target->next;
+                RemoveEntity(&room->entities,temp);
+                continue;
+            }
+        }
+        target = target->next;
+    }
+    bomb->surface = IMG_Load("./external/image/Isaac.png");
+}
+
+void CreateBarrier(Room* ROOM,int x, int y)
+{
+    Entity* Barrier = (Entity*)calloc(1,sizeof(Entity));
+    Barrier->type = barrier;
+    Barrier->ID = ID_LIBRARY++;
+    Barrier->x = x*SQUARE_SIZE;
+    Barrier->y = y*SQUARE_SIZE;
+    Barrier->w = SQUARE_SIZE;
+    Barrier->h = SQUARE_SIZE;
+    Barrier->surface = IMG_Load("./external/image/wall1.png");
+    ROOM->Squares[y][x].IsReach = false;
+    AppendEntity(&(ROOM->entities),Barrier);
 }
 

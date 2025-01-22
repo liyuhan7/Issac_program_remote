@@ -49,6 +49,7 @@ typedef enum
     barrier,
     tool,
     bullet,
+    bomb,
     kindsOfEntities
 }EntityType;
 
@@ -84,8 +85,11 @@ typedef struct
     int ShootDelay;
     int hp;
     int hp_max;
-    bool IsInvincible;
     int DamageValue;
+    int Money;
+    int BombNumber;
+    int KeyNumber;
+    bool IsInvincible;
     SDL_Surface* surface;
 }Player;
 

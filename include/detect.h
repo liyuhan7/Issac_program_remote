@@ -17,6 +17,8 @@ void DetectBullet(Entity*);
 
 void DetectMonster(Entity*);
 
+void DetectBomb(Entity*);
+
 Room* PlayerReachDoor();
 
 bool JudgeCrashPlayer(Entity*);
