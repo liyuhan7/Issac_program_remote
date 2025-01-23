@@ -24,22 +24,8 @@ void DetectPlayer()
     Entity* TargetEntity = room->entities.head;
     while (TargetEntity != NULL)
     {
-        if (JudgeCrashPlayer(TargetEntity) && TargetEntity->CanHurt && player->attr != TargetEntity->attr)
-        {
-            if (!player->IsInvincible)
-            {
-                if (TargetEntity->CanHurt)
-                {
-                    player->hp -= TargetEntity->DamageValue;
-                    player->IsInvincible = true;
-                    InvincibleTime = 120;
-                    if (player->hp <= 0)
-                    {
-                        IsRunning = false;
-                    }
-                }
-            }
-        }
+        DetectPlayerHurt(TargetEntity);
+        DetectPickUpProp(TargetEntity);
         TargetEntity = TargetEntity->next;
     }
     if (InvincibleTime == 0)player->IsInvincible = false;
@@ -54,7 +40,7 @@ void DetectEntity()
 
         if (target->type == bullet)DetectBullet(target);
         else if (target->type == monster)DetectMonster(target);
-        else if (target->type == bomb)DetectBomb(target);
+        else if (target->type == BombEntity)DetectBomb(target);
         target = target->next;
     }
     room->IsExistMonster = DetectExistMonster();
@@ -212,4 +198,81 @@ void DetectDoorSituation()
         room->door->surface = IMG_Load("./external/image/CommonDoorOpen.png");
         room->door->IsReach = true;
     }
+}
+
+void DetectPlayerHurt(Entity* TargetEntity)
+{
+    if (JudgeCrashPlayer(TargetEntity) && TargetEntity->CanHurt && player->attr != TargetEntity->attr)
+    {
+        if (!player->IsInvincible)
+        {
+            if (TargetEntity->CanHurt)
+            {
+                if (player->HaveBlackHeart)
+                {
+                    player->BlackHeartValue -= TargetEntity->DamageValue;
+                    if (player->BlackHeartValue <= 0)
+                    {
+                        player->HaveBlackHeart = false;
+                        player->BlackHeartValue = 0;
+                        BlackHeartBlast();
+                    }
+                }else if(player->HaveSoulHeart)
+                {
+                    player->SoulHeartValue -= TargetEntity->DamageValue;
+                    if (player->SoulHeartValue <= 0)
+                    {
+                        player->HaveSoulHeart = false;
+                        player->SoulHeartValue = 0;
+                    }
+                }else
+                {
+                    player->hp -= TargetEntity->DamageValue;
+                }
+                player->IsInvincible = true;
+                InvincibleTime = 90;
+                if (player->hp <= 0 && !player->HaveSoulHeart && !player->HaveBlackHeart)
+                {
+                    IsRunning = false;
+                }
+            }
+        }
+    }
+}
+
+void DetectPickUpProp(Entity* TargetEntity)
+{
+    if (TargetEntity->type != prop)return;
+    if (!JudgeCrashPlayer(TargetEntity))return;
+    switch (TargetEntity->PropType)
+    {
+    case WholeHeart:
+        if (player->hp == player->hp_max)return;
+        player->hp += 2;
+        IsLimitValue(&player->hp,player->hp_max);
+        break;
+    case HalfHeart:
+        if (player->hp == player->hp_max)return;
+        player->hp ++;
+        IsLimitValue(&player->hp,player->hp_max);
+        break;
+    case SoulHeart:
+        if (!player->HaveSoulHeart)player->HaveSoulHeart = true;
+        player->SoulHeartValue += 2;
+        break;
+    case BreakHeart:
+        if (!player->HaveBlackHeart)player->HaveBlackHeart = true;
+        player->BlackHeartValue += 2;
+        break;
+    case coin:
+        player->Money++;
+        break;
+    case key:
+        player->KeyNumber++;
+        break;
+    case BombProp:
+        player->BombNumber++;
+        break;
+    }
+    RemoveEntity(&room->entities, TargetEntity);
 }

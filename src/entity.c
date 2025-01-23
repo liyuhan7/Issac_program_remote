@@ -79,10 +79,13 @@ void CreateEntity(EntityType type,Room* ROOM,int x,int y)
 {
     if(type == monster)
     {
-        CreateMonster(ROOM,x,y);
+        CreateMonster1(ROOM,x,y);
     }else if(type == barrier)
     {
         CreateBarrier(ROOM,x,y);
+    }else if (type == prop)
+    {
+        CreateProp(ROOM,x,y);
     }
 }
 
@@ -106,7 +109,7 @@ void CreatePlayer()
     player->hp = 6;
     player->DamageValue = 1;
     player->Money = 0;
-    player->BombNumber = 1;
+    player->BombNumber = 10;
     player->KeyNumber = 0;
     player->IsInvincible = false;
     player->surface = IMG_Load("./external/image/Mayi_left.png");
@@ -157,35 +160,11 @@ void CreateBulletPlayer()
     AppendEntity(&(room->entities),Bullet);
 }
 
-void CreateMonster(Room* ROOM,int x,int y)
-{
-    Entity* Monster = (Entity*)calloc(1,sizeof(Entity));
-    Monster->type = monster;
-    Monster->attr = hostile;
-    Monster->ID = ID_LIBRARY++;
-    Monster->x = x*SQUARE_SIZE;
-    Monster->y = y*SQUARE_SIZE;
-    Monster->w = SQUARE_SIZE;
-    Monster->h = SQUARE_SIZE;
-    Monster->facing = C;
-    Monster->IsMoveable = true;
-    Monster->MoveWay = Straight;
-    Monster->MoveSpeedLimit = 3;
-    Monster->IsLive = true;
-    Monster->hp_max = 3;
-    Monster->hp = 3;
-    Monster->CanHurt = true;
-    Monster->DamageValue = 1;
-    Monster->DetectWay = Round;
-    Monster->DetectRange = 200;
-    Monster->surface = IMG_Load("./external/image/Isaac.png");
-    AppendEntity(&(ROOM->entities),Monster);
-}
 
 void CreateBomb()
 {
     Entity* Bomb = (Entity*)calloc(1,sizeof(Entity));
-    Bomb->type = bomb;
+    Bomb->type = BombEntity;
     Bomb->ID = ID_LIBRARY++;
     Bomb->DelayTime = 60;
     Bomb->x = player->x;
@@ -193,7 +172,7 @@ void CreateBomb()
     Bomb->w = SQUARE_SIZE;
     Bomb->h = SQUARE_SIZE;
     Bomb->DamageValue = 5;
-    Bomb->surface = IMG_Load("./external/image/bomb.png");
+    Bomb->surface = IMG_Load("./external/image/BombEntity.png");
     AppendEntity(&room->entities,Bomb);
 }
 
@@ -218,7 +197,7 @@ void BombBlast(Entity* bomb)
         }
         target = target->next;
     }
-    bomb->surface = IMG_Load("./external/image/Isaac.png");
+    bomb->surface = IMG_Load("./external/image/BombBlast.png");
 }
 
 void CreateBarrier(Room* ROOM,int x, int y)

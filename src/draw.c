@@ -100,8 +100,65 @@ void DrawPlayerIcon()
         SDL_DestroyTexture(Texture);
         SDL_FreeSurface(Surface);
     }
+    if (player->HaveSoulHeart)
+    {
+        for (int i = 0 ; i < player->SoulHeartValue ; i+=2)
+        {
+            SDL_Surface* Surface = NULL;
+            if (player->SoulHeartValue - i >= 2)
+            {
+                Surface = IMG_Load("./external/image/full_sh.png");
+            }else if (player->SoulHeartValue - i == 1)
+            {
+                Surface = IMG_Load("./external/image/half_sh.png");
+            }
+            SDL_Texture* Texture = SDL_CreateTextureFromSurface(renderer, Surface);
+            SDL_Rect rect = {.x = ROOM_RENDER_X+(player->hp_max/2+i/2)*30,.y = 20,.w = 30,.h = 30};
+            SDL_RenderCopy(renderer, Texture, NULL, &rect);
+            SDL_DestroyTexture(Texture);
+            SDL_FreeSurface(Surface);
+        }
+    }
+    if (player->HaveSoulHeart)
+    {
+        for (int i = 0 ; i < player->SoulHeartValue ; i+=2)
+        {
+            SDL_Surface* Surface = NULL;
+            if (player->SoulHeartValue - i >= 2)
+            {
+                Surface = IMG_Load("./external/image/full_sh.png");
+            }else if (player->SoulHeartValue - i == 1)
+            {
+                Surface = IMG_Load("./external/image/half_sh.png");
+            }
+            SDL_Texture* Texture = SDL_CreateTextureFromSurface(renderer, Surface);
+            SDL_Rect rect = {.x = ROOM_RENDER_X+(player->hp_max/2+i/2)*30,.y = 20,.w = 30,.h = 30};
+            SDL_RenderCopy(renderer, Texture, NULL, &rect);
+            SDL_DestroyTexture(Texture);
+            SDL_FreeSurface(Surface);
+        }
+    }
+    if (player->HaveBlackHeart)
+    {
+        for (int i = 0 ; i < player->BlackHeartValue ; i+=2)
+        {
+            SDL_Surface* Surface = NULL;
+            if (player->BlackHeartValue - i >= 2)
+            {
+                Surface = IMG_Load("./external/image/full_bh.png");
+            }else if (player->BlackHeartValue - i == 1)
+            {
+                Surface = IMG_Load("./external/image/half_bh.png");
+            }
+            SDL_Texture* Texture = SDL_CreateTextureFromSurface(renderer, Surface);
+            SDL_Rect rect = {.x = ROOM_RENDER_X+(player->hp_max/2+player->SoulHeartValue/2+i/2)*30,.y = 20,.w = 30,.h = 30};
+            SDL_RenderCopy(renderer, Texture, NULL, &rect);
+            SDL_DestroyTexture(Texture);
+            SDL_FreeSurface(Surface);
+        }
+    }
     //draw hp
-    SDL_Surface* SurfaceMoney = IMG_Load("./external/image/coin.png");
+    SDL_Surface* SurfaceMoney = IMG_Load("./external/image/CoinIcon.png");
     SDL_Texture* TextureMoney = SDL_CreateTextureFromSurface(renderer, SurfaceMoney);
     SDL_Rect RectMoney = {.x = 0,.y = ROOM_RENDER_Y+SQUARE_SIZE,.w = 30,.h = 30};
     SDL_RenderCopy(renderer, TextureMoney, NULL, &RectMoney);
@@ -116,7 +173,7 @@ void DrawPlayerIcon()
     SDL_DestroyTexture(MoneyNumberTexture);
     SDL_FreeSurface(MoneyNumberSurface);
     //draw money
-    SDL_Surface* SurfaceBomb = IMG_Load("./external/image/bomb.png");
+    SDL_Surface* SurfaceBomb = IMG_Load("./external/image/BombIcon.png");
     SDL_Texture* TextureBomb = SDL_CreateTextureFromSurface(renderer, SurfaceBomb);
     SDL_Rect RectBomb = {.x = 0,.y = ROOM_RENDER_Y+SQUARE_SIZE+40,.w = 30,.h = 30};
     SDL_RenderCopy(renderer, TextureBomb, NULL, &RectBomb);
@@ -131,7 +188,7 @@ void DrawPlayerIcon()
     SDL_DestroyTexture(BombNumberTexture);
     SDL_FreeSurface(BombNumberSurface);
     //draw boom
-    SDL_Surface* SurfaceKey = IMG_Load("./external/image/key.png");
+    SDL_Surface* SurfaceKey = IMG_Load("./external/image/KeyIcon.png");
     SDL_Texture* TextureKey = SDL_CreateTextureFromSurface(renderer, SurfaceKey);
     SDL_Rect RectKey = {.x = 0,.y = ROOM_RENDER_Y+SQUARE_SIZE+80,.w = 30,.h = 30};
     SDL_RenderCopy(renderer, TextureKey, NULL, &RectKey);

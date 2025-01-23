@@ -47,11 +47,23 @@ typedef enum
     monster,
     boss,
     barrier,
-    tool,
+    prop,
     bullet,
-    bomb,
+    BombEntity,
     kindsOfEntities
 }EntityType;
+
+typedef enum
+{
+    WholeHeart,
+    HalfHeart,
+    SoulHeart,
+    BreakHeart,
+    coin,
+    key,
+    BombProp,
+    KindsOfProp
+}PropType;
 
 typedef enum
 {
@@ -85,6 +97,10 @@ typedef struct
     int ShootDelay;
     int hp;
     int hp_max;
+    bool HaveSoulHeart;
+    int SoulHeartValue;
+    bool HaveBlackHeart;
+    int BlackHeartValue;
     int DamageValue;
     int Money;
     int BombNumber;
@@ -123,6 +139,7 @@ typedef struct entity {
     int DelayTime;
     VisionWay DetectWay;
     int DetectRange;
+    PropType PropType;
     SDL_Surface* surface;
     struct entity *next;
     struct entity *prev;

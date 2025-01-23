@@ -23,8 +23,6 @@ Entity* QueryEntity(EntityList*,unsigned long long);
 
 void RemoveEntity(EntityList*,Entity*);
 
-void CreateMonster(Room*,int,int);
-
 void CreateBomb();
 
 void BombBlast(Entity*);

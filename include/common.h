@@ -36,6 +36,8 @@
 #include "entity.h"
 #include "move.h"
 #include "detect.h"
+#include "prop.h"
+#include "monster.h"
 
 int Distance(int,int,int,int);
 

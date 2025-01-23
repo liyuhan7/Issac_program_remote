@@ -35,5 +35,9 @@ bool DetectExistMonster();
 
 void DetectDoorSituation();
 
+void DetectPlayerHurt(Entity*);
+
+void DetectPickUpProp(Entity*);
+
 
 #endif //DETECT_H

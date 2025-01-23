@@ -16,6 +16,7 @@ int main(void)
 {
     InitScreen();
     InterfaceInit();
+    srand(time(NULL));
     Uint32 frameStart, frameTime;
     bool is_start = false;
     while (!is_start)
