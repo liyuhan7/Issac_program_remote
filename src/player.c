@@ -37,6 +37,7 @@ void ToMovePlayer()
 void DoPlayer()
 {
     if (player->ShootDelay>0)player->ShootDelay--;
+    if (player->BombDelay>0)player->BombDelay--;
     while (SDL_PollEvent(&op)){
         if (op.type == SDL_KEYDOWN)
         {
@@ -46,9 +47,10 @@ void DoPlayer()
                 ShootPlayer();
                 player->ShootDelay = player->ShootSpeed;
             }
-            if (player->BombNumber > 0)
+            if (player->BombNumber > 0 && !player->BombDelay)
             {
                 LayBomb();
+                player->BombDelay = 10;
             }
         }else if (op.type == SDL_QUIT)
         {

@@ -39,5 +39,11 @@ void DetectPlayerHurt(Entity*);
 
 void DetectPickUpProp(Entity*);
 
+bool JudgeTargetInBombRange(Entity*, Entity*);
+
+bool JudgePlayerInBombRange(Entity*);
+
+Room* RoomOfTheDoor(Square*);
+
 
 #endif //DETECT_H

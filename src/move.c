@@ -63,7 +63,7 @@ void MovePlayer()
             player->y -= player->vy;
         }
         NextRoom = PlayerReachDoor();
-        if (NextRoom)IsUpdateRoom = true;
+        if (NextRoom != NULL)IsUpdateRoom = true;
         player->ax = 0;
         player->ay = 0;
 }

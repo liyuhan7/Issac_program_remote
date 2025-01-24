@@ -53,7 +53,6 @@ Room* CreateInitialRoom()
             {
                 ROOM->Squares[i][j].type = wall;
                 ROOM->Squares[i][j].surface = IMG_Load("./external/image/wall1.png");
-                ROOM->Squares[i][j].IsReach = false;
             }else
             {
                 ROOM->Squares[i][j].type = Floor;
@@ -64,10 +63,9 @@ Room* CreateInitialRoom()
             ROOM->Squares[i][j].y = i;
         }
     }
-    ROOM->Squares[0][COMMON_ROOM_WIDTH/2].type = door;
-    ROOM->Squares[0][COMMON_ROOM_WIDTH/2].surface = IMG_Load("./external/image/CommonDoorOpen.png");
-    ROOM->Squares[0][COMMON_ROOM_WIDTH/2].IsReach = true;
-    ROOM->door = &ROOM->Squares[0][COMMON_ROOM_WIDTH/2];
+    ROOM->Squares[0][COMMON_ROOM_WIDTH/2].type = KeyDoor;
+    ROOM->Squares[0][COMMON_ROOM_WIDTH/2].surface = IMG_Load("./external/image/KeyDoorClose.png");
+    ROOM->door[ROOM->DoorNumber++] = &ROOM->Squares[0][COMMON_ROOM_WIDTH/2];
     ROOM->IsExistMonster = false;
     return ROOM;
 }
@@ -168,29 +166,33 @@ void UpdateRoom()
     NextRoom = NULL;
 }
 
-void CreateSquares(Room* ROOM,SquareType (*room)[COMMON_ROOM_WIDTH])
+void CreateSquares(Room* ROOM,SquareType (*Room)[COMMON_ROOM_WIDTH])
 {
     for (int i = 0;i < ROOM-> RoomHeight ;i++)
     {
         ROOM->Squares[i] = calloc(ROOM->RoomWidth, sizeof(*ROOM->Squares[i]));
         for (int j = 0 ; j < ROOM-> RoomWidth ; j++)
         {
-            if (room[i][j] == wall)
+            if (Room[i][j] == wall)
             {
                 ROOM->Squares[i][j].type = wall;
                 ROOM->Squares[i][j].surface = IMG_Load("./external/image/wall1.png");
                 ROOM->Squares[i][j].IsReach = false;
-            }else if (room[i][j] == Floor)
+            }else if (Room[i][j] == Floor)
             {
                 ROOM->Squares[i][j].type = Floor;
                 ROOM->Squares[i][j].surface = IMG_Load("./external/image/floor2.png");
                 ROOM->Squares[i][j].IsReach = true;
-            }else if (room[i][j] == door)
+            }else if (Room[i][j] == CommonDoor)
             {
-                ROOM->Squares[i][j].type = door;
+                ROOM->Squares[i][j].type = CommonDoor;
                 ROOM->Squares[i][j].surface = IMG_Load("./external/image/CommonDoorClose.png");
-                ROOM->Squares[i][j].IsReach = false;
-                ROOM->door = &ROOM->Squares[i][j];
+                ROOM->door[ROOM->DoorNumber++] = &ROOM->Squares[i][j];
+            }else if (Room[i][j] == KeyDoor)
+            {
+                ROOM->Squares[i][j].type = KeyDoor;
+                ROOM->Squares[i][j].surface = IMG_Load("./external/image/KeyDoorClose.png");
+                ROOM->door[ROOM->DoorNumber++] = &ROOM->Squares[i][j];
             }
             ROOM->Squares[i][j].x = j;
             ROOM->Squares[i][j].y = i;

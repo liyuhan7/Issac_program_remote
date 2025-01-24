@@ -38,7 +38,11 @@ typedef enum
     Floor,
     wall,
     hole,
-    door,
+    CommonDoor,
+    KeyDoor,
+    GoldenDoor,
+    CurseDoor,
+    BossDoor,
     KindsOfSquare
 }SquareType;
 
@@ -104,6 +108,7 @@ typedef struct
     int DamageValue;
     int Money;
     int BombNumber;
+    int BombDelay;
     int KeyNumber;
     bool IsInvincible;
     SDL_Surface* surface;
@@ -158,6 +163,7 @@ typedef struct
     int x;
     int y;
     bool IsReach;
+    bool IsOpen;
     SDL_Surface* surface;
 }Square;
 
@@ -169,7 +175,8 @@ typedef struct ROOM
     int RoomHeight;
     Square **Squares;
     EntityList entities;
-    Square* door;
+    Square *door[8];
+    int DoorNumber;
     struct ROOM *U;
     struct ROOM *D;
     struct ROOM *L;

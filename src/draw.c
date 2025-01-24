@@ -70,13 +70,8 @@ void DrawEntities(EntityList* entities)
 }
 void DrawPlayerIcon()
 {
-    // SDL_Surface *SurfacePlayer = player->surface;
-    // SDL_Texture *TexturePlayer = SDL_CreateTextureFromSurface(renderer, SurfacePlayer);
-    // SDL_Rect RectPlayer = {.x = ROOM_RENDER_X-SQUARE_SIZE*6/5,.y = 20,.w = SQUARE_SIZE,.h=SQUARE_SIZE};
-    // SDL_RenderCopy(renderer, TexturePlayer, NULL, &RectPlayer);
-    // SDL_DestroyTexture(TexturePlayer);
     TTF_Init();
-    TTF_Font *font = TTF_OpenFont("./external/font/ALGER.TTF", 200);
+    TTF_Font *font = TTF_OpenFont("./external/font/ALGER.TTF", 250);
     SDL_Color FontColor = {.r=255, .g=255, .b=255, .a=255};
     for (int i = 0 ; i < player->hp_max ; i+=2)
     {
@@ -202,6 +197,7 @@ void DrawPlayerIcon()
     SDL_RenderCopy(renderer, KeyNumberTexture, NULL, &KeyNumberRect);
     SDL_DestroyTexture(KeyNumberTexture);
     SDL_FreeSurface(KeyNumberSurface);
+    TTF_CloseFont(font);
 }
 
 void DrawInvincible()

@@ -34,14 +34,29 @@ void DetectPlayer()
 void DetectEntity()
 {
     DetectPlayer();
-    Entity* target = room->entities.head;
-    while (target != NULL)
+    Entity* Target = room->entities.head;
+    while (Target != NULL)
     {
-
-        if (target->type == bullet)DetectBullet(target);
-        else if (target->type == monster)DetectMonster(target);
-        else if (target->type == BombEntity)DetectBomb(target);
-        target = target->next;
+        if (Target->type == bullet)
+        {
+            Entity* BulletEntity = Target;
+            Target = Target->next;
+            DetectBullet(BulletEntity);
+            continue;
+        }else if (Target->type == monster)
+        {
+            Entity* MonsterEntity = Target;
+            Target = Target->next;
+            DetectMonster(MonsterEntity);
+            continue;
+        }else if (Target->type == BombEntity)
+        {
+            Entity* bombEntity = Target;
+            Target = Target->next;
+            DetectBomb(bombEntity);
+            continue;
+        }
+        Target = Target->next;
     }
     room->IsExistMonster = DetectExistMonster();
     DetectDoorSituation();
@@ -51,7 +66,8 @@ void DetectBullet(Entity* bullet)
 {
     if (bullet->DelayTime == 0)
     {
-        RemoveEntity(&(room->entities),QueryEntity(&(room->entities),bullet->ID));
+        RemoveEntity(&(room->entities),bullet);
+        return;
     }
     bullet->DelayTime--;
 }
@@ -73,11 +89,11 @@ void DetectMonster(Entity* monster)
     }
     if (monster->hp <= 0)
     {
-        RemoveEntity(&(room->entities),QueryEntity(&(room->entities),monster->ID));
+        RemoveEntity(&room->entities,monster);
     }
 }
 
-void DetectBomb(Entity* bomb)
+void  DetectBomb(Entity* bomb)
 {
     if (bomb->DelayTime == 5)
     {
@@ -91,40 +107,30 @@ void DetectBomb(Entity* bomb)
 
 Room* PlayerReachDoor()
 {
-    if (room->U != NULL)
+    for (int i = 0;i < room->DoorNumber;i++)
     {
-        if (player->x/SQUARE_SIZE == room->RoomWidth/2 && player->y == 0)
+        if (room -> door[i]->type == CommonDoor)
         {
-            player->x = room->U->RoomWidth/2*SQUARE_SIZE;
-            player->y = (room->U->RoomHeight-2)*SQUARE_SIZE;
-            return room->U;
-        }
-    }
-    if (room->D != NULL)
-    {
-        if (player->x/SQUARE_SIZE == room->RoomWidth/2 && player->y/SQUARE_SIZE == room->RoomHeight-1)
+            if (player->x == room -> door[i]->x*SQUARE_SIZE && player->y == room -> door[i]->y*SQUARE_SIZE )
+            {
+                return RoomOfTheDoor(room->door[i]);
+            }
+        }else if (room -> door[i]->type == KeyDoor)
         {
-            player->x = room->D->RoomWidth/2*SQUARE_SIZE;
-            player->y = SQUARE_SIZE;
-            return room->D;
-        }
-    }
-    if (room->R != NULL)
-    {
-        if (player->x/SQUARE_SIZE == room->RoomWidth-1 && player->y/SQUARE_SIZE == room->RoomHeight/2)
-        {
-            player->x = SQUARE_SIZE;
-            player->y = room->RoomHeight/2*SQUARE_SIZE;
-            return room->R;
-        }
-    }
-    if (room->L != NULL)
-    {
-        if (player->x == 0 && player->y/SQUARE_SIZE == room->RoomHeight/2)
-        {
-            player->x = (room->L->RoomWidth-2)*SQUARE_SIZE;
-            player->y = room->L->RoomHeight/2*SQUARE_SIZE;
-            return room->L;
+            if (player->x == room -> door[i]->x*SQUARE_SIZE && player->y == room -> door[i]->y*SQUARE_SIZE )
+            {
+                if (!room -> door[i]->IsOpen)
+                {
+                    player->KeyNumber--;
+                    room->door[i]->IsOpen = true;
+                    room -> door[i]->IsReach = true;
+                    room->door[i]->surface = IMG_Load("./external/image/CommonDoorOpen.png");
+                    return RoomOfTheDoor(room->door[i]);
+                }else
+                {
+                    return RoomOfTheDoor(room->door[i]);
+                }
+            }
         }
     }
     return NULL;
@@ -183,7 +189,7 @@ bool JudgeLocationValidEntity(Entity* target)
 
 bool JudgeLocationValidPlayer()
 {
-    if (player->x < 0 || player->x + player->w > room->RoomWidth*SQUARE_SIZE || player->y < 0 || player->y + player->h > room->RoomHeight*SQUARE_SIZE)return false;
+     if (player->x < 0 || player->x + player->w > room->RoomWidth*SQUARE_SIZE || player->y < 0 || player->y + player->h > room->RoomHeight*SQUARE_SIZE)return false;
     if (!room->Squares[player->y/SQUARE_SIZE][player->x/SQUARE_SIZE].IsReach)return false;
     if (!room->Squares[(player->y+player->h-1)/SQUARE_SIZE][player->x/SQUARE_SIZE].IsReach)return false;
     if (!room->Squares[player->y/SQUARE_SIZE][(player->x+player->w-1)/SQUARE_SIZE].IsReach)return false;
@@ -193,10 +199,26 @@ bool JudgeLocationValidPlayer()
 
 void DetectDoorSituation()
 {
-    if (!room->IsExistMonster && !room->door->IsReach)
+    for (int i = 0; i < room->DoorNumber; i++)
     {
-        room->door->surface = IMG_Load("./external/image/CommonDoorOpen.png");
-        room->door->IsReach = true;
+        if (room->door[i]->type == CommonDoor)
+        {
+            if (!room->IsExistMonster && !room->door[i]->IsOpen)
+            {
+                room->door[i]->surface = IMG_Load("./external/image/CommonDoorOpen.png");
+                room->door[i]->IsReach = true;
+                room->door[i]->IsOpen = true;
+            }
+        }else if (room->door[i]->type == KeyDoor)
+        {
+            if (!room->IsExistMonster && !room->door[i]->IsOpen)
+            {
+                if (player->KeyNumber)
+                {
+                    room->door[i]->IsReach = true;
+                }
+            }
+        }
     }
 }
 
@@ -275,4 +297,57 @@ void DetectPickUpProp(Entity* TargetEntity)
         break;
     }
     RemoveEntity(&room->entities, TargetEntity);
+}
+
+bool JudgePlayerInBombRange(Entity* bomb)
+{
+    int bomb_x = bomb->x-SQUARE_SIZE;
+    int bomb_y = bomb->y-SQUARE_SIZE;
+    int bomb_w = 3*bomb->w;
+    int bomb_h = 3*bomb->h;
+    if (bomb_x < player->x + player->w && bomb_x + bomb_w > player->x && bomb_y < player->y + player->h && bomb_y + bomb_h > player->y) {
+        return true;
+    }
+    return false;
+}
+
+bool JudgeTargetInBombRange(Entity* bomb, Entity* target)
+{
+    int bomb_x = bomb->x-SQUARE_SIZE;
+    int bomb_y = bomb->y-SQUARE_SIZE;
+    int bomb_w = 3*bomb->w;
+    int bomb_h = 3*bomb->h;
+    if (bomb_x < target->x + target->w && bomb_x + bomb_w > target->x && bomb_y < target->y + target->h && bomb_y + bomb_h > target->y) {
+        return true;
+    }
+    return false;
+}
+
+Room* RoomOfTheDoor(Square* door)
+{
+    if (door->x == 0)
+    {
+        player->x = (room->L->RoomWidth-2)*SQUARE_SIZE;
+        player->y = (room->L->RoomHeight/2)*SQUARE_SIZE;
+        return room->L;
+    }
+    if (door->x == room->RoomWidth-1)
+    {
+        player->x = SQUARE_SIZE;
+        player->y = (room->R->RoomHeight/2)*SQUARE_SIZE;
+        return room->R;
+    }
+    if (door->y == 0)
+    {
+        player->x = room->U->RoomWidth/2*SQUARE_SIZE;
+        player->y = (room->U->RoomHeight-2)*SQUARE_SIZE;
+        return room->U;
+    }
+    if (door->y == room->RoomHeight-1)
+    {
+        player->x = room->D->RoomWidth/2*SQUARE_SIZE;
+        player->y = SQUARE_SIZE;
+        return room->D;
+    }
+    return NULL;
 }

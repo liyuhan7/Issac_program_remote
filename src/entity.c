@@ -5,6 +5,8 @@
 extern unsigned long long ID_LIBRARY;
 extern Room* room;
 extern Player* player;
+extern bool IsRunning;
+extern int InvincibleTime;
 
 bool IsEmptyRoom(EntityList* entities)
 {
@@ -110,7 +112,8 @@ void CreatePlayer()
     player->DamageValue = 1;
     player->Money = 0;
     player->BombNumber = 10;
-    player->KeyNumber = 0;
+    player->BombDelay = 10;
+    player->KeyNumber = 2;
     player->IsInvincible = false;
     player->surface = IMG_Load("./external/image/Mayi_left.png");
 }
@@ -178,11 +181,40 @@ void CreateBomb()
 
 void BombBlast(Entity* bomb)
 {
-    if (ABS(player->x - bomb->x+bomb->w/2)*2 < 5*SQUARE_SIZE && ABS(player->y - bomb->y+bomb->h/2)*2 < 5*SQUARE_SIZE)player->hp--;
+    if (JudgePlayerInBombRange(bomb) && !player->IsInvincible)
+    {
+        if (player->HaveBlackHeart)
+        {
+            player->BlackHeartValue -= 1;
+            if (player->BlackHeartValue <= 0)
+            {
+                player->HaveBlackHeart = false;
+                player->BlackHeartValue = 0;
+                BlackHeartBlast();
+            }
+        }else if(player->HaveSoulHeart)
+        {
+            player->SoulHeartValue -= 1;
+            if (player->SoulHeartValue <= 0)
+            {
+                player->HaveSoulHeart = false;
+                player->SoulHeartValue = 0;
+            }
+        }else
+        {
+            player->hp -= 1;
+        }
+        player->IsInvincible = true;
+        InvincibleTime = 90;
+        if (player->hp <= 0 && !player->HaveSoulHeart && !player->HaveBlackHeart)
+        {
+            IsRunning = false;
+        }
+    }
     Entity* target = room->entities.head;
     while (target!=NULL)
     {
-        if (ABS(target->x - bomb->x+bomb->w/2)*2 < 5*SQUARE_SIZE && ABS(target->y - bomb->y+bomb->h/2)*2 < 5*SQUARE_SIZE)
+        if (JudgeTargetInBombRange(bomb,target))
         {
             if (target->type == monster)
             {
@@ -213,4 +245,6 @@ void CreateBarrier(Room* ROOM,int x, int y)
     ROOM->Squares[y][x].IsReach = false;
     AppendEntity(&(ROOM->entities),Barrier);
 }
+
+
 
