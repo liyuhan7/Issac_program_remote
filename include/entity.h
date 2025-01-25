@@ -17,7 +17,7 @@ void FreeEntity(EntityList*);
 
 void CreatePlayer();
 
-void CreateBulletPlayer();
+void CreateBuffetPlayer();
 
 Entity* QueryEntity(EntityList*,unsigned long long);
 
@@ -28,4 +28,10 @@ void CreateBomb();
 void BombBlast(Entity*);
 
 void CreateBarrier(Room*,int,int);
+
+void CreateEntities(Room*,EntityType (*)[COMMON_ROOM_WIDTH]);
+
+void CreateBuffetMonster(Entity*);
+
+
 #endif //ENTITY_H

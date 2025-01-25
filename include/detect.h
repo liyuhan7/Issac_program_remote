@@ -9,11 +9,15 @@
 
 void IsLimitValue(int*,const int);
 
+void DetectRoom();
+
 void DetectPlayer();
 
 void DetectEntity();
 
-void DetectBullet(Entity*);
+void DetectBonus();
+
+void DetectBuffet(Entity*);
 
 void DetectMonster(Entity*);
 
@@ -35,7 +39,7 @@ bool DetectExistMonster();
 
 void DetectDoorSituation();
 
-void DetectPlayerHurt(Entity*);
+bool DetectPlayerHurt(Entity*);
 
 void DetectPickUpProp(Entity*);
 
@@ -43,7 +47,9 @@ bool JudgeTargetInBombRange(Entity*, Entity*);
 
 bool JudgePlayerInBombRange(Entity*);
 
-Room* RoomOfTheDoor(Square*);
+bool JudgePickUpProp(Entity*);
+
+Room* RoomOfTheDoor(Square*,Room*);
 
 
 #endif //DETECT_H

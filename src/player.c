@@ -65,19 +65,19 @@ void ShootPlayer()
     if (keyState[SDL_SCANCODE_UP])
     {
         player->ShootVector = U;
-        CreateBulletPlayer();
+        CreateBuffetPlayer();
     }else if (keyState[SDL_SCANCODE_DOWN])
     {
         player->ShootVector = D;
-        CreateBulletPlayer();
+        CreateBuffetPlayer();
     }else if (keyState[SDL_SCANCODE_LEFT])
     {
         player->ShootVector = L;
-        CreateBulletPlayer();
+        CreateBuffetPlayer();
     }else if (keyState[SDL_SCANCODE_RIGHT])
     {
         player->ShootVector = R;
-        CreateBulletPlayer();
+        CreateBuffetPlayer();
     }
 }
 

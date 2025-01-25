@@ -11,7 +11,7 @@ extern Room* NextRoom;
 
 void MoveEntity(Entity* target)
 {
-    if (target->type == bullet )
+    if (target->type == buffet )
     {
         MoveBullet(target);
     }else if (target->type == monster)
@@ -63,7 +63,27 @@ void MovePlayer()
             player->y -= player->vy;
         }
         NextRoom = PlayerReachDoor();
-        if (NextRoom != NULL)IsUpdateRoom = true;
+        if (NextRoom != NULL)
+        {
+            if (NextRoom == room->U)
+            {
+                player->x = room->U->RoomWidth/2*SQUARE_SIZE;
+                player->y = (room->U->RoomHeight-2)*SQUARE_SIZE;
+            }else if (NextRoom == room->D)
+            {
+                player->x = room->D->RoomWidth/2*SQUARE_SIZE;
+                player->y = SQUARE_SIZE;
+            }else if (NextRoom == room->R)
+            {
+                player->x = SQUARE_SIZE;
+                player->y = (room->R->RoomHeight/2)*SQUARE_SIZE;
+            }else if (NextRoom == room->L)
+            {
+                player->x = (room->L->RoomWidth-2)*SQUARE_SIZE;
+                player->y = (room->L->RoomHeight/2)*SQUARE_SIZE;
+            }
+            IsUpdateRoom = true;
+        }
         player->ax = 0;
         player->ay = 0;
 }
@@ -91,6 +111,11 @@ void MoveMonster(Entity* monster)
         if (length > 0) {
             monster->vx = (dx / length) * monster->MoveSpeedLimit;
             monster->vy = (dy / length) * monster->MoveSpeedLimit;
+        }
+        if (monster->CanShoot && monster->ShootDelay == 0)
+        {
+            CreateBuffetMonster(monster);
+            monster->ShootDelay = monster->ShootSpeed;
         }
     }else
     {

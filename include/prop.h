@@ -11,4 +11,6 @@ void CreateProp(Room*,int,int);
 
 void BlackHeartBlast();
 
+void FlagCondition(Entity*);
+
 #endif //PROP_H

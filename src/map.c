@@ -32,7 +32,7 @@ void LoadPlayer()
 }
 
 
-Room* CreateInitialRoom()
+Room* CreateInitialRoom1()
 {
     Room *ROOM = (Room*)calloc(1,sizeof(Room));
     ROOM->type = InitialRoom;
@@ -44,29 +44,10 @@ Room* CreateInitialRoom()
     ROOM->L = NULL;
     ROOM->R = NULL;
     ROOM->Squares = calloc(ROOM->RoomHeight, sizeof(*ROOM->Squares));
-    for (int i = 0 ; i < ROOM->RoomHeight ; i++)
-    {
-        ROOM->Squares[i] = calloc(ROOM->RoomWidth,sizeof(Square));
-        for (int j = 0 ; j < ROOM->RoomWidth ; j++)
-        {
-            if (i == 0 || i == ROOM->RoomHeight-1|| j == 0 || j == ROOM->RoomWidth-1)
-            {
-                ROOM->Squares[i][j].type = wall;
-                ROOM->Squares[i][j].surface = IMG_Load("./external/image/wall1.png");
-            }else
-            {
-                ROOM->Squares[i][j].type = Floor;
-                ROOM->Squares[i][j].surface = IMG_Load("./external/image/floor2.png");
-                ROOM->Squares[i][j].IsReach = true;
-            }
-            ROOM->Squares[i][j].x = j;
-            ROOM->Squares[i][j].y = i;
-        }
-    }
-    ROOM->Squares[0][COMMON_ROOM_WIDTH/2].type = KeyDoor;
-    ROOM->Squares[0][COMMON_ROOM_WIDTH/2].surface = IMG_Load("./external/image/KeyDoorClose.png");
-    ROOM->door[ROOM->DoorNumber++] = &ROOM->Squares[0][COMMON_ROOM_WIDTH/2];
+    CreateSquares(ROOM,&InitialRoom1Squares);
+    CreateEntities(ROOM,&InitialRoom1Entities);
     ROOM->IsExistMonster = false;
+    AppendRoom(map,ROOM);
     return ROOM;
 }
 
@@ -94,14 +75,18 @@ void FreeRoom(Room *ROOM)
 void CreateMap1()
 {
     Map* map1 = calloc(1,sizeof(Map));
-    Room *InitialRoom = CreateInitialRoom();
-    AppendRoom(map1, InitialRoom);
+    map = map1;
+    Room *InitialRoom = CreateInitialRoom1();
     Room *CommonRoom1 = CreateCommonRoom1();
-    AppendRoom(map1, CommonRoom1);
+    Room *BonusRoom1 = CreateBonusRoom1();
+    Room *StoreRoom = CreateStoreRoom();
     InitialRoom->U = CommonRoom1;
     CommonRoom1->D = InitialRoom;
+    InitialRoom->R = BonusRoom1;
+    BonusRoom1->L = InitialRoom;
+    InitialRoom->D = StoreRoom;
+    StoreRoom->U = InitialRoom;
     room = InitialRoom;
-    map = map1;
 }
 
 bool IsEmptyMap(Map* map)
@@ -149,14 +134,10 @@ Room* CreateCommonRoom1()
     ROOM->R = NULL;
     ROOM->Squares = calloc(ROOM->RoomHeight, sizeof(*ROOM->Squares));
     CreateSquares(ROOM,&CommonRoom1Squares);
-    for (int i = 0 ; i < ROOM->RoomHeight ; i++)
-    {
-        for (int j = 0 ; j < ROOM->RoomWidth ; j++)
-        {
-            CreateEntity(CommonRoom1Entities[i][j],ROOM,j,i);
-        }
-    }
+    CreateEntities(ROOM,&CommonRoom1Entities);
+    ROOM->bonus = true;
     ROOM->IsExistMonster = true;
+    AppendRoom(map,ROOM);
     return ROOM;
 }
 
@@ -168,6 +149,7 @@ void UpdateRoom()
 
 void CreateSquares(Room* ROOM,SquareType (*Room)[COMMON_ROOM_WIDTH])
 {
+    if (ROOM->Squares == NULL)return;
     for (int i = 0;i < ROOM-> RoomHeight ;i++)
     {
         ROOM->Squares[i] = calloc(ROOM->RoomWidth, sizeof(*ROOM->Squares[i]));
@@ -193,9 +175,50 @@ void CreateSquares(Room* ROOM,SquareType (*Room)[COMMON_ROOM_WIDTH])
                 ROOM->Squares[i][j].type = KeyDoor;
                 ROOM->Squares[i][j].surface = IMG_Load("./external/image/KeyDoorClose.png");
                 ROOM->door[ROOM->DoorNumber++] = &ROOM->Squares[i][j];
+            }else if (Room[i][j] == GoldenDoor)
+            {
+                ROOM->Squares[i][j].type = GoldenDoor;
+                ROOM->Squares[i][j].surface = IMG_Load("./external/image/GoldenDoorClose.png");
+                ROOM->door[ROOM->DoorNumber++] = &ROOM->Squares[i][j];
             }
             ROOM->Squares[i][j].x = j;
             ROOM->Squares[i][j].y = i;
         }
     }
+}
+
+Room* CreateBonusRoom1()
+{
+    Room* ROOM = (Room*)calloc(1,sizeof(Room));
+    ROOM->type = BonusRoom;
+    ROOM->IsVisible = true;
+    ROOM->RoomWidth = COMMON_ROOM_WIDTH;
+    ROOM->RoomHeight = COMMON_ROOM_HEIGHT;
+    ROOM->D = NULL;
+    ROOM->U = NULL;
+    ROOM->L = NULL;
+    ROOM->R = NULL;
+    ROOM->Squares = calloc(ROOM->RoomHeight, sizeof(*ROOM->Squares));
+    CreateSquares(ROOM,&BonusRoom1Squares);
+    CreateEntities(ROOM,&BonusRoom1Entities);
+    AppendRoom(map,ROOM);
+    return ROOM;
+}
+
+Room* CreateStoreRoom()
+{
+    Room* ROOM = (Room*)calloc(1,sizeof(Room));
+    ROOM->type = StoreRoom;
+    ROOM->IsVisible = true;
+    ROOM->RoomWidth = COMMON_ROOM_WIDTH;
+    ROOM->RoomHeight = COMMON_ROOM_HEIGHT;
+    ROOM->D = NULL;
+    ROOM->U = NULL;
+    ROOM->L = NULL;
+    ROOM->R = NULL;
+    ROOM->Squares = calloc(ROOM->RoomHeight, sizeof(*ROOM->Squares));
+    CreateSquares(ROOM,&StoreRoomSquares);
+    CreateEntities(ROOM,&StoreRoomEntities);
+    AppendRoom(map,ROOM);
+    return ROOM;
 }

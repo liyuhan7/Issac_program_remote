@@ -19,29 +19,38 @@ void IsLimitValue(int *value, const int limit)
     }
 }
 
+void DetectRoom()
+{
+    DetectPlayer();
+    DetectEntity();
+    DetectBonus();
+    DetectDoorSituation();
+}
+
 void DetectPlayer()
 {
     Entity* TargetEntity = room->entities.head;
     while (TargetEntity != NULL)
     {
-        DetectPlayerHurt(TargetEntity);
-        DetectPickUpProp(TargetEntity);
+        Entity* temp = TargetEntity;
         TargetEntity = TargetEntity->next;
+        DetectPlayerHurt(temp);
+        DetectPickUpProp(temp);
     }
+    if (player->PickUpPropDelay>0)player->PickUpPropDelay--;
     if (InvincibleTime == 0)player->IsInvincible = false;
 }
 
 void DetectEntity()
 {
-    DetectPlayer();
     Entity* Target = room->entities.head;
     while (Target != NULL)
     {
-        if (Target->type == bullet)
+        if (Target->type == buffet)
         {
             Entity* BulletEntity = Target;
             Target = Target->next;
-            DetectBullet(BulletEntity);
+            DetectBuffet(BulletEntity);
             continue;
         }else if (Target->type == monster)
         {
@@ -59,33 +68,45 @@ void DetectEntity()
         Target = Target->next;
     }
     room->IsExistMonster = DetectExistMonster();
-    DetectDoorSituation();
 }
 
-void DetectBullet(Entity* bullet)
+void DetectBuffet(Entity* buffet)
 {
-    if (bullet->DelayTime == 0)
+    if (JudgeCrashPlayer(buffet))
     {
-        RemoveEntity(&(room->entities),bullet);
+        buffet->DelayTime = 0;
+        RemoveEntity(&(room->entities),buffet);
         return;
     }
-    bullet->DelayTime--;
+    Entity* entity = room->entities.head;
+    while (entity != NULL)
+    {
+        if (entity->type == monster)
+        {
+            if (JudgeCrashEntity(entity,buffet) && entity->attr != buffet->attr)
+            {
+                buffet->DelayTime = 0;
+                entity->hp -= buffet->DamageValue;
+            }
+        }
+        entity = entity->next;
+    }
+    if (buffet->DelayTime == 0)
+    {
+        RemoveEntity(&(room->entities),buffet);
+        return;
+    }
+    buffet->DelayTime--;
 }
 
 void DetectMonster(Entity* monster)
 {
-    Entity* entity = room->entities.head;
-    while (entity != NULL)
+    if (monster->CanShoot)
     {
-        if (entity->type == bullet)
+        if (monster->ShootDelay>0)
         {
-            if (JudgeCrashEntity(entity,monster) && entity->attr != monster->attr)
-            {
-                entity->DelayTime = 0;
-                monster->hp -= entity->DamageValue;
-            }
+            monster->ShootDelay--;
         }
-        entity = entity->next;
     }
     if (monster->hp <= 0)
     {
@@ -101,8 +122,10 @@ void  DetectBomb(Entity* bomb)
     }else if (bomb->DelayTime == 0)
     {
         RemoveEntity(&room->entities,bomb);
+        return;
     }
     bomb->DelayTime--;
+
 }
 
 Room* PlayerReachDoor()
@@ -113,7 +136,7 @@ Room* PlayerReachDoor()
         {
             if (player->x == room -> door[i]->x*SQUARE_SIZE && player->y == room -> door[i]->y*SQUARE_SIZE )
             {
-                return RoomOfTheDoor(room->door[i]);
+                return RoomOfTheDoor(room->door[i],room);
             }
         }else if (room -> door[i]->type == KeyDoor)
         {
@@ -122,14 +145,31 @@ Room* PlayerReachDoor()
                 if (!room -> door[i]->IsOpen)
                 {
                     player->KeyNumber--;
-                    room->door[i]->IsOpen = true;
+                    room ->door[i]->IsOpen = true;
                     room -> door[i]->IsReach = true;
                     room->door[i]->surface = IMG_Load("./external/image/CommonDoorOpen.png");
-                    return RoomOfTheDoor(room->door[i]);
+                    Room* tempRoom = RoomOfTheDoor(room->door[i],room);
+                    for (int j = 0;j < tempRoom->DoorNumber;j++)
+                    {
+                        if (tempRoom -> door[j]->type == KeyDoor && RoomOfTheDoor(tempRoom -> door[j],tempRoom) == room)
+                        {
+                            tempRoom->door[j]->IsOpen = true;
+                            tempRoom -> door[j]->IsReach = true;
+                            tempRoom->door[j]->surface = IMG_Load("./external/image/CommonDoorOpen.png");
+                            break;
+                        }
+                    }
+                    return tempRoom;
                 }else
                 {
-                    return RoomOfTheDoor(room->door[i]);
+                    return RoomOfTheDoor(room->door[i],room);
                 }
+            }
+        }else if (room->door[i]->type == GoldenDoor)
+        {
+            if (player->x == room -> door[i]->x*SQUARE_SIZE && player->y == room -> door[i]->y*SQUARE_SIZE )
+            {
+                return RoomOfTheDoor(room->door[i],room);
             }
         }
     }
@@ -218,18 +258,24 @@ void DetectDoorSituation()
                     room->door[i]->IsReach = true;
                 }
             }
+        }else if (room->door[i]->type == GoldenDoor)
+        {
+            if (!room->IsExistMonster && !room->door[i]->IsOpen)
+            {
+                room->door[i]->surface = IMG_Load("./external/image/GoldenDoorOpen.png");
+                room->door[i]->IsReach = true;
+                room->door[i]->IsOpen = true;
+            }
         }
     }
 }
 
-void DetectPlayerHurt(Entity* TargetEntity)
+bool DetectPlayerHurt(Entity* TargetEntity)
 {
     if (JudgeCrashPlayer(TargetEntity) && TargetEntity->CanHurt && player->attr != TargetEntity->attr)
     {
         if (!player->IsInvincible)
         {
-            if (TargetEntity->CanHurt)
-            {
                 if (player->HaveBlackHeart)
                 {
                     player->BlackHeartValue -= TargetEntity->DamageValue;
@@ -257,15 +303,17 @@ void DetectPlayerHurt(Entity* TargetEntity)
                 {
                     IsRunning = false;
                 }
-            }
+            return true;
         }
     }
+    return false;
 }
 
 void DetectPickUpProp(Entity* TargetEntity)
 {
     if (TargetEntity->type != prop)return;
-    if (!JudgeCrashPlayer(TargetEntity))return;
+    if (!JudgePickUpProp(TargetEntity))return;
+    if (room->type == StoreRoom && player->Money < TargetEntity->ConditionValue)return;
     switch (TargetEntity->PropType)
     {
     case WholeHeart:
@@ -295,7 +343,12 @@ void DetectPickUpProp(Entity* TargetEntity)
     case BombProp:
         player->BombNumber++;
         break;
+    case CommonBox:
+        CreateProp(room,TargetEntity->x/SQUARE_SIZE,TargetEntity->y/SQUARE_SIZE);
+        break;
     }
+    player->Money -= TargetEntity->ConditionValue;
+    player->PickUpPropDelay = 40;
     RemoveEntity(&room->entities, TargetEntity);
 }
 
@@ -323,31 +376,40 @@ bool JudgeTargetInBombRange(Entity* bomb, Entity* target)
     return false;
 }
 
-Room* RoomOfTheDoor(Square* door)
+Room* RoomOfTheDoor(Square* door,Room* ROOM)
 {
     if (door->x == 0)
     {
-        player->x = (room->L->RoomWidth-2)*SQUARE_SIZE;
-        player->y = (room->L->RoomHeight/2)*SQUARE_SIZE;
-        return room->L;
+        return ROOM->L;
     }
-    if (door->x == room->RoomWidth-1)
+    if (door->x == ROOM->RoomWidth-1)
     {
-        player->x = SQUARE_SIZE;
-        player->y = (room->R->RoomHeight/2)*SQUARE_SIZE;
-        return room->R;
+        return ROOM->R;
     }
     if (door->y == 0)
     {
-        player->x = room->U->RoomWidth/2*SQUARE_SIZE;
-        player->y = (room->U->RoomHeight-2)*SQUARE_SIZE;
-        return room->U;
+        return ROOM->U;
     }
-    if (door->y == room->RoomHeight-1)
+    if (door->y == ROOM->RoomHeight-1)
     {
-        player->x = room->D->RoomWidth/2*SQUARE_SIZE;
-        player->y = SQUARE_SIZE;
-        return room->D;
+        return ROOM->D;
     }
     return NULL;
+}
+
+void DetectBonus()
+{
+    if (room->bonus && !room->IsExistMonster)
+    {
+        CreateProp(room,room->RoomWidth/2,room->RoomHeight/2);
+        room->bonus = false;
+    }
+}
+
+bool JudgePickUpProp(Entity* prop)
+{
+    if (prop->x+prop->w/2 > player->x && prop->x+prop->w/2 < player->x +player->w && prop->y+prop->h/2 > player->y && prop->y+prop->h/2 < player->y +player->h && !player->PickUpPropDelay) {
+            return true;
+    }
+    return false;
 }

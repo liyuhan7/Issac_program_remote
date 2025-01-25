@@ -9,4 +9,6 @@
 
 void CreateMonster1(Room*,int,int);
 
+void CreateMonster2(Room*,int,int);
+
 #endif //MONSTER_H

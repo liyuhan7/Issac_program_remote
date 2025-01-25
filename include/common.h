@@ -14,6 +14,8 @@
 #define FRAME_DELAY (int)1000/FPS
 #define ACC_SPEED_START 5
 #define ACC_SPEED_STOP 1
+#define PLAYER_BUFFET_SPEED 10;
+#define MONSTER_BUFFET_SPEED 5
 
 #define MIN(a,b) (((a)<(b))?(a):(b))
 #define MAX(a,b) (((a)>(b))?(a):(b))

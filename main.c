@@ -48,7 +48,7 @@ int main(void)
         DoPlayer();
         UpdatePlayer();
         DoEntity();
-        DetectEntity();
+        DetectRoom();
         LoadSquares();
         LoadPlayer();
         LoadEntities();

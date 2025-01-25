@@ -65,6 +65,27 @@ void DrawEntities(EntityList* entities)
         SDL_Rect RectSquare = {.x=ROOM_RENDER_X+entity->x, .y=ROOM_RENDER_Y+entity->y, .w=entity->w, .h=entity->h};
         SDL_RenderCopy(renderer, texture, NULL, &RectSquare);
         SDL_DestroyTexture(texture);
+        if (entity->HaveCondition)
+        {
+            SDL_Surface* PriceSurface = IMG_Load("./external/image/CoinEntity.png");
+            SDL_Texture* PriceTexture = SDL_CreateTextureFromSurface(renderer, PriceSurface);
+            SDL_Rect PriceRect = {.x=ROOM_RENDER_X+entity->x+SQUARE_SIZE/2, .y=ROOM_RENDER_Y+entity->y+SQUARE_SIZE, .w=SQUARE_SIZE/2, .h=SQUARE_SIZE/2};\
+            SDL_RenderCopy(renderer, PriceTexture, NULL, &PriceRect);
+            SDL_DestroyTexture(PriceTexture);
+            SDL_FreeSurface(PriceSurface);
+            TTF_Init();
+            TTF_Font *font = TTF_OpenFont("./external/font/ALGER.TTF", 250);
+            SDL_Color FontColor = {.r=255, .g=255, .b=255, .a=255};
+            char Price[3]={0};
+            sprintf(Price, "%d", entity->ConditionValue);
+            SDL_Rect PriceNumberRect = {.x = ROOM_RENDER_X+entity->x, .y = ROOM_RENDER_Y+entity->y+SQUARE_SIZE, .w=SQUARE_SIZE/2, .h=SQUARE_SIZE/2};
+            SDL_Surface *PriceNumberSurface = TTF_RenderText_Solid(font, Price, FontColor);
+            SDL_Texture *PriceNumberTexture = SDL_CreateTextureFromSurface(renderer, PriceNumberSurface);
+            SDL_RenderCopy(renderer, PriceNumberTexture, NULL, &PriceNumberRect);
+            SDL_DestroyTexture(PriceNumberTexture);
+            SDL_FreeSurface(PriceNumberSurface);
+            TTF_CloseFont(font);
+        }
         entity = entity->next;
     }
 }

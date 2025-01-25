@@ -14,7 +14,13 @@ void CreateProp(Room* ROOM,int x,int y)
     Prop -> y = y*SQUARE_SIZE;
     Prop -> w = SQUARE_SIZE;
     Prop -> h = SQUARE_SIZE;
-    Prop-> PropType = rand() % KindsOfProp;
+    if (ROOM->type == StoreRoom)
+    {
+        Prop-> PropType = rand() % 3;
+    }else
+    {
+        Prop-> PropType = rand() % KindsOfProp;
+    }
     switch (Prop -> PropType)
     {
         case WholeHeart:
@@ -38,8 +44,15 @@ void CreateProp(Room* ROOM,int x,int y)
         case key:
             Prop->surface = IMG_Load("./external/image/KeyEntity.png");
             break;
+        case CommonBox:
+            Prop->surface = IMG_Load("./external/image/CommonBox.png");
+            break;
         default:
             break;
+    }
+    if (ROOM -> type == StoreRoom)
+    {
+        FlagCondition(Prop);
     }
     AppendEntity(&ROOM->entities, Prop);
 }
@@ -54,5 +67,31 @@ void BlackHeartBlast()
             target->hp -= 40;
         }
         target = target->next;
+    }
+}
+
+void FlagCondition(Entity* prop)
+{
+    prop->HaveCondition = true;
+    prop->Condition = coin;
+    switch (prop->PropType)
+    {
+    case WholeHeart:
+        prop->ConditionValue = 3;
+        break;
+    case HalfHeart:
+        prop->ConditionValue = 2;
+        break;
+    case SoulHeart:
+        prop->ConditionValue = 3;
+        break;
+    case BombProp:
+        prop->ConditionValue = 3;
+        break;
+    case key:
+        prop->ConditionValue = 3;
+        break;
+    default:
+        break;
     }
 }

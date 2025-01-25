@@ -42,6 +42,7 @@ typedef enum
     KeyDoor,
     GoldenDoor,
     CurseDoor,
+    StoreDoor,
     BossDoor,
     KindsOfSquare
 }SquareType;
@@ -52,7 +53,7 @@ typedef enum
     boss,
     barrier,
     prop,
-    bullet,
+    buffet,
     BombEntity,
     kindsOfEntities
 }EntityType;
@@ -66,8 +67,16 @@ typedef enum
     coin,
     key,
     BombProp,
+    CommonBox,
     KindsOfProp
 }PropType;
+
+typedef enum
+{
+    Isaac,
+    ShootIsaac,
+    KindsOfMonster
+}MonsterType;
 
 typedef enum
 {
@@ -110,6 +119,7 @@ typedef struct
     int BombNumber;
     int BombDelay;
     int KeyNumber;
+    int PickUpPropDelay;
     bool IsInvincible;
     SDL_Surface* surface;
 }Player;
@@ -138,13 +148,15 @@ typedef struct entity {
     bool IsInvincible;
     bool CanHurt;
     int DamageValue;
-    bool HaveShield;
-    int ShieldValue;
     bool IsTemporary;
     int DelayTime;
     VisionWay DetectWay;
     int DetectRange;
+    bool HaveCondition;
+    PropType Condition;
+    int ConditionValue;
     PropType PropType;
+    MonsterType MonsterType;
     SDL_Surface* surface;
     struct entity *next;
     struct entity *prev;
@@ -177,6 +189,7 @@ typedef struct ROOM
     EntityList entities;
     Square *door[8];
     int DoorNumber;
+    bool bonus;
     struct ROOM *U;
     struct ROOM *D;
     struct ROOM *L;
