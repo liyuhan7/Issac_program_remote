@@ -77,28 +77,30 @@ void FreeEntity(EntityList* entities)
     }
 }
 
-void CreateEntities(Room* ROOM,EntityType (*entities)[COMMON_ROOM_WIDTH])
+void CreateEntities(Room* ROOM,EntityType (*entities)[COMMON_ROOM_WIDTH][2])
 {
     for (int i = 0; i < COMMON_ROOM_HEIGHT; i++)
     {
         for (int j = 0; j < COMMON_ROOM_WIDTH; j++)
         {
-            CreateEntity(entities[i][j],ROOM,j,i);
+            CreateEntity(entities[i][j][0],entities[i][j][1],ROOM,j,i);
         }
     }
 }
 
-void CreateEntity(EntityType type,Room* ROOM,int x,int y)
+void CreateEntity(EntityType type,int DetailType,Room* ROOM,int x,int y)
 {
-    if(type == monster)
+    switch (type)
     {
-        CreateMonster1(ROOM,x,y);
-    }else if(type == barrier)
-    {
-        CreateBarrier(ROOM,x,y);
-    }else if (type == prop)
-    {
-        CreateProp(ROOM,x,y);
+    case monster:
+        CreateMonster(DetailType,ROOM,x,y);
+        break;
+    case barrier:
+        CreateBarrier(DetailType,ROOM,x,y);
+        break;
+    case prop:
+        CreateProp(DetailType,ROOM,x,y);
+        break;
     }
 }
 
@@ -121,18 +123,31 @@ void CreatePlayer()
     player->hp_max = 6;
     player->hp = 6;
     player->DamageValue = 1;
-    player->Money = 0;
+    player->Money = 10;
     player->BombNumber = 10;
-    player->BombDelay = 10;
+    player->BombDelay = 30;
     player->KeyNumber = 2;
     player->IsInvincible = false;
     player->surface = IMG_Load("./external/image/Mayi_left.png");
 }
 
-void CreateBuffetPlayer()
+void CreateBuffetPlayer(BuffetType buffetType)
+{
+    switch (buffetType)
+    {
+        case CommonBuffetFriendly:
+            CreateBuffetPlayer1();
+            break;
+        default:
+            break;
+    }
+}
+
+void CreateBuffetPlayer1()
 {
     Entity* Buffet = calloc(1,sizeof(Entity));
     Buffet->type = buffet;
+    Buffet->DetailType = CommonBuffetFriendly;
     Buffet->attr = player->attr;
     Buffet->ID = ID_LIBRARY++;
     Buffet->w = SQUARE_SIZE/5;
@@ -174,11 +189,23 @@ void CreateBuffetPlayer()
     AppendEntity(&(room->entities),Buffet);
 }
 
+void CreateBomb(BombType BombType)
+{
+    switch (BombType)
+    {
+        case CommonBomb:
+            CreateCommonBomb();
+            break;
+        default:
+            break;
+    }
+}
 
-void CreateBomb()
+void CreateCommonBomb()
 {
     Entity* Bomb = (Entity*)calloc(1,sizeof(Entity));
     Bomb->type = BombEntity;
+    Bomb->DetailType = CommonBomb;
     Bomb->ID = ID_LIBRARY++;
     Bomb->DelayTime = 60;
     Bomb->x = player->x;
@@ -243,21 +270,31 @@ void BombBlast(Entity* bomb)
     bomb->surface = IMG_Load("./external/image/BombBlast.png");
 }
 
-void CreateBarrier(Room* ROOM,int x, int y)
+void CreateBarrier(BarrierType type,Room* ROOM,int x, int y)
 {
-    Entity* Barrier = (Entity*)calloc(1,sizeof(Entity));
-    Barrier->type = barrier;
-    Barrier->ID = ID_LIBRARY++;
-    Barrier->x = x*SQUARE_SIZE;
-    Barrier->y = y*SQUARE_SIZE;
-    Barrier->w = SQUARE_SIZE;
-    Barrier->h = SQUARE_SIZE;
-    Barrier->surface = IMG_Load("./external/image/wall1.png");
-    ROOM->Squares[y][x].IsReach = false;
-    AppendEntity(&(ROOM->entities),Barrier);
+    switch (type)
+    {
+        case barrier1:
+            CreateBarrier1(ROOM,x,y);
+            break;
+        default:
+            break;
+    }
 }
 
-void CreateBuffetMonster(Entity* monster)
+void CreateBuffetMonster(Entity* monster, BuffetType buffetType)
+{
+    switch (buffetType)
+    {
+        case CommonBuffetHostile:
+            CreateBuffetMonster1(monster);
+            break;
+        default:
+            break;
+    }
+}
+
+void CreateBuffetMonster1(Entity* monster)
 {
     Entity* Buffet = calloc(1,sizeof(Entity));
     Buffet->type = buffet;
@@ -279,4 +316,19 @@ void CreateBuffetMonster(Entity* monster)
     Buffet->DamageValue = monster->DamageValue;
     Buffet->surface = IMG_Load("./external/image/buffet.png");
     AppendEntity(&(room->entities),Buffet);
+}
+
+void CreateBarrier1(Room* ROOM,int x, int y)
+{
+    Entity* Barrier = (Entity*)calloc(1,sizeof(Entity));
+    Barrier->type = barrier;
+    Barrier->DetailType = barrier1;
+    Barrier->ID = ID_LIBRARY++;
+    Barrier->x = x*SQUARE_SIZE;
+    Barrier->y = y*SQUARE_SIZE;
+    Barrier->w = SQUARE_SIZE;
+    Barrier->h = SQUARE_SIZE;
+    Barrier->surface = IMG_Load("./external/image/wall1.png");
+    ROOM->Squares[y][x].IsReach = false;
+    AppendEntity(&(ROOM->entities),Barrier);
 }

@@ -114,7 +114,7 @@ void MoveMonster(Entity* monster)
         }
         if (monster->CanShoot && monster->ShootDelay == 0)
         {
-            CreateBuffetMonster(monster);
+            CreateBuffetMonster(monster,CommonBuffetHostile);
             monster->ShootDelay = monster->ShootSpeed;
         }
     }else

@@ -11,27 +11,36 @@ bool IsEmptyRoom(EntityList*);
 
 void AppendEntity(EntityList*, Entity*);
 
-void CreateEntity(EntityType,Room*,int,int);
+void CreateEntity(EntityType,int,Room*,int,int);
 
 void FreeEntity(EntityList*);
 
 void CreatePlayer();
 
-void CreateBuffetPlayer();
+void CreateBuffetPlayer(BuffetType);
 
 Entity* QueryEntity(EntityList*,unsigned long long);
 
 void RemoveEntity(EntityList*,Entity*);
 
-void CreateBomb();
+void CreateBomb(BombType);
 
 void BombBlast(Entity*);
 
-void CreateBarrier(Room*,int,int);
+void CreateBarrier(BarrierType,Room*,int,int);
 
-void CreateEntities(Room*,EntityType (*)[COMMON_ROOM_WIDTH]);
+void CreateEntities(Room*,EntityType (*)[COMMON_ROOM_WIDTH][2]);
 
-void CreateBuffetMonster(Entity*);
+void CreateBuffetMonster(Entity*,BuffetType);
+
+void CreateBarrier1(Room*,int,int);
+
+void CreateBuffetPlayer1();
+
+void CreateBuffetMonster1(Entity*);
+
+void CreateCommonBomb();
+
 
 
 #endif //ENTITY_H

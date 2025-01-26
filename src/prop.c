@@ -5,56 +5,37 @@ extern Player* player;
 extern Room* room;
 extern unsigned long long ID_LIBRARY;
 
-void CreateProp(Room* ROOM,int x,int y)
+void CreateProp(PropType PropType,Room* ROOM,int x,int y)
 {
-    Entity* Prop = calloc(1, sizeof(Entity));
-    Prop -> type = prop;
-    Prop -> ID = ID_LIBRARY++;
-    Prop -> x = x*SQUARE_SIZE;
-    Prop -> y = y*SQUARE_SIZE;
-    Prop -> w = SQUARE_SIZE;
-    Prop -> h = SQUARE_SIZE;
-    if (ROOM->type == StoreRoom)
+    switch (PropType)
     {
-        Prop-> PropType = rand() % 3;
-    }else
-    {
-        Prop-> PropType = rand() % KindsOfProp;
-    }
-    switch (Prop -> PropType)
-    {
+        case CommonBox:
+            CreateCommonBox(ROOM,x,y);
+            break;
         case WholeHeart:
-            Prop->surface = IMG_Load("./external/image/WholeHeart.png");
+            CreateWholeHeart(ROOM,x,y);
             break;
         case HalfHeart:
-            Prop->surface = IMG_Load("./external/image/HalfHeart.png");
+            CreateHalfHeart(ROOM,x,y);
             break;
         case SoulHeart:
-            Prop->surface = IMG_Load("./external/image/SoulHeart.png");
+            CreateSoulHeart(ROOM,x,y);
             break;
-        case BreakHeart:
-            Prop->surface = IMG_Load("./external/image/BlackHeart.png");
+        case BlackHeart:
+            CreateBlackHeart(ROOM,x,y);
             break;
         case coin:
-            Prop->surface = IMG_Load("./external/image/CoinEntity.png");
-            break;
-        case BombProp:
-            Prop->surface = IMG_Load("./external/image/BombEntity.png");
+            CreateCoin(ROOM,x,y);
             break;
         case key:
-            Prop->surface = IMG_Load("./external/image/KeyEntity.png");
+            CreateKey(ROOM,x,y);
             break;
-        case CommonBox:
-            Prop->surface = IMG_Load("./external/image/CommonBox.png");
+        case BombProp:
+            CreateBombProp(ROOM,x,y);
             break;
         default:
             break;
     }
-    if (ROOM -> type == StoreRoom)
-    {
-        FlagCondition(Prop);
-    }
-    AppendEntity(&ROOM->entities, Prop);
 }
 
 void BlackHeartBlast()
@@ -74,7 +55,7 @@ void FlagCondition(Entity* prop)
 {
     prop->HaveCondition = true;
     prop->Condition = coin;
-    switch (prop->PropType)
+    switch (prop->DetailType)
     {
     case WholeHeart:
         prop->ConditionValue = 3;
@@ -94,4 +75,144 @@ void FlagCondition(Entity* prop)
     default:
         break;
     }
+}
+
+void CreateWholeHeart(Room* ROOM,int x,int y)
+{
+    Entity* Prop = (Entity*)calloc(1, sizeof(Entity));
+    Prop -> type = prop;
+    Prop -> DetailType = WholeHeart;
+    Prop -> ID = ID_LIBRARY++;
+    Prop -> x = x*SQUARE_SIZE;
+    Prop -> y = y*SQUARE_SIZE;
+    Prop -> w = SQUARE_SIZE;
+    Prop -> h = SQUARE_SIZE;
+    Prop->surface = IMG_Load("./external/image/WholeHeart.png");
+    if (ROOM -> type == StoreRoom)
+    {
+        FlagCondition(Prop);
+    }
+    AppendEntity(&ROOM->entities, Prop);
+}
+
+void CreateHalfHeart(Room* ROOM,int x,int y)
+{
+    Entity* Prop = (Entity*)calloc(1, sizeof(Entity));
+    Prop -> type = prop;
+    Prop -> DetailType = HalfHeart;
+    Prop -> ID = ID_LIBRARY++;
+    Prop -> x = x*SQUARE_SIZE;
+    Prop -> y = y*SQUARE_SIZE;
+    Prop -> w = SQUARE_SIZE;
+    Prop -> h = SQUARE_SIZE;
+    Prop->surface = IMG_Load("./external/image/HalfHeart.png");
+    if (ROOM -> type == StoreRoom)
+    {
+        FlagCondition(Prop);
+    }
+    AppendEntity(&ROOM->entities, Prop);
+}
+
+void CreateSoulHeart(Room* ROOM,int x,int y)
+{
+    Entity* Prop = (Entity*)calloc(1, sizeof(Entity));
+    Prop -> type = prop;
+    Prop -> DetailType = SoulHeart;
+    Prop -> ID = ID_LIBRARY++;
+    Prop -> x = x*SQUARE_SIZE;
+    Prop -> y = y*SQUARE_SIZE;
+    Prop -> w = SQUARE_SIZE;
+    Prop -> h = SQUARE_SIZE;
+    Prop->surface = IMG_Load("./external/image/SoulHeart.png");
+    if (ROOM -> type == StoreRoom)
+    {
+        FlagCondition(Prop);
+    }
+    AppendEntity(&ROOM->entities, Prop);
+}
+
+void CreateBlackHeart(Room* ROOM,int x,int y)
+{
+    Entity* Prop = (Entity*)calloc(1, sizeof(Entity));
+    Prop -> type = prop;
+    Prop -> DetailType = BlackHeart;
+    Prop -> ID = ID_LIBRARY++;
+    Prop -> x = x*SQUARE_SIZE;
+    Prop -> y = y*SQUARE_SIZE;
+    Prop -> w = SQUARE_SIZE;
+    Prop -> h = SQUARE_SIZE;
+    Prop->surface = IMG_Load("./external/image/BlackHeart.png");
+    if (ROOM -> type == StoreRoom)
+    {
+        FlagCondition(Prop);
+    }
+    AppendEntity(&ROOM->entities, Prop);
+}
+
+void CreateCoin(Room* ROOM,int x,int y)
+{
+    Entity* Prop = (Entity*)calloc(1, sizeof(Entity));
+    Prop -> type = prop;
+    Prop -> DetailType = coin;
+    Prop -> ID = ID_LIBRARY++;
+    Prop -> x = x*SQUARE_SIZE;
+    Prop -> y = y*SQUARE_SIZE;
+    Prop -> w = SQUARE_SIZE;
+    Prop -> h = SQUARE_SIZE;
+    Prop->surface = IMG_Load("./external/image/CoinEntity.png");
+    if (ROOM -> type == StoreRoom)
+    {
+        FlagCondition(Prop);
+    }
+    AppendEntity(&ROOM->entities, Prop);
+}
+
+void CreateKey(Room* ROOM,int x,int y)
+{
+    Entity* Prop = (Entity*)calloc(1, sizeof(Entity));
+    Prop -> type = prop;
+    Prop -> DetailType = key;
+    Prop -> ID = ID_LIBRARY++;
+    Prop -> x = x*SQUARE_SIZE;
+    Prop -> y = y*SQUARE_SIZE;
+    Prop -> w = SQUARE_SIZE;
+    Prop -> h = SQUARE_SIZE;
+    Prop->surface = IMG_Load("./external/image/KeyEntity.png");
+    if (ROOM -> type == StoreRoom)
+    {
+        FlagCondition(Prop);
+    }
+    AppendEntity(&ROOM->entities, Prop);
+}
+
+void CreateBombProp(Room* ROOM,int x,int y)
+{
+    Entity* Prop = (Entity*)calloc(1, sizeof(Entity));
+    Prop -> type = prop;
+    Prop -> DetailType = BombProp;
+    Prop -> ID = ID_LIBRARY++;
+    Prop -> x = x*SQUARE_SIZE;
+    Prop -> y = y*SQUARE_SIZE;
+    Prop -> w = SQUARE_SIZE;
+    Prop -> h = SQUARE_SIZE;
+    Prop->surface = IMG_Load("./external/image/BombEntity.png");
+    if (ROOM -> type == StoreRoom)
+    {
+        FlagCondition(Prop);
+    }
+    AppendEntity(&ROOM->entities, Prop);
+}
+
+void CreateCommonBox(Room* ROOM,int x,int y)
+{
+    Entity* Prop = (Entity*)calloc(1, sizeof(Entity));
+    Prop -> type = prop;
+    Prop -> DetailType = CommonBox;
+    Prop -> ID = ID_LIBRARY++;
+    Prop -> x = x*SQUARE_SIZE;
+    Prop -> y = y*SQUARE_SIZE;
+    Prop -> w = SQUARE_SIZE;
+    Prop -> h = SQUARE_SIZE;
+    Prop->surface = IMG_Load("./external/image/CommonBox.png");
+    AppendEntity(&ROOM->entities, Prop);
 }

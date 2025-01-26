@@ -51,7 +51,7 @@ void DoPlayer()
             if (player->BombNumber > 0 && !player->BombDelay)
             {
                 LayBomb();
-                player->BombDelay = 10;
+                player->BombDelay = 30;
             }
         }else if (op.type == SDL_QUIT)
         {
@@ -66,19 +66,19 @@ void ShootPlayer()
     if (keyState[SDL_SCANCODE_UP])
     {
         player->ShootVector = U;
-        CreateBuffetPlayer();
+        CreateBuffetPlayer(CommonBuffetFriendly);
     }else if (keyState[SDL_SCANCODE_DOWN])
     {
         player->ShootVector = D;
-        CreateBuffetPlayer();
+        CreateBuffetPlayer(CommonBuffetFriendly);
     }else if (keyState[SDL_SCANCODE_LEFT])
     {
         player->ShootVector = L;
-        CreateBuffetPlayer();
+        CreateBuffetPlayer(CommonBuffetFriendly);
     }else if (keyState[SDL_SCANCODE_RIGHT])
     {
         player->ShootVector = R;
-        CreateBuffetPlayer();
+        CreateBuffetPlayer(CommonBuffetFriendly);
     }
 }
 
@@ -88,7 +88,7 @@ void LayBomb()
     if (keyState[SDL_SCANCODE_E])
     {
         player->BombNumber--;
-        CreateBomb();
+        CreateBomb(CommonBomb);
     }
 }
 

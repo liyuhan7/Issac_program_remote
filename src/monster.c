@@ -4,11 +4,26 @@
 #include "common.h"
 extern unsigned long long ID_LIBRARY;
 
-void CreateMonster1(Room* ROOM,int x,int y)
+void CreateMonster(MonsterType type,Room* ROOM,int x ,int y)
+{
+    switch (type)
+    {
+    case Isaac:
+        CreateIssac(ROOM,x,y);
+        break;
+    case ShootIsaac:
+        CreateMonster2(ROOM,x,y);
+        break;
+    default:
+        break;
+    }
+}
+
+void CreateIssac(Room* ROOM,int x,int y)
 {
     Entity* Monster = (Entity*)calloc(1,sizeof(Entity));
     Monster->type = monster;
-    Monster->MonsterType = Isaac;
+    Monster->DetailType = Isaac;
     Monster->attr = hostile;
     Monster->ID = ID_LIBRARY++;
     Monster->x = x*SQUARE_SIZE;
@@ -35,7 +50,7 @@ void CreateMonster2(Room* ROOM,int x,int y)
 {
     Entity* Monster = (Entity*)calloc(1,sizeof(Entity));
     Monster->type = monster;
-    Monster->MonsterType = ShootIsaac;
+    Monster->DetailType = ShootIsaac;
     Monster->attr = hostile;
     Monster->ID = ID_LIBRARY++;
     Monster->x = x*SQUARE_SIZE;

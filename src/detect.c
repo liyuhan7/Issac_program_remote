@@ -132,13 +132,13 @@ Room* PlayerReachDoor()
 {
     for (int i = 0;i < room->DoorNumber;i++)
     {
-        if (room -> door[i]->type == CommonDoor)
+        if (room -> door[i]->DetailType == CommonDoor)
         {
             if (player->x == room -> door[i]->x*SQUARE_SIZE && player->y == room -> door[i]->y*SQUARE_SIZE )
             {
                 return RoomOfTheDoor(room->door[i],room);
             }
-        }else if (room -> door[i]->type == KeyDoor)
+        }else if (room -> door[i]->DetailType == KeyDoor)
         {
             if (player->x == room -> door[i]->x*SQUARE_SIZE && player->y == room -> door[i]->y*SQUARE_SIZE )
             {
@@ -151,7 +151,7 @@ Room* PlayerReachDoor()
                     Room* tempRoom = RoomOfTheDoor(room->door[i],room);
                     for (int j = 0;j < tempRoom->DoorNumber;j++)
                     {
-                        if (tempRoom -> door[j]->type == KeyDoor && RoomOfTheDoor(tempRoom -> door[j],tempRoom) == room)
+                        if (tempRoom -> door[j]->DetailType == KeyDoor && RoomOfTheDoor(tempRoom -> door[j],tempRoom) == room)
                         {
                             tempRoom->door[j]->IsOpen = true;
                             tempRoom -> door[j]->IsReach = true;
@@ -165,19 +165,19 @@ Room* PlayerReachDoor()
                     return RoomOfTheDoor(room->door[i],room);
                 }
             }
-        }else if (room->door[i]->type == GoldenDoor)
+        }else if (room->door[i]->DetailType == GoldenDoor)
         {
             if (player->x == room -> door[i]->x*SQUARE_SIZE && player->y == room -> door[i]->y*SQUARE_SIZE )
             {
                 return RoomOfTheDoor(room->door[i],room);
             }
-        }else if (room -> door[i]->type == StoreDoor)
+        }else if (room -> door[i]->DetailType == StoreDoor)
         {
             if (player->x == room -> door[i]->x*SQUARE_SIZE && player->y == room -> door[i]->y*SQUARE_SIZE )
             {
                 return RoomOfTheDoor(room->door[i],room);
             }
-        }else if (room -> door[i]->type == CurseDoor)
+        }else if (room -> door[i]->DetailType == CurseDoor)
         {
             if (player->x == room -> door[i]->x*SQUARE_SIZE && player->y == room -> door[i]->y*SQUARE_SIZE )
             {
@@ -257,7 +257,7 @@ void DetectDoorSituation()
 {
     for (int i = 0; i < room->DoorNumber; i++)
     {
-        if (room->door[i]->type == CommonDoor)
+        if (room->door[i]->DetailType == CommonDoor)
         {
             if (!room->IsExistMonster && !room->door[i]->IsOpen)
             {
@@ -265,7 +265,7 @@ void DetectDoorSituation()
                 room->door[i]->IsReach = true;
                 room->door[i]->IsOpen = true;
             }
-        }else if (room->door[i]->type == KeyDoor)
+        }else if (room->door[i]->DetailType == KeyDoor)
         {
             if (!room->IsExistMonster && !room->door[i]->IsOpen)
             {
@@ -274,7 +274,7 @@ void DetectDoorSituation()
                     room->door[i]->IsReach = true;
                 }
             }
-        }else if (room->door[i]->type == GoldenDoor)
+        }else if (room->door[i]->DetailType == GoldenDoor)
         {
             if (!room->IsExistMonster && !room->door[i]->IsOpen)
             {
@@ -282,7 +282,7 @@ void DetectDoorSituation()
                 room->door[i]->IsReach = true;
                 room->door[i]->IsOpen = true;
             }
-        }else if (room->door[i]->type == StoreDoor)
+        }else if (room->door[i]->DetailType == StoreDoor)
         {
             if (!room->IsExistMonster && !room->door[i]->IsOpen)
             {
@@ -290,7 +290,7 @@ void DetectDoorSituation()
                 room->door[i]->IsReach = true;
                 room->door[i]->IsOpen = true;
             }
-        }else if (room->door[i]->type == CurseDoor)
+        }else if (room->door[i]->DetailType == CurseDoor)
         {
             if (!room->IsExistMonster && !room->door[i]->IsOpen)
             {
@@ -320,7 +320,7 @@ void DetectPickUpProp(Entity* TargetEntity)
     if (TargetEntity->type != prop)return;
     if (!JudgePickUpProp(TargetEntity))return;
     if (room->type == StoreRoom && player->Money < TargetEntity->ConditionValue)return;
-    switch (TargetEntity->PropType)
+    switch (TargetEntity->DetailType)
     {
     case WholeHeart:
         if (player->hp == player->hp_max)return;
@@ -336,7 +336,7 @@ void DetectPickUpProp(Entity* TargetEntity)
         if (!player->HaveSoulHeart)player->HaveSoulHeart = true;
         player->SoulHeartValue += 2;
         break;
-    case BreakHeart:
+    case BlackHeart:
         if (!player->HaveBlackHeart)player->HaveBlackHeart = true;
         player->BlackHeartValue += 2;
         break;
@@ -350,7 +350,7 @@ void DetectPickUpProp(Entity* TargetEntity)
         player->BombNumber++;
         break;
     case CommonBox:
-        CreateProp(room,TargetEntity->x/SQUARE_SIZE,TargetEntity->y/SQUARE_SIZE);
+        CreateProp(rand() % (KindsOfProp-1),room,TargetEntity->x/SQUARE_SIZE,TargetEntity->y/SQUARE_SIZE);
         break;
     }
     player->Money -= TargetEntity->ConditionValue;
@@ -407,7 +407,7 @@ void DetectBonus()
 {
     if (room->bonus && !room->IsExistMonster)
     {
-        CreateProp(room,room->RoomWidth/2,room->RoomHeight/2);
+        CreateWholeHeart(room,room->RoomWidth/2,room->RoomHeight/2);
         room->bonus = false;
     }
 }

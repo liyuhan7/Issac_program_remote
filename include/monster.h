@@ -7,7 +7,9 @@
 
 #include "common.h"
 
-void CreateMonster1(Room*,int,int);
+void CreateMonster(MonsterType,Room*,int,int);
+
+void CreateIssac(Room*,int,int);
 
 void CreateMonster2(Room*,int,int);
 

@@ -36,15 +36,33 @@ typedef enum
 
 typedef enum
 {
-    Floor,
-    wall,
-    hole,
     CommonDoor,
     KeyDoor,
     GoldenDoor,
     CurseDoor,
     StoreDoor,
     BossDoor,
+    KindsOfDoor
+}DoorType;
+
+typedef enum
+{
+    Floor1,
+    KindsOfFloor
+}FloorType;
+
+typedef enum
+{
+    Wall1,
+    KindsOfWall
+}WallType;
+
+typedef enum
+{
+    Floor,
+    wall,
+    hole,
+    Door,
     KindsOfSquare
 }SquareType;
 
@@ -56,7 +74,7 @@ typedef enum
     prop,
     buffet,
     BombEntity,
-    kindsOfEntities
+    kindsOfEntity
 }EntityType;
 
 typedef enum
@@ -64,7 +82,7 @@ typedef enum
     WholeHeart,
     HalfHeart,
     SoulHeart,
-    BreakHeart,
+    BlackHeart,
     coin,
     key,
     BombProp,
@@ -78,6 +96,25 @@ typedef enum
     ShootIsaac,
     KindsOfMonster
 }MonsterType;
+
+typedef enum
+{
+    barrier1,
+    KindsOfBarrier,
+}BarrierType;
+
+typedef enum
+{
+    CommonBuffetFriendly,
+    CommonBuffetHostile,
+    KindsOfBuffet,
+}BuffetType;
+
+typedef enum
+{
+    CommonBomb,
+    KindsOfBomb
+}BombType;
 
 typedef enum
 {
@@ -157,8 +194,7 @@ typedef struct entity {
     bool HaveCondition;
     PropType Condition;
     int ConditionValue;
-    PropType PropType;
-    MonsterType MonsterType;
+    int DetailType;
     SDL_Surface* surface;
     struct entity *next;
     struct entity *prev;
@@ -178,6 +214,7 @@ typedef struct
     int y;
     bool IsReach;
     bool IsOpen;
+    int DetailType;
     SDL_Surface* surface;
 }Square;
 
