@@ -80,12 +80,15 @@ void CreateMap1()
     Room *CommonRoom1 = CreateCommonRoom1();
     Room *BonusRoom1 = CreateBonusRoom1();
     Room *StoreRoom = CreateStoreRoom();
+    Room *CurseRoom = CreateCurseRoom1();
     InitialRoom->U = CommonRoom1;
     CommonRoom1->D = InitialRoom;
     InitialRoom->R = BonusRoom1;
     BonusRoom1->L = InitialRoom;
     InitialRoom->D = StoreRoom;
     StoreRoom->U = InitialRoom;
+    InitialRoom->L = CurseRoom;
+    CurseRoom->R = InitialRoom;
     room = InitialRoom;
 }
 
@@ -132,10 +135,10 @@ Room* CreateCommonRoom1()
     ROOM->U = NULL;
     ROOM->L = NULL;
     ROOM->R = NULL;
+    ROOM->bonus = true;
     ROOM->Squares = calloc(ROOM->RoomHeight, sizeof(*ROOM->Squares));
     CreateSquares(ROOM,&CommonRoom1Squares);
     CreateEntities(ROOM,&CommonRoom1Entities);
-    ROOM->bonus = true;
     ROOM->IsExistMonster = true;
     AppendRoom(map,ROOM);
     return ROOM;
@@ -159,7 +162,6 @@ void CreateSquares(Room* ROOM,SquareType (*Room)[COMMON_ROOM_WIDTH])
             {
                 ROOM->Squares[i][j].type = wall;
                 ROOM->Squares[i][j].surface = IMG_Load("./external/image/wall1.png");
-                ROOM->Squares[i][j].IsReach = false;
             }else if (Room[i][j] == Floor)
             {
                 ROOM->Squares[i][j].type = Floor;
@@ -179,6 +181,16 @@ void CreateSquares(Room* ROOM,SquareType (*Room)[COMMON_ROOM_WIDTH])
             {
                 ROOM->Squares[i][j].type = GoldenDoor;
                 ROOM->Squares[i][j].surface = IMG_Load("./external/image/GoldenDoorClose.png");
+                ROOM->door[ROOM->DoorNumber++] = &ROOM->Squares[i][j];
+            }else if (Room[i][j] == StoreDoor)
+            {
+                ROOM->Squares[i][j].type = StoreDoor;
+                ROOM->Squares[i][j].surface = IMG_Load("./external/image/StoreDoorClose.png");
+                ROOM->door[ROOM->DoorNumber++] = &ROOM->Squares[i][j];
+            }else if (Room[i][j] == CurseDoor)
+            {
+                ROOM->Squares[i][j].type = CurseDoor;
+                ROOM->Squares[i][j].surface = IMG_Load("./external/image/CurseDoorClose.png");
                 ROOM->door[ROOM->DoorNumber++] = &ROOM->Squares[i][j];
             }
             ROOM->Squares[i][j].x = j;
@@ -219,6 +231,24 @@ Room* CreateStoreRoom()
     ROOM->Squares = calloc(ROOM->RoomHeight, sizeof(*ROOM->Squares));
     CreateSquares(ROOM,&StoreRoomSquares);
     CreateEntities(ROOM,&StoreRoomEntities);
+    AppendRoom(map,ROOM);
+    return ROOM;
+}
+
+Room* CreateCurseRoom1()
+{
+    Room* ROOM = (Room*)calloc(1,sizeof(Room));
+    ROOM->type = CurseRoom;
+    ROOM->IsVisible = true;
+    ROOM->RoomWidth = COMMON_ROOM_WIDTH;
+    ROOM->RoomHeight = COMMON_ROOM_HEIGHT;
+    ROOM->D = NULL;
+    ROOM->U = NULL;
+    ROOM->L = NULL;
+    ROOM->R = NULL;
+    ROOM->Squares = calloc(ROOM->RoomHeight, sizeof(*ROOM->Squares));
+    CreateSquares(ROOM,&CurseRoomSquares);
+    CreateEntities(ROOM,&CurseRoomEntities);
     AppendRoom(map,ROOM);
     return ROOM;
 }

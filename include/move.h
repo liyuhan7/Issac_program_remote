@@ -16,4 +16,6 @@ void MoveBullet(Entity*);
 
 void MoveMonster(Entity*);
 
+void RandomMove(Entity*);
+
 #endif //MOVE_H

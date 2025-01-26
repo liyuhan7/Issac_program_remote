@@ -18,4 +18,6 @@ void LayBomb();
 
 void UpdatePlayer();
 
+void PlayerHurt(int);
+
 #endif //PLAYER_H

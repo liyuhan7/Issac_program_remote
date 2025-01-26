@@ -28,6 +28,7 @@ typedef enum
     LargeRoom,
     BossRoom,
     BonusRoom,
+    CurseRoom,
     StoreRoom,
     HideRoom,
     KindsOfRoom
@@ -137,6 +138,7 @@ typedef struct entity {
     Vector facing;
     bool IsMoveable;
     MoveWay MoveWay;
+    int MoveDelay;
     int MoveSpeedLimit;
     bool CanShoot;
     Vector ShootVector;

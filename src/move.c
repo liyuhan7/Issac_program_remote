@@ -119,8 +119,7 @@ void MoveMonster(Entity* monster)
         }
     }else
     {
-        monster->vx = 0;
-        monster->vy = 0;
+        RandomMove(monster);
     }
     monster->x += monster->vx;
     monster->y += monster->vy;
@@ -128,5 +127,31 @@ void MoveMonster(Entity* monster)
     {
         monster->x -= monster->vx;
         monster->y -= monster->vy;
+    }
+    monster->vx = 0;
+    monster->vy = 0;
+}
+
+void RandomMove(Entity* monster)
+{
+    if (monster->MoveDelay > 0)
+    {
+        monster->MoveDelay--;
+        return;
+    }
+    monster->MoveDelay= 5;
+    if (rand() % 2 == 0)
+    {
+        monster->vx = (rand() % 2)*4;
+    }else
+    {
+        monster->vx = -(rand() % 2)*4;
+    }
+    if (rand() % 2 == 0)
+    {
+        monster->vy = (rand() % 2)*4;
+    }else
+    {
+        monster->vy = -(rand() % 2)*4;
     }
 }

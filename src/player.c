@@ -5,6 +5,7 @@ extern SDL_Event op;
 extern bool IsRunning;
 extern Room* room;
 extern Player* player;
+extern int InvincibleTime;
 
 
 void ToMovePlayer()
@@ -94,4 +95,35 @@ void LayBomb()
 void UpdatePlayer()
 {
     MovePlayer();
+}
+
+void PlayerHurt(int DamageValue)
+{
+    if (player->HaveBlackHeart)
+    {
+        player->BlackHeartValue -= DamageValue;
+        if (player->BlackHeartValue <= 0)
+        {
+            player->HaveBlackHeart = false;
+            player->BlackHeartValue = 0;
+            BlackHeartBlast();
+        }
+    }else if(player->HaveSoulHeart)
+    {
+        player->SoulHeartValue -= DamageValue;
+        if (player->SoulHeartValue <= 0)
+        {
+            player->HaveSoulHeart = false;
+            player->SoulHeartValue = 0;
+        }
+    }else
+    {
+        player->hp -= DamageValue;
+    }
+    player->IsInvincible = true;
+    InvincibleTime = 90;
+    if (player->hp <= 0 && !player->HaveSoulHeart && !player->HaveBlackHeart)
+    {
+        IsRunning = false;
+    }
 }

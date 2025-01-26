@@ -19,6 +19,7 @@ void CreateMonster1(Room* ROOM,int x,int y)
     Monster->IsMoveable = true;
     Monster->MoveWay = Straight;
     Monster->MoveSpeedLimit = 3;
+    Monster->MoveDelay = 5;
     Monster->IsLive = true;
     Monster->hp_max = 3;
     Monster->hp = 3;
@@ -44,6 +45,7 @@ void CreateMonster2(Room* ROOM,int x,int y)
     Monster->facing = C;
     Monster->IsMoveable = true;
     Monster->MoveWay = Straight;
+    Monster->MoveDelay = 5;
     Monster->MoveSpeedLimit = 2;
     Monster->IsLive = true;
     Monster->hp_max = 3;

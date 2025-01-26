@@ -280,7 +280,3 @@ void CreateBuffetMonster(Entity* monster)
     Buffet->surface = IMG_Load("./external/image/buffet.png");
     AppendEntity(&(room->entities),Buffet);
 }
-
-
-
-

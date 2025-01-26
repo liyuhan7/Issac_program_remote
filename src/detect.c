@@ -171,6 +171,22 @@ Room* PlayerReachDoor()
             {
                 return RoomOfTheDoor(room->door[i],room);
             }
+        }else if (room -> door[i]->type == StoreDoor)
+        {
+            if (player->x == room -> door[i]->x*SQUARE_SIZE && player->y == room -> door[i]->y*SQUARE_SIZE )
+            {
+                return RoomOfTheDoor(room->door[i],room);
+            }
+        }else if (room -> door[i]->type == CurseDoor)
+        {
+            if (player->x == room -> door[i]->x*SQUARE_SIZE && player->y == room -> door[i]->y*SQUARE_SIZE )
+            {
+                if (!player->IsInvincible)
+                {
+                    PlayerHurt(1);
+                }
+                return RoomOfTheDoor(room->door[i],room);
+            }
         }
     }
     return NULL;
@@ -266,6 +282,22 @@ void DetectDoorSituation()
                 room->door[i]->IsReach = true;
                 room->door[i]->IsOpen = true;
             }
+        }else if (room->door[i]->type == StoreDoor)
+        {
+            if (!room->IsExistMonster && !room->door[i]->IsOpen)
+            {
+                room->door[i]->surface = IMG_Load("./external/image/StoreDoorOpen.png");
+                room->door[i]->IsReach = true;
+                room->door[i]->IsOpen = true;
+            }
+        }else if (room->door[i]->type == CurseDoor)
+        {
+            if (!room->IsExistMonster && !room->door[i]->IsOpen)
+            {
+                room->door[i]->surface = IMG_Load("./external/image/CurseDoorOpen.png");
+                room->door[i]->IsReach = true;
+                room->door[i]->IsOpen = true;
+            }
         }
     }
 }
@@ -276,33 +308,7 @@ bool DetectPlayerHurt(Entity* TargetEntity)
     {
         if (!player->IsInvincible)
         {
-                if (player->HaveBlackHeart)
-                {
-                    player->BlackHeartValue -= TargetEntity->DamageValue;
-                    if (player->BlackHeartValue <= 0)
-                    {
-                        player->HaveBlackHeart = false;
-                        player->BlackHeartValue = 0;
-                        BlackHeartBlast();
-                    }
-                }else if(player->HaveSoulHeart)
-                {
-                    player->SoulHeartValue -= TargetEntity->DamageValue;
-                    if (player->SoulHeartValue <= 0)
-                    {
-                        player->HaveSoulHeart = false;
-                        player->SoulHeartValue = 0;
-                    }
-                }else
-                {
-                    player->hp -= TargetEntity->DamageValue;
-                }
-                player->IsInvincible = true;
-                InvincibleTime = 90;
-                if (player->hp <= 0 && !player->HaveSoulHeart && !player->HaveBlackHeart)
-                {
-                    IsRunning = false;
-                }
+            PlayerHurt(TargetEntity->DamageValue);
             return true;
         }
     }
