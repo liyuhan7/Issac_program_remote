@@ -37,6 +37,7 @@ void CloseScreen()
     IMG_Quit();
     SDL_Quit();
 }
+
 int IsStart()
 {
     while (SDL_PollEvent(&op))

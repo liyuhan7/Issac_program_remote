@@ -40,6 +40,7 @@
 #include "detect.h"
 #include "prop.h"
 #include "monster.h"
+#include "boss.h"
 
 int Distance(int,int,int,int);
 

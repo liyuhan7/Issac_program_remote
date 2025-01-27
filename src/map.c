@@ -22,7 +22,24 @@ void LoadSquares()
 
 void LoadEntities()
 {
-    DrawEntities(&(room->entities));
+    Entity* entity = room->entities.head;
+    while(entity != NULL)
+    {
+        if (entity->type == barrier)
+        {
+            DrawEntity(entity);
+        }
+        entity = entity->next;
+    }
+    entity = room->entities.head;
+    while(entity != NULL)
+    {
+        if (entity->type != barrier)
+        {
+            DrawEntity(entity);
+        }
+        entity = entity->next;
+    }
 }
 
 void LoadPlayer()
@@ -30,7 +47,6 @@ void LoadPlayer()
     DrawPlayerIcon();
     DrawPlayer();
 }
-
 
 Room* CreateInitialRoom1()
 {
@@ -56,6 +72,10 @@ void DoEntity()
     Entity* target = room->entities.head;
     while (target != NULL)
     {
+        if (target->type == boss)
+        {
+            DoBoss();
+        }
         MoveEntity(target);
         target = target->next;
     }
@@ -81,14 +101,15 @@ void CreateMap1()
     Room *BonusRoom1 = CreateBonusRoom1();
     Room *StoreRoom = CreateStoreRoom();
     Room *CurseRoom = CreateCurseRoom1();
+    Room *BossRoom = CreateBossRoom1();
     InitialRoom->U = CommonRoom1;
     CommonRoom1->D = InitialRoom;
     InitialRoom->R = BonusRoom1;
     BonusRoom1->L = InitialRoom;
     InitialRoom->D = StoreRoom;
     StoreRoom->U = InitialRoom;
-    InitialRoom->L = CurseRoom;
-    CurseRoom->R = InitialRoom;
+    InitialRoom->L = BossRoom;
+    BossRoom->R = InitialRoom;
     room = InitialRoom;
 }
 
@@ -261,6 +282,24 @@ Room* CreateCurseRoom1()
     ROOM->Squares = calloc(ROOM->RoomHeight, sizeof(*ROOM->Squares));
     CreateSquares(ROOM,&CurseRoomSquares);
     CreateEntities(ROOM,&CurseRoomEntities);
+    AppendRoom(map,ROOM);
+    return ROOM;
+}
+
+Room* CreateBossRoom1()
+{
+    Room* ROOM = (Room*)calloc(1,sizeof(Room));
+    ROOM->type = BossRoom;
+    ROOM->IsVisible = true;
+    ROOM->RoomWidth = COMMON_ROOM_WIDTH;
+    ROOM->RoomHeight = COMMON_ROOM_HEIGHT;
+    ROOM->D = NULL;
+    ROOM->U = NULL;
+    ROOM->L = NULL;
+    ROOM->R = NULL;
+    ROOM->Squares = calloc(ROOM->RoomHeight, sizeof(*ROOM->Squares));
+    CreateSquares(ROOM,&CurseRoomSquares);
+    CreateBoss(0,ROOM);
     AppendRoom(map,ROOM);
     return ROOM;
 }

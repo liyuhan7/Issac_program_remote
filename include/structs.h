@@ -5,7 +5,6 @@
 #ifndef STRUCTS_H
 #define STRUCTS_H
 
-
 typedef enum
 {
     U,
@@ -18,6 +17,7 @@ typedef enum
 typedef enum
 {
     Straight,
+    Jump,
     KindsOfMoveWay
 }MoveWay;
 
@@ -69,33 +69,13 @@ typedef enum
 typedef enum
 {
     monster,
-    boss,
     barrier,
     prop,
     buffet,
     BombEntity,
+    boss,
     kindsOfEntity
 }EntityType;
-
-typedef enum
-{
-    WholeHeart,
-    HalfHeart,
-    SoulHeart,
-    BlackHeart,
-    coin,
-    key,
-    BombProp,
-    CommonBox,
-    KindsOfProp
-}PropType;
-
-typedef enum
-{
-    Isaac,
-    ShootIsaac,
-    KindsOfMonster
-}MonsterType;
 
 typedef enum
 {
@@ -118,6 +98,31 @@ typedef enum
 
 typedef enum
 {
+    WholeHeart,
+    HalfHeart,
+    SoulHeart,
+    BlackHeart,
+    coin,
+    key,
+    BombProp,
+    CommonBox,
+    KindsOfProp
+}PropType;
+
+typedef enum
+{
+    Gaper,
+    ShootGaper,
+    CommonFly,
+    RedFly,
+    Pooter,
+    FrowningGaper,
+    Mulligan,
+    KindsOfMonster
+}MonsterType;
+
+typedef enum
+{
     friendly,
     hostile,
     neutral
@@ -129,6 +134,12 @@ typedef enum
     Round,
     KindsOfVisionWay
 }VisionWay;
+
+typedef enum
+{
+    Monstro,
+    KindsOfBoss
+}BossType;
 
 typedef struct
 {
@@ -164,6 +175,7 @@ typedef struct
 
 typedef struct entity {
     EntityType type;
+    int DetailType;
     Attribute attr;
     unsigned long long ID;
     int x;
@@ -176,7 +188,8 @@ typedef struct entity {
     bool IsMoveable;
     MoveWay MoveWay;
     int MoveDelay;
-    int MoveSpeedLimit;
+    int MoveSpeed;
+    bool CanFly;
     bool CanShoot;
     Vector ShootVector;
     int ShootSpeed;
@@ -194,12 +207,16 @@ typedef struct entity {
     bool HaveCondition;
     PropType Condition;
     int ConditionValue;
-    int DetailType;
+    int SkillDelay;
     SDL_Surface* surface;
+    int SurfaceSituation;
+    SDL_Surface* surface0;
+    SDL_Surface* surface1;
+    SDL_Surface* surface2;
+    SDL_Surface* surface3;
     struct entity *next;
     struct entity *prev;
 }Entity;
-
 
 typedef struct entity_list
 {

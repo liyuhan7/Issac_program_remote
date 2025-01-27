@@ -8,6 +8,33 @@ extern Player* player;
 extern int InvincibleTime;
 
 
+void CreatePlayer()
+{
+    player->attr = friendly;
+    player->x = 7*SQUARE_SIZE;
+    player->y = 5*SQUARE_SIZE;
+    player->w = SQUARE_SIZE;
+    player->h = SQUARE_SIZE;
+    player->vx = 0;
+    player->vy = 0;
+    player->ax = 0;
+    player->ay = 0;
+    player->facing = C;
+    player->MoveSpeedLimit = 10;
+    player->ShootVector = C;
+    player->ShootSpeed = 10;
+    player->ShootDelay = 10;
+    player->hp_max = 6;
+    player->hp = 6;
+    player->DamageValue = 1;
+    player->Money = 10;
+    player->BombNumber = 10;
+    player->BombDelay = 30;
+    player->KeyNumber = 2;
+    player->IsInvincible = false;
+    player->surface = IMG_Load("./external/image/Mayi_left.png");
+}
+
 void ToMovePlayer()
 {
     const Uint8* keyState = SDL_GetKeyboardState(NULL);

@@ -8,6 +8,8 @@
 
 #include "common.h"
 
+void CreatePlayer();
+
 void DoPlayer();
 
 void ToMovePlayer();

@@ -9,6 +9,9 @@ void CreateProp(PropType PropType,Room* ROOM,int x,int y)
 {
     switch (PropType)
     {
+        case -1:
+            CreateProp(rand() % KindsOfProp,ROOM,x,y);
+            return;
         case CommonBox:
             CreateCommonBox(ROOM,x,y);
             break;
@@ -195,7 +198,7 @@ void CreateBombProp(Room* ROOM,int x,int y)
     Prop -> y = y*SQUARE_SIZE;
     Prop -> w = SQUARE_SIZE;
     Prop -> h = SQUARE_SIZE;
-    Prop->surface = IMG_Load("./external/image/BombEntity.png");
+    Prop->surface = IMG_Load("./external/image/BombProp.png");
     if (ROOM -> type == StoreRoom)
     {
         FlagCondition(Prop);

@@ -23,6 +23,7 @@ void DetectRoom()
 {
     DetectPlayer();
     DetectEntity();
+    if (room->type == BossRoom)DetectBoss();
     DetectBonus();
     DetectDoorSituation();
 }
@@ -81,7 +82,7 @@ void DetectBuffet(Entity* buffet)
     Entity* entity = room->entities.head;
     while (entity != NULL)
     {
-        if (entity->type == monster)
+        if (entity->type == monster || entity->type == boss)
         {
             if (JudgeCrashEntity(entity,buffet) && entity->attr != buffet->attr)
             {
@@ -108,8 +109,16 @@ void DetectMonster(Entity* monster)
             monster->ShootDelay--;
         }
     }
+    UpdateMonsterSurface(monster);
     if (monster->hp <= 0)
     {
+        if (monster->DetailType == Mulligan)
+        {
+            CreateMonster(2,room,monster->x/SQUARE_SIZE,monster->y/SQUARE_SIZE);
+            CreateMonster(2,room,monster->x/SQUARE_SIZE,monster->y/SQUARE_SIZE);
+            CreateMonster(2,room,monster->x/SQUARE_SIZE,monster->y/SQUARE_SIZE);
+            CreateMonster(2,room,monster->x/SQUARE_SIZE,monster->y/SQUARE_SIZE);
+        }
         RemoveEntity(&room->entities,monster);
     }
 }
@@ -205,7 +214,7 @@ bool DetectExistMonster()
 
 bool JudgeCrashPlayer(Entity* b)
 {
-    if (player->x < b->x + b->w && player->x + player->w > b->x && player->y < b->y + b->h && player->y + player->h > b->y) {
+    if (player->x < b->x + b->w/2 && player->x + player->w > b->x + b->w/2 && player->y < b->y + b->h/2 && player->y + player->h > b->y + b->h/2) {
         return true;
     }
     return false;
@@ -236,6 +245,7 @@ bool JudgeCrashEntity(Entity* a, Entity* b)
 bool JudgeLocationValidEntity(Entity* target)
 {
     if (target->x < 0 || target->x + target->w > room->RoomWidth*SQUARE_SIZE || target->y < 0 || target->y + target->h > room->RoomHeight*SQUARE_SIZE)return false;
+    if (target->CanFly)return true;
     if (!room->Squares[target->y/SQUARE_SIZE][target->x/SQUARE_SIZE].IsReach)return false;
     if (!room->Squares[(target->y+target->h-1)/SQUARE_SIZE][target->x/SQUARE_SIZE].IsReach)return false;
     if (!room->Squares[target->y/SQUARE_SIZE][(target->x+target->w-1)/SQUARE_SIZE].IsReach)return false;
@@ -407,7 +417,7 @@ void DetectBonus()
 {
     if (room->bonus && !room->IsExistMonster)
     {
-        CreateWholeHeart(room,room->RoomWidth/2,room->RoomHeight/2);
+        CreateProp((rand()%KindsOfProp-1),room,room->RoomWidth/2,room->RoomHeight/2);
         room->bonus = false;
     }
 }
@@ -418,4 +428,17 @@ bool JudgePickUpProp(Entity* prop)
             return true;
     }
     return false;
+}
+
+void UpdateMonsterSurface(Entity* monster)
+{
+    if (monster->SurfaceSituation == 1)
+    {
+        monster->surface = monster->surface1;
+        monster->SurfaceSituation = 2;
+    }else if (monster->SurfaceSituation == 2)
+    {
+        monster->surface = monster->surface2;
+        monster->SurfaceSituation = 1;
+    }
 }

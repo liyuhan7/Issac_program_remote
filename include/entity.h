@@ -15,8 +15,6 @@ void CreateEntity(EntityType,int,Room*,int,int);
 
 void FreeEntity(EntityList*);
 
-void CreatePlayer();
-
 void CreateBuffetPlayer(BuffetType);
 
 Entity* QueryEntity(EntityList*,unsigned long long);

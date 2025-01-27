@@ -104,33 +104,6 @@ void CreateEntity(EntityType type,int DetailType,Room* ROOM,int x,int y)
     }
 }
 
-void CreatePlayer()
-{
-    player->attr = friendly;
-    player->x = 7*SQUARE_SIZE;
-    player->y = 5*SQUARE_SIZE;
-    player->w = SQUARE_SIZE;
-    player->h = SQUARE_SIZE;
-    player->vx = 0;
-    player->vy = 0;
-    player->ax = 0;
-    player->ay = 0;
-    player->facing = C;
-    player->MoveSpeedLimit = 10;
-    player->ShootVector = C;
-    player->ShootSpeed = 10;
-    player->ShootDelay = 10;
-    player->hp_max = 6;
-    player->hp = 6;
-    player->DamageValue = 1;
-    player->Money = 10;
-    player->BombNumber = 10;
-    player->BombDelay = 30;
-    player->KeyNumber = 2;
-    player->IsInvincible = false;
-    player->surface = IMG_Load("./external/image/Mayi_left.png");
-}
-
 void CreateBuffetPlayer(BuffetType buffetType)
 {
     switch (buffetType)
@@ -150,31 +123,31 @@ void CreateBuffetPlayer1()
     Buffet->DetailType = CommonBuffetFriendly;
     Buffet->attr = player->attr;
     Buffet->ID = ID_LIBRARY++;
-    Buffet->w = SQUARE_SIZE/5;
-    Buffet->h = SQUARE_SIZE/5;
-    Buffet->MoveSpeedLimit = 10;
+    Buffet->w = SQUARE_SIZE/5*2;
+    Buffet->h = SQUARE_SIZE/5*2;
+    Buffet->MoveSpeed = 10;
     Buffet->MoveWay = Straight;
     switch(player->ShootVector)
     {
     case U:
         Buffet->x = player->x+(player->w-Buffet->w)/2;
         Buffet->y = player->y-Buffet->h;
-        Buffet->vy = -Buffet->MoveSpeedLimit;
+        Buffet->vy = -Buffet->MoveSpeed;
         break;
     case D:
         Buffet->x = player->x+(player->w-Buffet->w)/2;;
         Buffet->y = player->y+player->h;
-        Buffet->vy = Buffet->MoveSpeedLimit;
+        Buffet->vy = Buffet->MoveSpeed;
         break;
     case L:
         Buffet->x = player->x-Buffet->w;;
         Buffet->y = player->y+(player->h-Buffet->h)/2;
-        Buffet->vx = -Buffet->MoveSpeedLimit;
+        Buffet->vx = -Buffet->MoveSpeed;
         break;
     case R:
         Buffet->x = player->x+player->w;;
         Buffet->y = player->y+(player->w-Buffet->w)/2;
-        Buffet->vx = Buffet->MoveSpeedLimit;
+        Buffet->vx = Buffet->MoveSpeed;
         break;
     }
     if (Buffet->vx == 0)Buffet->vx += player->vx;
@@ -185,7 +158,7 @@ void CreateBuffetPlayer1()
     Buffet->DelayTime = 40;
     Buffet->CanHurt = true;
     Buffet->DamageValue = player->DamageValue;
-    Buffet->surface = IMG_Load("./external/image/buffet.png");
+    Buffet->surface = IMG_Load("./external/image/CommonBuffetFriendly.png");
     AppendEntity(&(room->entities),Buffet);
 }
 
@@ -221,40 +194,14 @@ void BombBlast(Entity* bomb)
 {
     if (JudgePlayerInBombRange(bomb) && !player->IsInvincible)
     {
-        if (player->HaveBlackHeart)
-        {
-            player->BlackHeartValue -= 1;
-            if (player->BlackHeartValue <= 0)
-            {
-                player->HaveBlackHeart = false;
-                player->BlackHeartValue = 0;
-                BlackHeartBlast();
-            }
-        }else if(player->HaveSoulHeart)
-        {
-            player->SoulHeartValue -= 1;
-            if (player->SoulHeartValue <= 0)
-            {
-                player->HaveSoulHeart = false;
-                player->SoulHeartValue = 0;
-            }
-        }else
-        {
-            player->hp -= 1;
-        }
-        player->IsInvincible = true;
-        InvincibleTime = 90;
-        if (player->hp <= 0 && !player->HaveSoulHeart && !player->HaveBlackHeart)
-        {
-            IsRunning = false;
-        }
+        PlayerHurt(1);
     }
     Entity* target = room->entities.head;
     while (target!=NULL)
     {
         if (JudgeTargetInBombRange(bomb,target))
         {
-            if (target->type == monster)
+            if (target->type == monster || target->type == boss)
             {
                 target->hp -= bomb->DamageValue;
             }else if (target->type == barrier)
@@ -298,23 +245,24 @@ void CreateBuffetMonster1(Entity* monster)
 {
     Entity* Buffet = calloc(1,sizeof(Entity));
     Buffet->type = buffet;
+    Buffet->DetailType = CommonBuffetHostile;
     Buffet->attr = monster->attr;
     Buffet->ID = ID_LIBRARY++;
     Buffet->x = monster->x+monster->w/2;
     Buffet->y = monster->y+monster->h/2;
-    Buffet->w = SQUARE_SIZE/5;
-    Buffet->h = SQUARE_SIZE/5;
-    Buffet->MoveSpeedLimit = MONSTER_BUFFET_SPEED;
+    Buffet->w = SQUARE_SIZE/5*2;
+    Buffet->h = SQUARE_SIZE/5*2;
+    Buffet->MoveSpeed = MONSTER_BUFFET_SPEED;
     Buffet->MoveWay = Straight;
-    Buffet->vx = monster->vx*Buffet->MoveSpeedLimit;
-    Buffet->vy = monster->vy*Buffet->MoveSpeedLimit;
+    Buffet->vx = monster->vx*Buffet->MoveSpeed;
+    Buffet->vy = monster->vy*Buffet->MoveSpeed;
     Buffet->IsMoveable = true;
-    Buffet->MoveSpeedLimit = MONSTER_BUFFET_SPEED;
+    Buffet->MoveSpeed = MONSTER_BUFFET_SPEED;
     Buffet->IsTemporary = true;
     Buffet->DelayTime = 60;
     Buffet->CanHurt = true;
     Buffet->DamageValue = monster->DamageValue;
-    Buffet->surface = IMG_Load("./external/image/buffet.png");
+    Buffet->surface = IMG_Load("./external/image/CommonBuffetHostile.png");
     AppendEntity(&(room->entities),Buffet);
 }
 

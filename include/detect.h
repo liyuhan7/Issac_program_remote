@@ -51,5 +51,7 @@ bool JudgePickUpProp(Entity*);
 
 Room* RoomOfTheDoor(Square*,Room*);
 
+void UpdateMonsterSurface(Entity*);
+
 
 #endif //DETECT_H

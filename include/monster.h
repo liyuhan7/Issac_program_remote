@@ -7,10 +7,21 @@
 
 #include "common.h"
 
+
 void CreateMonster(MonsterType,Room*,int,int);
 
-void CreateIssac(Room*,int,int);
+void CreateGaper(Room*,int,int);
 
-void CreateMonster2(Room*,int,int);
+void CreateShootGaper(Room*,int,int);
+
+void CreateCommonFly(Room*,int,int);
+
+void CreateRedFly(Room*,int,int);
+
+void CreatePooter(Room*,int,int);
+
+void CreateMulligan(Room*,int,int);
+
+void CreateFrowningGaper(Room*,int,int);
 
 #endif //MONSTER_H

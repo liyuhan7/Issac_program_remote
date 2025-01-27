@@ -22,6 +22,8 @@ void DrawPlayerIcon();
 
 void DrawPlayer();
 
-void  DrawInvincible();
+void DrawInvincible();
+
+void DrawEntity(Entity*);
 
 #endif //DRAW_H

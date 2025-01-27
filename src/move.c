@@ -105,12 +105,28 @@ void MoveMonster(Entity* monster)
 {
     if (JudgeMonsterRange(monster))
     {
-        double dx = player->x - monster->x;
-        double dy = player->y - monster->y;
-        double length = sqrt(dx * dx + dy * dy);
-        if (length > 0) {
-            monster->vx = (dx / length) * monster->MoveSpeedLimit;
-            monster->vy = (dy / length) * monster->MoveSpeedLimit;
+        if (monster->DetailType == FrowningGaper)
+        {
+            monster->MoveSpeed = 4;
+            monster->surface1 = IMG_Load("./external/image/FrowningGaper1.png");
+            monster->surface2 = IMG_Load("./external/image/FrowningGaper2.png");
+        }
+        if (monster->MoveWay == Straight)
+        {
+            double dx = player->x - monster->x;
+            double dy = player->y - monster->y;
+            double length = sqrt(dx * dx + dy * dy);
+            if (length > 0) {
+                if (monster->DetailType != Mulligan)
+                {
+                    monster->vx = (dx / length) * monster->MoveSpeed;
+                    monster->vy = (dy / length) * monster->MoveSpeed;
+                }else
+                {
+                    monster->vx = -(dx / length) * monster->MoveSpeed;
+                    monster->vy = -(dy / length) * monster->MoveSpeed;
+                }
+            }
         }
         if (monster->CanShoot && monster->ShootDelay == 0)
         {
@@ -119,6 +135,12 @@ void MoveMonster(Entity* monster)
         }
     }else
     {
+        if (monster->DetailType == FrowningGaper)
+        {
+            monster->MoveSpeed = 3;
+            monster->surface1 = IMG_Load("./external/image/Gaper1.png");
+            monster->surface2 = IMG_Load("./external/image/Gaper2.png");
+        }
         RandomMove(monster);
     }
     monster->x += monster->vx;
