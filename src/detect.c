@@ -84,7 +84,7 @@ void DetectBuffet(Entity* buffet)
     {
         if (entity->type == monster || entity->type == boss)
         {
-            if (JudgeCrashEntity(entity,buffet) && entity->attr != buffet->attr)
+            if (JudgeCrashEntity(entity,buffet) && entity->attr != buffet->attr && !entity->IsInvincible)
             {
                 buffet->DelayTime = 0;
                 entity->hp -= buffet->DamageValue;
@@ -196,6 +196,12 @@ Room* PlayerReachDoor()
                 }
                 return RoomOfTheDoor(room->door[i],room);
             }
+        }else if (room -> door[i]->DetailType == BossDoor)
+        {
+            if (player->x == room -> door[i]->x*SQUARE_SIZE && player->y == room -> door[i]->y*SQUARE_SIZE )
+            {
+                return RoomOfTheDoor(room->door[i],room);
+            }
         }
     }
     return NULL;
@@ -206,7 +212,7 @@ bool DetectExistMonster()
     Entity* entity = room->entities.head;
     while (entity != NULL)
     {
-        if (entity->type == monster)return true;
+        if (entity->type == monster || entity->type == boss)return true;
         entity = entity->next;
     }
     return false;
@@ -308,13 +314,21 @@ void DetectDoorSituation()
                 room->door[i]->IsReach = true;
                 room->door[i]->IsOpen = true;
             }
+        }else if (room->door[i]->DetailType == BossDoor)
+        {
+            if (!room->IsExistMonster && !room->door[i]->IsOpen)
+            {
+                room->door[i]->surface = IMG_Load("./external/image/BossDoorOpen.png");
+                room->door[i]->IsReach = true;
+                room->door[i]->IsOpen = true;
+            }
         }
     }
 }
 
 bool DetectPlayerHurt(Entity* TargetEntity)
 {
-    if (JudgeCrashPlayer(TargetEntity) && TargetEntity->CanHurt && player->attr != TargetEntity->attr)
+    if (JudgeCrashPlayer(TargetEntity) && TargetEntity->CanHurt && player->attr != TargetEntity->attr && !TargetEntity->IsInvincible)
     {
         if (!player->IsInvincible)
         {

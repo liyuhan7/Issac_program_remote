@@ -108,8 +108,10 @@ void CreateMap1()
     BonusRoom1->L = InitialRoom;
     InitialRoom->D = StoreRoom;
     StoreRoom->U = InitialRoom;
-    InitialRoom->L = BossRoom;
-    BossRoom->R = InitialRoom;
+    InitialRoom->L = CurseRoom;
+    CurseRoom->R = InitialRoom;
+    CommonRoom1->L = BossRoom;
+    BossRoom->R = CommonRoom1;
     room = InitialRoom;
 }
 
@@ -224,6 +226,11 @@ void CreateSquares(Room* ROOM,SquareType (*Room)[COMMON_ROOM_WIDTH][2])
                     ROOM->Squares[i][j].DetailType = CurseDoor;
                     ROOM->Squares[i][j].surface = IMG_Load("./external/image/CurseDoorClose.png");
                     ROOM->door[ROOM->DoorNumber++] = &ROOM->Squares[i][j];
+                }else if(Room[i][j][1] == BossDoor)
+                {
+                    ROOM->Squares[i][j].DetailType = BossDoor;
+                    ROOM->Squares[i][j].surface = IMG_Load("./external/image/BossDoorClose.png");
+                    ROOM->door[ROOM->DoorNumber++] = &ROOM->Squares[i][j];
                 }
             }
             ROOM->Squares[i][j].x = j;
@@ -298,8 +305,10 @@ Room* CreateBossRoom1()
     ROOM->L = NULL;
     ROOM->R = NULL;
     ROOM->Squares = calloc(ROOM->RoomHeight, sizeof(*ROOM->Squares));
-    CreateSquares(ROOM,&CurseRoomSquares);
+    CreateSquares(ROOM,&BossRoom1Squares);
+    CreateEntities(ROOM,&BossRoom1Entities);
     CreateBoss(0,ROOM);
+    ROOM->bonus = true;
     AppendRoom(map,ROOM);
     return ROOM;
 }

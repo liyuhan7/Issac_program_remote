@@ -17,6 +17,14 @@ void MoveBoss();
 
 void DetectBoss();
 
+void ShootBoss();
+
+void SkillBoss();
+
+void CreateBuffetMonstro(int);
+
+void CreateBuffetBoss(double,double);
+
 
 
 #endif //BOSS_H

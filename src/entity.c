@@ -201,7 +201,7 @@ void BombBlast(Entity* bomb)
     {
         if (JudgeTargetInBombRange(bomb,target))
         {
-            if (target->type == monster || target->type == boss)
+            if ((target->type == monster || target->type == boss) && !target->IsInvincible)
             {
                 target->hp -= bomb->DamageValue;
             }else if (target->type == barrier)

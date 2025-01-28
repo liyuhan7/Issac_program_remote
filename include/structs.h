@@ -198,6 +198,7 @@ typedef struct entity {
     int hp;
     int hp_max;
     bool IsInvincible;
+    int InvincibleTime;
     bool CanHurt;
     int DamageValue;
     bool IsTemporary;

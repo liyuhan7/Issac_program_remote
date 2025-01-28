@@ -85,6 +85,15 @@ void DrawEntity(Entity* entity)
         SDL_FreeSurface(PriceNumberSurface);
         TTF_CloseFont(font);
     }
+    if (entity->type == boss)
+    {
+        SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
+        SDL_Rect BossHpMax = {ROOM_RENDER_X+2*SQUARE_SIZE, ROOM_RENDER_Y+SQUARE_SIZE/5,  500, 30};
+        SDL_RenderFillRect(renderer, &BossHpMax);
+        SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255);
+        SDL_Rect BossHp = {ROOM_RENDER_X+2*SQUARE_SIZE, ROOM_RENDER_Y+SQUARE_SIZE/5, entity->hp*500 / entity->hp_max, 30};
+        SDL_RenderFillRect(renderer, &BossHp);
+    }
 }
 
 void DrawEntities(EntityList* entities)
