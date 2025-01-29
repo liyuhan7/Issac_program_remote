@@ -49,7 +49,6 @@ void CreateMonstro(Room* ROOM)
 	BOSS->surface2 = IMG_Load("./external/image/Monstro2.png");
 	BOSS->surface3 = IMG_Load("./external/image/Monstro3.png");
 	AppendEntity(&ROOM->entities, BOSS);
-	Boss = BOSS;
 }
 
 void DoBoss()
@@ -206,6 +205,7 @@ void DetectBoss()
 	if (Boss->hp <= 0)
 	{
 		RemoveEntity(&room->entities,Boss);
+		return;
 	}
 	if (Boss->SurfaceSituation != 0)return;
 	if (Boss->MoveDelay > 0)Boss->MoveDelay--;

@@ -6,6 +6,13 @@ extern int InvincibleTime;
 extern bool IsRunning;
 extern Room* room;
 extern Player* player;
+extern bool IsUpdateMap;
+extern Map* NextMap;
+extern Map* map;
+extern Map* map1;
+extern Map* map2;
+extern Map* map3;
+extern Entity* Boss;
 
 void IsLimitValue(int *value, const int limit)
 {
@@ -23,7 +30,6 @@ void DetectRoom()
 {
     DetectPlayer();
     DetectEntity();
-    if (room->type == BossRoom)DetectBoss();
     DetectBonus();
     DetectDoorSituation();
 }
@@ -65,6 +71,9 @@ void DetectEntity()
             Target = Target->next;
             DetectBomb(bombEntity);
             continue;
+        }else if (Target->type == boss)
+        {
+            DetectBoss();
         }
         Target = Target->next;
     }
@@ -200,7 +209,37 @@ Room* PlayerReachDoor()
         {
             if (player->x == room -> door[i]->x*SQUARE_SIZE && player->y == room -> door[i]->y*SQUARE_SIZE )
             {
+                Room* tempRoom = RoomOfTheDoor(room->door[i],room);
+                if (tempRoom->entities.head->type == boss)
+                {
+                    Boss = tempRoom->entities.head;
+                }
+                return tempRoom;
+            }
+        }else if (room -> door[i]->DetailType == HideDoor)
+        {
+            if (player->x == room -> door[i]->x*SQUARE_SIZE && player->y == room -> door[i]->y*SQUARE_SIZE )
+            {
                 return RoomOfTheDoor(room->door[i],room);
+            }
+        }else if (room -> door[i]->DetailType == Portal)
+        {
+            int cx = player->x+player->w/2;
+            int cy = player->y+player->h/2;
+            if (cx > room -> door[i]->x*SQUARE_SIZE+SQUARE_SIZE/5 &&  cx < room -> door[i]->x*SQUARE_SIZE+SQUARE_SIZE/5*4 && cy > room -> door[i]->y*SQUARE_SIZE+SQUARE_SIZE/5 && cy < room -> door[i]->y*SQUARE_SIZE+SQUARE_SIZE/5*4)
+            {
+                IsUpdateMap = true;
+                if (map == map1)
+                {
+                    NextMap = map2;
+                }else if (map == map2)
+                {
+                    NextMap = map3;
+                }else if (map == map3)
+                {
+                    NextMap = NULL;
+                }
+                return NULL;
             }
         }
     }
@@ -320,6 +359,13 @@ void DetectDoorSituation()
             {
                 room->door[i]->surface = IMG_Load("./external/image/BossDoorOpen.png");
                 room->door[i]->IsReach = true;
+                room->door[i]->IsOpen = true;
+            }
+        }else if (room->door[i]->DetailType == Portal)
+        {
+            if (!room->IsExistMonster && !room->door[i]->IsOpen)
+            {
+                room->door[i]->surface = IMG_Load("./external/image/Portal.png");
                 room->door[i]->IsOpen = true;
             }
         }

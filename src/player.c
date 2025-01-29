@@ -26,7 +26,7 @@ void CreatePlayer()
     player->ShootDelay = 10;
     player->hp_max = 6;
     player->hp = 6;
-    player->DamageValue = 1;
+    player->DamageValue = 100;
     player->Money = 10;
     player->BombNumber = 10;
     player->BombDelay = 30;

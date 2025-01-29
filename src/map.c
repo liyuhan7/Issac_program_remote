@@ -7,7 +7,12 @@ extern int InvincibleTime;
 extern bool IsRunning;
 extern Room* room;
 extern Map* map;
+extern Map* map1;
+extern Map* map2;
+extern Map* map3;
 extern Room* NextRoom;
+extern Map* NextMap;
+extern Player* player;
 
 void LoadSquares()
 {
@@ -48,7 +53,7 @@ void LoadPlayer()
     DrawPlayer();
 }
 
-Room* CreateInitialRoom1()
+Room* CreateInitialRoom(int type,Map* MAP)
 {
     Room *ROOM = (Room*)calloc(1,sizeof(Room));
     ROOM->type = InitialRoom;
@@ -60,10 +65,13 @@ Room* CreateInitialRoom1()
     ROOM->L = NULL;
     ROOM->R = NULL;
     ROOM->Squares = calloc(ROOM->RoomHeight, sizeof(*ROOM->Squares));
-    CreateSquares(ROOM,&InitialRoom1Squares);
-    CreateEntities(ROOM,&InitialRoom1Entities);
+    if (type == 1)
+    {
+        CreateSquares(ROOM,&InitialRoom1Squares);
+        CreateEntities(ROOM,&InitialRoom1Entities);
+    }
     ROOM->IsExistMonster = false;
-    AppendRoom(map,ROOM);
+    AppendRoom(MAP,ROOM);
     return ROOM;
 }
 
@@ -94,60 +102,178 @@ void FreeRoom(Room *ROOM)
 
 void CreateMap1()
 {
-    Map* map1 = calloc(1,sizeof(Map));
-    map = map1;
-    Room *InitialRoom = CreateInitialRoom1();
-    Room *CommonRoom1 = CreateCommonRoom1();
-    Room *BonusRoom1 = CreateBonusRoom1();
-    Room *StoreRoom = CreateStoreRoom();
-    Room *CurseRoom = CreateCurseRoom1();
-    Room *BossRoom = CreateBossRoom1();
+    map1 = calloc(1,sizeof(Map));
+    Room *InitialRoom = CreateInitialRoom(1,map1);
+    Room *CommonRoom1 = CreateCommonRoom(1,map1);
+    Room *CommonRoom2 = CreateCommonRoom(2,map1);
+    Room *CommonRoom3 = CreateCommonRoom(3,map1);
+    Room *CommonRoom4 = CreateCommonRoom(4,map1);
+    Room *CommonRoom5 = CreateCommonRoom(5,map1);
+    Room *CommonRoom6 = CreateCommonRoom(6,map1);
+    Room *BonusRoom1 = CreateBonusRoom(1,map1);
+    Room *BonusRoom2 = CreateBonusRoom(1,map1);
+    Room *StoreRoom = CreateStoreRoom(1,map1);
+    Room *CurseRoom = CreateCurseRoom(1,map1);
+    Room *BossRoom = CreateBossRoom(1,map1);
+    Room *HideRoom = CreateHideRoom(1,map1);
+    Room *Library = CreateLibrary(1,map1);
     InitialRoom->U = CommonRoom1;
     CommonRoom1->D = InitialRoom;
     InitialRoom->R = BonusRoom1;
     BonusRoom1->L = InitialRoom;
-    InitialRoom->D = StoreRoom;
-    StoreRoom->U = InitialRoom;
+    InitialRoom->D = CommonRoom2;
+    CommonRoom2->U = InitialRoom;
     InitialRoom->L = CurseRoom;
     CurseRoom->R = InitialRoom;
     CommonRoom1->L = BossRoom;
     BossRoom->R = CommonRoom1;
-    room = InitialRoom;
+    CommonRoom1->U = CommonRoom3;
+    CommonRoom3->D = CommonRoom1;
+    CommonRoom3->L = HideRoom;
+    HideRoom->R = CommonRoom3;
+    CommonRoom3->R = StoreRoom;
+    StoreRoom->L = CommonRoom3;
+    CommonRoom3->U = CommonRoom5;
+    CommonRoom5->D = CommonRoom3;
+    HideRoom->U = CommonRoom4;
+    CommonRoom4->D = HideRoom;
+    CommonRoom4->R = CommonRoom5;
+    CommonRoom5->L = CommonRoom4;
+    CommonRoom5->U = Library;
+    Library->D = CommonRoom5;
+    CommonRoom5->R = CommonRoom6;
+    CommonRoom6->L = CommonRoom5;
+    CommonRoom6->R = BonusRoom2;
+    BonusRoom2->L = CommonRoom6;
 }
 
-bool IsEmptyMap(Map* map)
+void CreateMap2()
 {
-    return map->head == NULL;
+    map2 = calloc(1,sizeof(Map));
+    Room *InitialRoom = CreateInitialRoom(1,map2);
+    Room *CommonRoom1 = CreateCommonRoom(1,map2);
+    Room *CommonRoom2 = CreateCommonRoom(2,map2);
+    Room *CommonRoom3 = CreateCommonRoom(3,map2);
+    Room *CommonRoom4 = CreateCommonRoom(4,map2);
+    Room *CommonRoom5 = CreateCommonRoom(5,map2);
+    Room *CommonRoom6 = CreateCommonRoom(6,map2);
+    Room *BonusRoom1 = CreateBonusRoom(1,map2);
+    Room *BonusRoom2 = CreateBonusRoom(1,map2);
+    Room *StoreRoom = CreateStoreRoom(1,map2);
+    Room *CurseRoom = CreateCurseRoom(1,map2);
+    Room *BossRoom = CreateBossRoom(1,map2);
+    Room *HideRoom = CreateHideRoom(1,map2);
+    Room *Library = CreateLibrary(1,map2);
+    InitialRoom->U = CommonRoom1;
+    CommonRoom1->D = InitialRoom;
+    InitialRoom->R = BonusRoom1;
+    BonusRoom1->L = InitialRoom;
+    InitialRoom->D = CommonRoom2;
+    CommonRoom2->U = InitialRoom;
+    InitialRoom->L = CurseRoom;
+    CurseRoom->R = InitialRoom;
+    CommonRoom1->L = BossRoom;
+    BossRoom->R = CommonRoom1;
+    CommonRoom1->U = CommonRoom3;
+    CommonRoom3->D = CommonRoom1;
+    CommonRoom3->L = HideRoom;
+    HideRoom->R = CommonRoom3;
+    CommonRoom3->R = StoreRoom;
+    StoreRoom->L = CommonRoom3;
+    CommonRoom3->U = CommonRoom5;
+    CommonRoom5->D = CommonRoom3;
+    HideRoom->U = CommonRoom4;
+    CommonRoom4->D = HideRoom;
+    CommonRoom4->R = CommonRoom5;
+    CommonRoom5->L = CommonRoom4;
+    CommonRoom5->U = Library;
+    Library->D = CommonRoom5;
+    CommonRoom5->R = CommonRoom6;
+    CommonRoom6->L = CommonRoom5;
+    CommonRoom6->R = BonusRoom2;
+    BonusRoom2->L = CommonRoom6;
 }
 
-void AppendRoom(Map* map,Room* ROOM)
+void CreateMap3()
 {
-    if(IsEmptyMap(map))
+    map3 = calloc(1,sizeof(Map));
+    Room *InitialRoom = CreateInitialRoom(1,map3);
+    Room *CommonRoom1 = CreateCommonRoom(1,map3);
+    Room *CommonRoom2 = CreateCommonRoom(2,map3);
+    Room *CommonRoom3 = CreateCommonRoom(3,map3);
+    Room *CommonRoom4 = CreateCommonRoom(4,map3);
+    Room *CommonRoom5 = CreateCommonRoom(5,map3);
+    Room *CommonRoom6 = CreateCommonRoom(6,map3);
+    Room *BonusRoom1 = CreateBonusRoom(1,map3);
+    Room *BonusRoom2 = CreateBonusRoom(1,map3);
+    Room *StoreRoom = CreateStoreRoom(1,map3);
+    Room *CurseRoom = CreateCurseRoom(1,map3);
+    Room *BossRoom = CreateBossRoom(1,map3);
+    Room *HideRoom = CreateHideRoom(1,map3);
+    Room *Library = CreateLibrary(1,map3);
+    InitialRoom->U = CommonRoom1;
+    CommonRoom1->D = InitialRoom;
+    InitialRoom->R = BonusRoom1;
+    BonusRoom1->L = InitialRoom;
+    InitialRoom->D = CommonRoom2;
+    CommonRoom2->U = InitialRoom;
+    InitialRoom->L = CurseRoom;
+    CurseRoom->R = InitialRoom;
+    CommonRoom1->L = BossRoom;
+    BossRoom->R = CommonRoom1;
+    CommonRoom1->U = CommonRoom3;
+    CommonRoom3->D = CommonRoom1;
+    CommonRoom3->L = HideRoom;
+    HideRoom->R = CommonRoom3;
+    CommonRoom3->R = StoreRoom;
+    StoreRoom->L = CommonRoom3;
+    CommonRoom3->U = CommonRoom5;
+    CommonRoom5->D = CommonRoom3;
+    HideRoom->U = CommonRoom4;
+    CommonRoom4->D = HideRoom;
+    CommonRoom4->R = CommonRoom5;
+    CommonRoom5->L = CommonRoom4;
+    CommonRoom5->U = Library;
+    Library->D = CommonRoom5;
+    CommonRoom5->R = CommonRoom6;
+    CommonRoom6->L = CommonRoom5;
+    CommonRoom6->R = BonusRoom2;
+    BonusRoom2->L = CommonRoom6;
+}
+
+bool IsEmptyMap(Map* MAP)
+{
+    return MAP->head == NULL;
+}
+
+void AppendRoom(Map* MAP,Room* ROOM)
+{
+    if(IsEmptyMap(MAP))
     {
-        map->head = ROOM;
-        map->tail = ROOM;
+        MAP->head = ROOM;
+        MAP->tail = ROOM;
         ROOM->next = NULL;
     }else
     {
-        map->tail->next = ROOM;
-        map->tail = ROOM;
+        MAP->tail->next = ROOM;
+        MAP->tail = ROOM;
         ROOM->next = NULL;
     }
 }
 
-void FreeMap(Map* map)
+void FreeMap(Map* MAP)
 {
-    Room *ROOM = map->head;
+    Room *ROOM = MAP->head;
     while (ROOM != NULL)
     {
         Room *temp = ROOM;
         ROOM = ROOM->next;
         FreeRoom(temp);
     }
-    free(map);
+    free(MAP);
 }
 
-Room* CreateCommonRoom1()
+Room* CreateCommonRoom(int type,Map* MAP)
 {
     Room *ROOM = (Room*)calloc(1,sizeof(Room));
     ROOM->type = CommonRoom;
@@ -160,10 +286,37 @@ Room* CreateCommonRoom1()
     ROOM->R = NULL;
     ROOM->bonus = true;
     ROOM->Squares = calloc(ROOM->RoomHeight, sizeof(*ROOM->Squares));
-    CreateSquares(ROOM,&CommonRoom1Squares);
-    CreateEntities(ROOM,&CommonRoom1Entities);
+    switch (type)
+    {
+    case 1:
+        CreateSquares(ROOM,&CommonRoom1Squares);
+        CreateEntities(ROOM,&CommonRoom1Entities);
+        break;
+    case 2:
+        CreateSquares(ROOM,&CommonRoom2Squares);
+        CreateEntities(ROOM,&CommonRoom2Entities);
+        break;
+    case 3:
+        CreateSquares(ROOM,&CommonRoom3Squares);
+        CreateEntities(ROOM,&CommonRoom3Entities);
+        break;
+    case 4:
+        CreateSquares(ROOM,&CommonRoom4Squares);
+        CreateEntities(ROOM,&CommonRoom4Entities);
+        break;
+    case 5:
+        CreateSquares(ROOM,&CommonRoom5Squares);
+        CreateEntities(ROOM,&CommonRoom5Entities);
+        break;
+    case 6:
+        CreateSquares(ROOM,&CommonRoom6Squares);
+        CreateEntities(ROOM,&CommonRoom6Entities);
+        break;
+    default:
+        break;
+    }
     ROOM->IsExistMonster = true;
-    AppendRoom(map,ROOM);
+    AppendRoom(MAP,ROOM);
     return ROOM;
 }
 
@@ -231,6 +384,17 @@ void CreateSquares(Room* ROOM,SquareType (*Room)[COMMON_ROOM_WIDTH][2])
                     ROOM->Squares[i][j].DetailType = BossDoor;
                     ROOM->Squares[i][j].surface = IMG_Load("./external/image/BossDoorClose.png");
                     ROOM->door[ROOM->DoorNumber++] = &ROOM->Squares[i][j];
+                }else if (Room[i][j][1] == HideDoor)
+                {
+                    ROOM->Squares[i][j].DetailType = HideDoor;
+                    ROOM->Squares[i][j].surface = IMG_Load("./external/image/wall1.png");
+                    ROOM->door[ROOM->DoorNumber++] = &ROOM->Squares[i][j];
+                }else if (Room[i][j][1] == Portal)
+                {
+                    ROOM->Squares[i][j].DetailType = Portal;
+                    ROOM->Squares[i][j].surface = IMG_Load("./external/image/floor2.png");
+                    ROOM->Squares[i][j].IsReach = true;
+                    ROOM->door[ROOM->DoorNumber++] = &ROOM->Squares[i][j];
                 }
             }
             ROOM->Squares[i][j].x = j;
@@ -239,7 +403,7 @@ void CreateSquares(Room* ROOM,SquareType (*Room)[COMMON_ROOM_WIDTH][2])
     }
 }
 
-Room* CreateBonusRoom1()
+Room* CreateBonusRoom(int type,Map* MAP)
 {
     Room* ROOM = (Room*)calloc(1,sizeof(Room));
     ROOM->type = BonusRoom;
@@ -251,13 +415,16 @@ Room* CreateBonusRoom1()
     ROOM->L = NULL;
     ROOM->R = NULL;
     ROOM->Squares = calloc(ROOM->RoomHeight, sizeof(*ROOM->Squares));
-    CreateSquares(ROOM,&BonusRoom1Squares);
-    CreateEntities(ROOM,&BonusRoom1Entities);
-    AppendRoom(map,ROOM);
+    if (type == 1)
+    {
+        CreateSquares(ROOM,&BonusRoom1Squares);
+        CreateEntities(ROOM,&BonusRoom1Entities);
+    }
+    AppendRoom(MAP,ROOM);
     return ROOM;
 }
 
-Room* CreateStoreRoom()
+Room* CreateStoreRoom(int type,Map* MAP)
 {
     Room* ROOM = (Room*)calloc(1,sizeof(Room));
     ROOM->type = StoreRoom;
@@ -269,13 +436,16 @@ Room* CreateStoreRoom()
     ROOM->L = NULL;
     ROOM->R = NULL;
     ROOM->Squares = calloc(ROOM->RoomHeight, sizeof(*ROOM->Squares));
-    CreateSquares(ROOM,&StoreRoomSquares);
-    CreateEntities(ROOM,&StoreRoomEntities);
-    AppendRoom(map,ROOM);
+    if (type == 1)
+    {
+        CreateSquares(ROOM,&StoreRoomSquares);
+        CreateEntities(ROOM,&StoreRoomEntities);
+    }
+    AppendRoom(MAP,ROOM);
     return ROOM;
 }
 
-Room* CreateCurseRoom1()
+Room* CreateCurseRoom(int type,Map* MAP)
 {
     Room* ROOM = (Room*)calloc(1,sizeof(Room));
     ROOM->type = CurseRoom;
@@ -287,13 +457,16 @@ Room* CreateCurseRoom1()
     ROOM->L = NULL;
     ROOM->R = NULL;
     ROOM->Squares = calloc(ROOM->RoomHeight, sizeof(*ROOM->Squares));
-    CreateSquares(ROOM,&CurseRoomSquares);
-    CreateEntities(ROOM,&CurseRoomEntities);
-    AppendRoom(map,ROOM);
+    if (type == 1)
+    {
+        CreateSquares(ROOM,&CurseRoomSquares);
+        CreateEntities(ROOM,&CurseRoomEntities);
+    }
+    AppendRoom(MAP,ROOM);
     return ROOM;
 }
 
-Room* CreateBossRoom1()
+Room* CreateBossRoom(int type,Map* MAP)
 {
     Room* ROOM = (Room*)calloc(1,sizeof(Room));
     ROOM->type = BossRoom;
@@ -305,10 +478,65 @@ Room* CreateBossRoom1()
     ROOM->L = NULL;
     ROOM->R = NULL;
     ROOM->Squares = calloc(ROOM->RoomHeight, sizeof(*ROOM->Squares));
-    CreateSquares(ROOM,&BossRoom1Squares);
-    CreateEntities(ROOM,&BossRoom1Entities);
     CreateBoss(0,ROOM);
+    if (type == 1)
+    {
+        CreateSquares(ROOM,&BossRoom1Squares);
+        CreateEntities(ROOM,&BossRoom1Entities);
+    }
     ROOM->bonus = true;
-    AppendRoom(map,ROOM);
+    AppendRoom(MAP,ROOM);
     return ROOM;
+}
+
+Room* CreateHideRoom(int type,Map* MAP)
+{
+    Room* ROOM = (Room*)calloc(1,sizeof(Room));
+    ROOM->type = HideRoom;
+    ROOM->IsVisible = false;
+    ROOM->RoomWidth = COMMON_ROOM_WIDTH;
+    ROOM->RoomHeight = COMMON_ROOM_HEIGHT;
+    ROOM->D = NULL;
+    ROOM->U = NULL;
+    ROOM->L = NULL;
+    ROOM->R = NULL;
+    ROOM->Squares = calloc(ROOM->RoomHeight, sizeof(*ROOM->Squares));
+    if (type == 1)
+    {
+        CreateSquares(ROOM,&HideRoom1Squares);
+        CreateEntities(ROOM,&HideRoom1Entities);
+    }
+    ROOM->bonus = true;
+    AppendRoom(MAP,ROOM);
+    return ROOM;
+}
+
+Room* CreateLibrary(int type,Map* MAP)
+{
+    Room* ROOM = (Room*)calloc(1,sizeof(Room));
+    ROOM->type = Library;
+    ROOM->IsVisible = false;
+    ROOM->RoomWidth = COMMON_ROOM_WIDTH;
+    ROOM->RoomHeight = COMMON_ROOM_HEIGHT;
+    ROOM->D = NULL;
+    ROOM->U = NULL;
+    ROOM->L = NULL;
+    ROOM->R = NULL;
+    ROOM->Squares = calloc(ROOM->RoomHeight, sizeof(*ROOM->Squares));
+    if (type == 1)
+    {
+        CreateSquares(ROOM,&Library1Squares);
+        CreateEntities(ROOM,&Library1Entities);
+    }
+    ROOM->bonus = true;
+    AppendRoom(MAP,ROOM);
+    return ROOM;
+}
+
+void UpdateMap()
+{
+    map = NextMap;
+    room = map->head;
+    player->x = room->RoomWidth/2*SQUARE_SIZE;
+    player->y = room->RoomHeight/2*SQUARE_SIZE;
 }

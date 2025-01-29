@@ -214,6 +214,33 @@ void BombBlast(Entity* bomb)
         }
         target = target->next;
     }
+    for (int i= 0; i < room->DoorNumber; i++)
+    {
+            if (room->door[i]->DetailType == HideDoor)
+            {
+                Square* Door = room->door[i];
+                int bomb_x = bomb->x-SQUARE_SIZE;
+                int bomb_y = bomb->y-SQUARE_SIZE;
+                int bomb_w = 3*bomb->w;
+                int bomb_h = 3*bomb->h;
+                if (bomb_x < Door->x*SQUARE_SIZE + SQUARE_SIZE && bomb_x + bomb_w > Door->x*SQUARE_SIZE && bomb_y < Door->y*SQUARE_SIZE + SQUARE_SIZE && bomb_y + bomb_h > Door->y*SQUARE_SIZE) {
+                    Door->surface = IMG_Load("./external/image/HideDoor.png");
+                    Door->IsOpen = true;
+                    Door->IsReach = true;
+                    Room* tempRoom = RoomOfTheDoor(room->door[i],room);
+                    for (int j = 0;j < tempRoom->DoorNumber;j++)
+                    {
+                        if (tempRoom -> door[j]->DetailType == HideDoor && RoomOfTheDoor(tempRoom -> door[j],tempRoom) == room)
+                        {
+                            tempRoom->door[j]->IsOpen = true;
+                            tempRoom -> door[j]->IsReach = true;
+                            tempRoom->door[j]->surface = IMG_Load("./external/image/HideDoor.png");
+                            break;
+                        }
+                    }
+                }
+            }
+    }
     bomb->surface = IMG_Load("./external/image/BombBlast.png");
 }
 

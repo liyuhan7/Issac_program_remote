@@ -31,6 +31,7 @@ typedef enum
     CurseRoom,
     StoreRoom,
     HideRoom,
+    Library,
     KindsOfRoom
 }RoomType;
 
@@ -42,6 +43,8 @@ typedef enum
     CurseDoor,
     StoreDoor,
     BossDoor,
+    HideDoor,
+    Portal,
     KindsOfDoor
 }DoorType;
 

@@ -14,8 +14,13 @@ SDL_Window *window;
 SDL_Renderer *renderer;
 Player* player;
 Map* map;
+Map* map1;
+Map* map2;
+Map* map3;
 bool IsUpdateRoom = false;
+bool IsUpdateMap = false;
 Room* NextRoom;
+Map* NextMap;
 
 int Distance(int x1, int y1, int x2, int y2)
 {
