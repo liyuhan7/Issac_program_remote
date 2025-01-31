@@ -13,6 +13,8 @@ extern Map* map3;
 extern Room* NextRoom;
 extern Map* NextMap;
 extern Player* player;
+extern bool IsUpdateRoom;
+extern bool IsUpdateMap;
 
 void LoadSquares()
 {
@@ -322,8 +324,12 @@ Room* CreateCommonRoom(int type,Map* MAP)
 
 void UpdateRoom()
 {
-    room = NextRoom;
-    NextRoom = NULL;
+    if (IsUpdateRoom)
+    {
+        room = NextRoom;
+        NextRoom = NULL;
+        IsUpdateRoom = false;
+    }
 }
 
 void CreateSquares(Room* ROOM,SquareType (*Room)[COMMON_ROOM_WIDTH][2])
@@ -337,19 +343,57 @@ void CreateSquares(Room* ROOM,SquareType (*Room)[COMMON_ROOM_WIDTH][2])
             if (Room[i][j][0] == wall)
             {
                 ROOM->Squares[i][j].type = wall;
-                if (Room[i][j][1] == Wall1)
+                if (Room[i][j][1] == CommonWall)
                 {
-                    ROOM->Squares[i][j].DetailType = Wall1;
+                    ROOM->Squares[i][j].DetailType = CommonWall;
                     ROOM->Squares[i][j].surface = IMG_Load("./external/image/wall1.png");
+                }else if (Room[i][j][1] == BonusRoomWall)
+                {
+                    ROOM->Squares[i][j].DetailType = BonusRoomWall;
+                    ROOM->Squares[i][j].surface = IMG_Load("./external/image/BonusRoomWall.png");
+                }else if (Room[i][j][1] == CurseRoomWall)
+                {
+                    ROOM->Squares[i][j].DetailType = CurseRoomWall;
+                    ROOM->Squares[i][j].surface = IMG_Load("./external/image/CurseRoomWall.png");
+                }else if (Room[i][j][1] == StoreRoomWall)
+                {
+                    ROOM->Squares[i][j].DetailType = StoreRoomWall;
+                    ROOM->Squares[i][j].surface = IMG_Load("./external/image/StoreRoomWall.png");
+                }else if (Room[i][j][1] == HideRoomWall)
+                {
+                    ROOM->Squares[i][j].DetailType = HideRoomWall;
+                    ROOM->Squares[i][j].surface = IMG_Load("./external/image/HideRoomWall.png");
                 }
             }else if (Room[i][j][0] == Floor)
             {
                 ROOM->Squares[i][j].type = Floor;
                 ROOM->Squares[i][j].IsReach = true;
-                if (Room[i][j][1] == Floor1)
+                if (Room[i][j][1] == CommonFloor)
                 {
-                    ROOM->Squares[i][j].DetailType = Floor1;
-                    ROOM->Squares[i][j].surface = IMG_Load("./external/image/floor2.png");
+                    ROOM->Squares[i][j].DetailType = CommonFloor;
+                    ROOM->Squares[i][j].surface = IMG_Load("./external/image/CommonFloor.png");
+                }else if (Room[i][j][1] == CurseRoomFloor)
+                {
+                    ROOM->Squares[i][j].DetailType = CurseRoomFloor;
+                    ROOM->Squares[i][j].surface = IMG_Load("./external/image/CurseRoomFloor.png");
+                }else if (Room[i][j][1] == StoreRoomFloor)
+                {
+                    ROOM->Squares[i][j].DetailType = StoreRoomFloor;
+                    ROOM->Squares[i][j].surface = IMG_Load("./external/image/StoreRoomFloor.png");
+                }else if (Room[i][j][1] == HideRoomFloor)
+                {
+                    ROOM->Squares[i][j].DetailType = HideRoomFloor;
+                    ROOM->Squares[i][j].surface = IMG_Load("./external/image/HideRoomFloor.png");
+                }else if (Room[i][j][1] == BossRoomFloor)
+                {
+                    ROOM->Squares[i][j].DetailType = BossRoomFloor;
+                    if (!rand()%3)
+                    {
+                        ROOM->Squares[i][j].surface = IMG_Load("./external/image/BossRoomFloor.png");
+                    }else
+                    {
+                        ROOM->Squares[i][j].surface = IMG_Load("./external/image/CommonFloor1.png");
+                    }
                 }
             }else if (Room[i][j][0] == Door)
             {
@@ -387,12 +431,31 @@ void CreateSquares(Room* ROOM,SquareType (*Room)[COMMON_ROOM_WIDTH][2])
                 }else if (Room[i][j][1] == HideDoor)
                 {
                     ROOM->Squares[i][j].DetailType = HideDoor;
-                    ROOM->Squares[i][j].surface = IMG_Load("./external/image/wall1.png");
+                    switch (ROOM->type)
+                    {
+                    case HideRoom:
+                        ROOM->Squares[i][j].surface = IMG_Load("./external/image/HideRoomWall.png");
+                        break;
+                    case CommonRoom:
+                        ROOM->Squares[i][j].surface = IMG_Load("./external/image/Wall1.png");
+                        break;
+                    case BonusRoom:
+                        ROOM->Squares[i][j].surface = IMG_Load("./external/image/BonusRoomWall.png");
+                        break;
+                    case CurseRoom:
+                        ROOM->Squares[i][j].surface = IMG_Load("./external/image/CurseRoomWall.png");
+                        break;
+                    case StoreRoom:
+                        ROOM->Squares[i][j].surface = IMG_Load("./external/image/StoreRoomWall.png");
+                        break;
+                    default:
+                        break;
+                    }
                     ROOM->door[ROOM->DoorNumber++] = &ROOM->Squares[i][j];
                 }else if (Room[i][j][1] == Portal)
                 {
                     ROOM->Squares[i][j].DetailType = Portal;
-                    ROOM->Squares[i][j].surface = IMG_Load("./external/image/floor2.png");
+                    ROOM->Squares[i][j].surface = IMG_Load("./external/image/BossRoomFloor.png");
                     ROOM->Squares[i][j].IsReach = true;
                     ROOM->door[ROOM->DoorNumber++] = &ROOM->Squares[i][j];
                 }
@@ -535,8 +598,14 @@ Room* CreateLibrary(int type,Map* MAP)
 
 void UpdateMap()
 {
-    map = NextMap;
-    room = map->head;
-    player->x = room->RoomWidth/2*SQUARE_SIZE;
-    player->y = room->RoomHeight/2*SQUARE_SIZE;
+    if (IsUpdateMap)
+    {
+        if (NextMap == NULL)IsRunning = false;
+        map = NextMap;
+        room = map->head;
+        player->x = room->RoomWidth/2*SQUARE_SIZE;
+        player->y = room->RoomHeight/2*SQUARE_SIZE;
+        IsUpdateMap = false;
+        LoadDelay();
+    }
 }

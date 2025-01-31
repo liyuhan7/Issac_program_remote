@@ -124,9 +124,9 @@ void DetectMonster(Entity* monster)
         if (monster->DetailType == Mulligan)
         {
             CreateMonster(2,room,monster->x/SQUARE_SIZE,monster->y/SQUARE_SIZE);
-            CreateMonster(2,room,monster->x/SQUARE_SIZE,monster->y/SQUARE_SIZE);
-            CreateMonster(2,room,monster->x/SQUARE_SIZE,monster->y/SQUARE_SIZE);
-            CreateMonster(2,room,monster->x/SQUARE_SIZE,monster->y/SQUARE_SIZE);
+            CreateMonster(2,room,monster->x/SQUARE_SIZE+0.5,monster->y/SQUARE_SIZE);
+            CreateMonster(2,room,monster->x/SQUARE_SIZE,monster->y/SQUARE_SIZE+0.5);
+            CreateMonster(2,room,monster->x/SQUARE_SIZE+0.5,monster->y/SQUARE_SIZE+0.5);
         }
         RemoveEntity(&room->entities,monster);
     }
@@ -420,7 +420,7 @@ void DetectPickUpProp(Entity* TargetEntity)
         player->BombNumber++;
         break;
     case CommonBox:
-        CreateProp(rand() % (KindsOfProp-1),room,TargetEntity->x/SQUARE_SIZE,TargetEntity->y/SQUARE_SIZE);
+        CreateProp(rand() % (KindsOfPassiveProp-1),room,TargetEntity->x/SQUARE_SIZE,TargetEntity->y/SQUARE_SIZE);
         break;
     }
     player->Money -= TargetEntity->ConditionValue;
@@ -477,7 +477,7 @@ void DetectBonus()
 {
     if (room->bonus && !room->IsExistMonster)
     {
-        CreateProp((rand()%KindsOfProp-1),room,room->RoomWidth/2,room->RoomHeight/2);
+        CreateProp((rand()%KindsOfPassiveProp-1),room,room->RoomWidth/2,room->RoomHeight/2);
         room->bonus = false;
     }
 }

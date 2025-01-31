@@ -4,7 +4,7 @@
 #include "common.h"
 extern unsigned long long ID_LIBRARY;
 
-void CreateMonster(MonsterType type,Room* ROOM,int x ,int y)
+void CreateMonster(MonsterType type,Room* ROOM,double x ,double y)
 {
     switch (type)
     {
@@ -34,7 +34,7 @@ void CreateMonster(MonsterType type,Room* ROOM,int x ,int y)
     }
 }
 
-void CreateGaper(Room* ROOM,int x,int y)
+void CreateGaper(Room* ROOM,double x,double y)
 {
     Entity* Monster = (Entity*)calloc(1,sizeof(Entity));
     Monster->type = monster;
@@ -64,7 +64,7 @@ void CreateGaper(Room* ROOM,int x,int y)
     AppendEntity(&(ROOM->entities),Monster);
 }
 
-void CreateShootGaper(Room* ROOM,int x,int y)
+void CreateShootGaper(Room* ROOM,double x,double y)
 {
     Entity* Monster = (Entity*)calloc(1,sizeof(Entity));
     Monster->type = monster;
@@ -97,7 +97,7 @@ void CreateShootGaper(Room* ROOM,int x,int y)
     AppendEntity(&(ROOM->entities),Monster);
 }
 
-void CreateCommonFly(Room* ROOM,int x,int y)
+void CreateCommonFly(Room* ROOM,double x,double y)
 {
     Entity* Monster = (Entity*)calloc(1,sizeof(Entity));
     Monster->type = monster;
@@ -116,8 +116,6 @@ void CreateCommonFly(Room* ROOM,int x,int y)
     Monster->IsLive = true;
     Monster->hp_max = 1;
     Monster->hp = 1;
-    Monster->CanHurt = true;
-    Monster->DamageValue = 1;
     Monster->DetectWay = Round;
     Monster->DetectRange = 300;
     Monster->CanFly = true;
@@ -128,7 +126,7 @@ void CreateCommonFly(Room* ROOM,int x,int y)
     AppendEntity(&(ROOM->entities),Monster);
 }
 
-void CreateRedFly(Room* ROOM,int x,int y)
+void CreateRedFly(Room* ROOM,double x,double y)
 {
     Entity* Monster = (Entity*)calloc(1,sizeof(Entity));
     Monster->type = monster;
@@ -159,7 +157,7 @@ void CreateRedFly(Room* ROOM,int x,int y)
     AppendEntity(&(ROOM->entities),Monster);
 }
 
-void CreatePooter(Room* ROOM,int x,int y)
+void CreatePooter(Room* ROOM,double x,double y)
 {
     Entity* Monster = (Entity*)calloc(1,sizeof(Entity));
     Monster->type = monster;
@@ -193,7 +191,7 @@ void CreatePooter(Room* ROOM,int x,int y)
     AppendEntity(&(ROOM->entities),Monster);
 }
 
-void CreateFrowningGaper(Room* ROOM,int x,int y)
+void CreateFrowningGaper(Room* ROOM,double x,double y)
 {
     Entity* Monster = (Entity*)calloc(1,sizeof(Entity));
     Monster->type = monster;
@@ -223,7 +221,7 @@ void CreateFrowningGaper(Room* ROOM,int x,int y)
     AppendEntity(&(ROOM->entities),Monster);
 }
 
-void CreateMulligan(Room* ROOM,int x, int y)
+void CreateMulligan(Room* ROOM,double x,double y)
 {
     Entity* Monster = (Entity*)calloc(1,sizeof(Entity));
     Monster->type = monster;

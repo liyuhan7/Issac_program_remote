@@ -8,6 +8,8 @@
 #include "common.h"
 #include "structs.h"
 
+void LoadDelay();
+
 void DrawInterfaceMayi();
 
 void DrawTittle();

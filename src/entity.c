@@ -224,7 +224,6 @@ void BombBlast(Entity* bomb)
                 int bomb_w = 3*bomb->w;
                 int bomb_h = 3*bomb->h;
                 if (bomb_x < Door->x*SQUARE_SIZE + SQUARE_SIZE && bomb_x + bomb_w > Door->x*SQUARE_SIZE && bomb_y < Door->y*SQUARE_SIZE + SQUARE_SIZE && bomb_y + bomb_h > Door->y*SQUARE_SIZE) {
-                    Door->surface = IMG_Load("./external/image/HideDoor.png");
                     Door->IsOpen = true;
                     Door->IsReach = true;
                     Room* tempRoom = RoomOfTheDoor(room->door[i],room);
@@ -234,7 +233,6 @@ void BombBlast(Entity* bomb)
                         {
                             tempRoom->door[j]->IsOpen = true;
                             tempRoom -> door[j]->IsReach = true;
-                            tempRoom->door[j]->surface = IMG_Load("./external/image/HideDoor.png");
                             break;
                         }
                     }
@@ -303,7 +301,7 @@ void CreateBarrier1(Room* ROOM,int x, int y)
     Barrier->y = y*SQUARE_SIZE;
     Barrier->w = SQUARE_SIZE;
     Barrier->h = SQUARE_SIZE;
-    Barrier->surface = IMG_Load("./external/image/wall1.png");
+    Barrier->surface = IMG_Load("./external/image/barrier1.png");
     ROOM->Squares[y][x].IsReach = false;
     AppendEntity(&(ROOM->entities),Barrier);
 }

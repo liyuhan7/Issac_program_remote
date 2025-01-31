@@ -50,13 +50,21 @@ typedef enum
 
 typedef enum
 {
-    Floor1,
+    CommonFloor,
+    CurseRoomFloor,
+    StoreRoomFloor,
+    HideRoomFloor,
+    BossRoomFloor,
     KindsOfFloor
 }FloorType;
 
 typedef enum
 {
-    Wall1,
+    CommonWall,
+    BonusRoomWall,
+    CurseRoomWall,
+    StoreRoomWall,
+    HideRoomWall,
     KindsOfWall
 }WallType;
 
@@ -109,7 +117,9 @@ typedef enum
     key,
     BombProp,
     CommonBox,
-    KindsOfProp
+    KindsOfPassiveProp,
+    YumHeart,
+    KindsOfActiveProp,
 }PropType;
 
 typedef enum
@@ -128,7 +138,9 @@ typedef enum
 {
     friendly,
     hostile,
-    neutral
+    neutral,
+    active,
+    passive
 }Attribute;
 
 typedef enum

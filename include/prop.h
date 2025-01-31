@@ -29,4 +29,6 @@ void CreateBombProp(Room*,int,int);
 
 void CreateCommonBox(Room*,int,int);
 
+void CreateYumHeart(Room*,int,int);
+
 #endif //PROP_H

@@ -9,6 +9,15 @@ extern SDL_Renderer* renderer;
 extern SDL_Window* window;
 extern Player* player;
 
+
+void LoadDelay()
+{
+    SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0xFF);
+    SDL_RenderClear(renderer);
+    SDL_RenderPresent(renderer);
+    SDL_Delay(500);
+}
+
 void DrawInterfaceMayi()
 {
     SDL_Surface *SurfaceMayi =  IMG_Load("./external/image/Mayi_left.png");
@@ -56,6 +65,14 @@ void DrawSquare(Square* square)
     SDL_Rect RectSquare = {.x=ROOM_RENDER_X+square->x*SQUARE_SIZE, .y=ROOM_RENDER_Y+square->y*SQUARE_SIZE, .w=SQUARE_SIZE, .h=SQUARE_SIZE};
     SDL_RenderCopy(renderer, texture, NULL, &RectSquare);
     SDL_DestroyTexture(texture);
+    if (square->DetailType == HideDoor && square->IsOpen == true)
+    {
+        SDL_Surface* HideDoorSurface = IMG_Load("./external/image/HideDoor.png");
+        SDL_Texture* HideDoorTexture = SDL_CreateTextureFromSurface(renderer, HideDoorSurface);
+        SDL_RenderCopy(renderer, HideDoorTexture, NULL, &RectSquare);
+        SDL_DestroyTexture(HideDoorTexture);
+        SDL_FreeSurface(HideDoorSurface);
+    }
 }
 
 void DrawEntity(Entity* entity)

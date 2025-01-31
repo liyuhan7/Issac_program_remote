@@ -9,10 +9,8 @@ extern SDL_Window* window;
 extern SDL_Renderer* renderer;
 extern Player* player;
 extern Map* map;
-extern bool IsUpdateRoom;
 extern Room* NextRoom;
 extern Map* NextMap;
-extern bool IsUpdateMap;
 extern Map* map1;
 extern Map* map2;
 extern Map* map3;
@@ -42,6 +40,7 @@ int main(void)
             SDL_Delay(FRAME_DELAY - frameTime);
         }
     }
+    LoadDelay();
     player = calloc(1, sizeof(Player));
     CreatePlayer();
     CreateMap1();
@@ -66,17 +65,8 @@ int main(void)
         if (frameTime < FRAME_DELAY) {
             SDL_Delay(FRAME_DELAY - frameTime);
         }
-        if (IsUpdateRoom)
-        {
-            UpdateRoom();
-            IsUpdateRoom = false;
-        }
-        if (IsUpdateMap)
-        {
-            if (NextMap == NULL)break;
-            UpdateMap();
-            IsUpdateMap = false;
-        }
+        UpdateRoom();
+        UpdateMap();
     }
     FreeMap(map1);
     FreeMap(map2);

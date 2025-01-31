@@ -8,20 +8,20 @@
 #include "common.h"
 
 
-void CreateMonster(MonsterType,Room*,int,int);
+void CreateMonster(MonsterType,Room*,double,double);
 
-void CreateGaper(Room*,int,int);
+void CreateGaper(Room*,double,double);
 
-void CreateShootGaper(Room*,int,int);
+void CreateShootGaper(Room*,double,double);
 
-void CreateCommonFly(Room*,int,int);
+void CreateCommonFly(Room*,double,double);
 
-void CreateRedFly(Room*,int,int);
+void CreateRedFly(Room*,double,double);
 
-void CreatePooter(Room*,int,int);
+void CreatePooter(Room*,double,double);
 
-void CreateMulligan(Room*,int,int);
+void CreateMulligan(Room*,double,double);
 
-void CreateFrowningGaper(Room*,int,int);
+void CreateFrowningGaper(Room*,double,double);
 
 #endif //MONSTER_H

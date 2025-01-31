@@ -10,7 +10,7 @@ void CreateProp(PropType PropType,Room* ROOM,int x,int y)
     switch (PropType)
     {
         case -1:
-            CreateProp(rand() % KindsOfProp,ROOM,x,y);
+            CreateProp(rand() % KindsOfPassiveProp,ROOM,x,y);
             return;
         case CommonBox:
             CreateCommonBox(ROOM,x,y);
@@ -35,6 +35,9 @@ void CreateProp(PropType PropType,Room* ROOM,int x,int y)
             break;
         case BombProp:
             CreateBombProp(ROOM,x,y);
+            break;
+        case YumHeart:
+            CreateYumHeart(ROOM,x,y);
             break;
         default:
             break;
@@ -85,6 +88,7 @@ void CreateWholeHeart(Room* ROOM,int x,int y)
     Entity* Prop = (Entity*)calloc(1, sizeof(Entity));
     Prop -> type = prop;
     Prop -> DetailType = WholeHeart;
+    Prop->attr = passive;
     Prop -> ID = ID_LIBRARY++;
     Prop -> x = x*SQUARE_SIZE;
     Prop -> y = y*SQUARE_SIZE;
@@ -103,6 +107,7 @@ void CreateHalfHeart(Room* ROOM,int x,int y)
     Entity* Prop = (Entity*)calloc(1, sizeof(Entity));
     Prop -> type = prop;
     Prop -> DetailType = HalfHeart;
+    Prop->attr = passive;
     Prop -> ID = ID_LIBRARY++;
     Prop -> x = x*SQUARE_SIZE;
     Prop -> y = y*SQUARE_SIZE;
@@ -121,6 +126,7 @@ void CreateSoulHeart(Room* ROOM,int x,int y)
     Entity* Prop = (Entity*)calloc(1, sizeof(Entity));
     Prop -> type = prop;
     Prop -> DetailType = SoulHeart;
+    Prop->attr = passive;
     Prop -> ID = ID_LIBRARY++;
     Prop -> x = x*SQUARE_SIZE;
     Prop -> y = y*SQUARE_SIZE;
@@ -139,6 +145,7 @@ void CreateBlackHeart(Room* ROOM,int x,int y)
     Entity* Prop = (Entity*)calloc(1, sizeof(Entity));
     Prop -> type = prop;
     Prop -> DetailType = BlackHeart;
+    Prop->attr = passive;
     Prop -> ID = ID_LIBRARY++;
     Prop -> x = x*SQUARE_SIZE;
     Prop -> y = y*SQUARE_SIZE;
@@ -157,6 +164,7 @@ void CreateCoin(Room* ROOM,int x,int y)
     Entity* Prop = (Entity*)calloc(1, sizeof(Entity));
     Prop -> type = prop;
     Prop -> DetailType = coin;
+    Prop->attr = passive;
     Prop -> ID = ID_LIBRARY++;
     Prop -> x = x*SQUARE_SIZE;
     Prop -> y = y*SQUARE_SIZE;
@@ -175,6 +183,7 @@ void CreateKey(Room* ROOM,int x,int y)
     Entity* Prop = (Entity*)calloc(1, sizeof(Entity));
     Prop -> type = prop;
     Prop -> DetailType = key;
+    Prop->attr = passive;
     Prop -> ID = ID_LIBRARY++;
     Prop -> x = x*SQUARE_SIZE;
     Prop -> y = y*SQUARE_SIZE;
@@ -193,6 +202,7 @@ void CreateBombProp(Room* ROOM,int x,int y)
     Entity* Prop = (Entity*)calloc(1, sizeof(Entity));
     Prop -> type = prop;
     Prop -> DetailType = BombProp;
+    Prop->attr = passive;
     Prop -> ID = ID_LIBRARY++;
     Prop -> x = x*SQUARE_SIZE;
     Prop -> y = y*SQUARE_SIZE;
@@ -211,11 +221,28 @@ void CreateCommonBox(Room* ROOM,int x,int y)
     Entity* Prop = (Entity*)calloc(1, sizeof(Entity));
     Prop -> type = prop;
     Prop -> DetailType = CommonBox;
+    Prop->attr = passive;
     Prop -> ID = ID_LIBRARY++;
     Prop -> x = x*SQUARE_SIZE;
     Prop -> y = y*SQUARE_SIZE;
     Prop -> w = SQUARE_SIZE;
     Prop -> h = SQUARE_SIZE;
     Prop->surface = IMG_Load("./external/image/CommonBox.png");
+    AppendEntity(&ROOM->entities, Prop);
+}
+
+void CreateYumHeart(Room* ROOM,int x,int y)
+{
+    Entity* Prop = (Entity*)calloc(1, sizeof(Entity));
+    Prop -> type = prop;
+    Prop -> DetailType = YumHeart;
+    Prop->attr = active;;
+    Prop -> ID = ID_LIBRARY++;
+    Prop -> x = x*SQUARE_SIZE;
+    Prop -> y = y*SQUARE_SIZE;
+    Prop -> w = SQUARE_SIZE;
+    Prop -> h = SQUARE_SIZE;
+    Prop -> DelayTime = 4;
+    Prop->surface = IMG_Load("./external/image/YumHeart.png");
     AppendEntity(&ROOM->entities, Prop);
 }
