@@ -22,4 +22,3 @@ void BackgroundInit()
     SDL_RenderClear(renderer);
     SDL_RenderPresent(renderer);
 }
-

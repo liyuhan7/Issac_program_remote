@@ -31,6 +31,7 @@ void DetectRoom()
     DetectPlayer();
     DetectEntity();
     DetectBonus();
+    ChargeProp();
     DetectDoorSituation();
 }
 
@@ -41,11 +42,28 @@ void DetectPlayer()
     {
         Entity* temp = TargetEntity;
         TargetEntity = TargetEntity->next;
-        DetectPlayerHurt(temp);
+        if (DetectPlayerHurt(temp))
+        {
+            if (player->PlayerTrinket != NULL && player->PlayerTrinket->DetailType == SwallowCoin)
+            {
+                SwallowCoinEffect();
+            }
+        }
         DetectPickUpProp(temp);
     }
     if (player->PickUpPropDelay>0)player->PickUpPropDelay--;
     if (InvincibleTime == 0)player->IsInvincible = false;
+    if (player->PlayerTrinket && player->PlayerTrinket->DetailType == MysteriousCandy)
+    {
+        if (rand() > 32730)
+        {
+            CreateShit(room,player->x/SQUARE_SIZE,player->y/SQUARE_SIZE);
+        }
+    }
+    if (player->hp <= 0 && !player->HaveSoulHeart && !player->HaveBlackHeart)
+    {
+        IsRunning = false;
+    }
 }
 
 void DetectEntity()
@@ -58,6 +76,12 @@ void DetectEntity()
             Entity* BulletEntity = Target;
             Target = Target->next;
             DetectBuffet(BulletEntity);
+            continue;
+        }else if (Target->type == barrier)
+        {
+            Entity* BarrierEntity = Target;
+            Target = Target->next;
+            DetectBarrier(BarrierEntity);
             continue;
         }else if (Target->type == monster)
         {
@@ -74,6 +98,13 @@ void DetectEntity()
         }else if (Target->type == boss)
         {
             DetectBoss();
+            Target = Target->next;
+            if (Boss != NULL && Boss->hp<=0)
+            {
+                RemoveEntity(&room->entities, Boss);
+                Boss = NULL;
+            }
+            continue;
         }
         Target = Target->next;
     }
@@ -82,11 +113,25 @@ void DetectEntity()
 
 void DetectBuffet(Entity* buffet)
 {
-    if (JudgeCrashPlayer(buffet))
+    if (JudgeCrashPlayer(buffet) && buffet->attr != friendly)
     {
         buffet->DelayTime = 0;
         RemoveEntity(&(room->entities),buffet);
         return;
+    }
+    if (!IsEmptyRoom(&player->props))
+    {
+        Entity* temp = player->props.head;
+        while (temp != NULL)
+        {
+            if (temp->DetailType == HaloOfFiles && JudgeCrashEntity(temp,buffet) && buffet->attr != friendly)
+            {
+                buffet->DelayTime = 0;
+                RemoveEntity(&(room->entities),buffet);
+                return;
+            }
+            temp = temp->next;
+        }
     }
     Entity* entity = room->entities.head;
     while (entity != NULL)
@@ -94,6 +139,13 @@ void DetectBuffet(Entity* buffet)
         if (entity->type == monster || entity->type == boss)
         {
             if (JudgeCrashEntity(entity,buffet) && entity->attr != buffet->attr && !entity->IsInvincible)
+            {
+                buffet->DelayTime = 0;
+                entity->hp -= buffet->DamageValue;
+            }
+        }else if (entity->type == barrier && entity->hp > 0)
+        {
+            if (JudgeCrashEntity(entity,buffet) && entity->attr != buffet->attr)
             {
                 buffet->DelayTime = 0;
                 entity->hp -= buffet->DamageValue;
@@ -118,15 +170,45 @@ void DetectMonster(Entity* monster)
             monster->ShootDelay--;
         }
     }
+    if (monster->IsMoveable && monster->MoveDelay > 0)
+    {
+        monster->MoveDelay--;
+    }
     UpdateMonsterSurface(monster);
+    if (monster->DetailType == Sack)
+    {
+        DetectSack(monster);
+    }
+    if (monster->DetailType == Boil)
+    {
+        DetectBoil(monster);
+    }
+    Entity* entity = room->entities.head;
+    while (entity != NULL)
+    {
+        if (entity->type == barrier && entity->CanHurt)
+        {
+            if (JudgeCrashEntity(entity,monster) && entity->attr != monster->attr)
+            {
+                if (entity->DetailType == RedFire || entity->DetailType == BlueFire)
+                {
+                    monster->hp -= 6;
+                }else if (entity->DetailType == spike)
+                {
+                    monster->hp -= 2;
+                }
+            }
+        }
+        entity = entity->next;
+    }
     if (monster->hp <= 0)
     {
         if (monster->DetailType == Mulligan)
         {
-            CreateMonster(2,room,monster->x/SQUARE_SIZE,monster->y/SQUARE_SIZE);
-            CreateMonster(2,room,monster->x/SQUARE_SIZE+0.5,monster->y/SQUARE_SIZE);
-            CreateMonster(2,room,monster->x/SQUARE_SIZE,monster->y/SQUARE_SIZE+0.5);
-            CreateMonster(2,room,monster->x/SQUARE_SIZE+0.5,monster->y/SQUARE_SIZE+0.5);
+            CreateMonster(RedFly,room,monster->x/SQUARE_SIZE,monster->y/SQUARE_SIZE);
+            CreateMonster(RedFly,room,monster->x/SQUARE_SIZE+0.5,monster->y/SQUARE_SIZE);
+            CreateMonster(RedFly,room,monster->x/SQUARE_SIZE,monster->y/SQUARE_SIZE+0.5);
+            CreateMonster(RedFly,room,monster->x/SQUARE_SIZE+0.5,monster->y/SQUARE_SIZE+0.5);
         }
         RemoveEntity(&room->entities,monster);
     }
@@ -143,7 +225,59 @@ void  DetectBomb(Entity* bomb)
         return;
     }
     bomb->DelayTime--;
+}
 
+void  DetectBarrier(Entity* barrier)
+{
+    if (barrier->DelayTime >0)barrier->DelayTime--;
+    if (barrier->DelayTime == 0)
+    {
+        if (barrier->SurfaceSituation == 1)
+        {
+            barrier->SurfaceSituation = 2;
+            barrier->surface = barrier->surface2;
+            barrier->DelayTime = 5;
+        }else if (barrier->SurfaceSituation == 2)
+        {
+            barrier->SurfaceSituation = 3;
+            barrier->surface = barrier->surface3;
+            barrier->DelayTime = 5;
+        }else if (barrier->SurfaceSituation == 3)
+        {
+            barrier->SurfaceSituation = 1;
+            barrier->surface = barrier->surface1;
+            barrier->DelayTime = 5;
+        }
+    }
+    if (barrier->DetailType == shit)
+    {
+        if (barrier->hp == 2)
+        {
+            barrier->surface = barrier->surface1;
+        }else if (barrier->hp == 1)
+        {
+            barrier->surface = barrier->surface2;
+        }else if (barrier->hp <= 0)
+        {
+            int temp = rand() % 100;
+            if (temp > 90 && temp < 97)
+            {
+                CreateCoin(room,barrier->x/SQUARE_SIZE,barrier->y/SQUARE_SIZE);
+            }else if (temp >= 97 && temp < 100)
+            {
+                CreateHalfHeart(room,barrier->x/SQUARE_SIZE,barrier->y/SQUARE_SIZE);
+            }
+            RemoveEntity(&room->entities,barrier);
+            return;
+        }
+    }
+    if (barrier->DetailType == RedFire && barrier->hp <= 0)
+    {
+        barrier->surface = barrier->surface0;
+        barrier->SurfaceSituation = 0;
+        barrier->CanHurt = false;
+        barrier->DamageValue = 0;
+    }
 }
 
 Room* PlayerReachDoor()
@@ -152,13 +286,13 @@ Room* PlayerReachDoor()
     {
         if (room -> door[i]->DetailType == CommonDoor)
         {
-            if (player->x == room -> door[i]->x*SQUARE_SIZE && player->y == room -> door[i]->y*SQUARE_SIZE )
+            if (JudgeIsReachDoor(room->door[i]))
             {
                 return RoomOfTheDoor(room->door[i],room);
             }
         }else if (room -> door[i]->DetailType == KeyDoor)
         {
-            if (player->x == room -> door[i]->x*SQUARE_SIZE && player->y == room -> door[i]->y*SQUARE_SIZE )
+            if (JudgeIsReachDoor(room->door[i]))
             {
                 if (!room -> door[i]->IsOpen)
                 {
@@ -185,29 +319,33 @@ Room* PlayerReachDoor()
             }
         }else if (room->door[i]->DetailType == GoldenDoor)
         {
-            if (player->x == room -> door[i]->x*SQUARE_SIZE && player->y == room -> door[i]->y*SQUARE_SIZE )
+            if (JudgeIsReachDoor(room->door[i]))
             {
                 return RoomOfTheDoor(room->door[i],room);
             }
         }else if (room -> door[i]->DetailType == StoreDoor)
         {
-            if (player->x == room -> door[i]->x*SQUARE_SIZE && player->y == room -> door[i]->y*SQUARE_SIZE )
+            if (JudgeIsReachDoor(room->door[i]))
             {
                 return RoomOfTheDoor(room->door[i],room);
             }
         }else if (room -> door[i]->DetailType == CurseDoor)
         {
-            if (player->x == room -> door[i]->x*SQUARE_SIZE && player->y == room -> door[i]->y*SQUARE_SIZE )
+            if (JudgeIsReachDoor(room->door[i]))
             {
                 if (!player->IsInvincible)
                 {
                     PlayerHurt(1);
+                    if (player->PlayerTrinket && player->PlayerTrinket->DetailType == SwallowCoin)
+                    {
+                        SwallowCoinEffect();
+                    }
                 }
                 return RoomOfTheDoor(room->door[i],room);
             }
         }else if (room -> door[i]->DetailType == BossDoor)
         {
-            if (player->x == room -> door[i]->x*SQUARE_SIZE && player->y == room -> door[i]->y*SQUARE_SIZE )
+            if (JudgeIsReachDoor(room->door[i]))
             {
                 Room* tempRoom = RoomOfTheDoor(room->door[i],room);
                 if (tempRoom->entities.head->type == boss)
@@ -218,11 +356,11 @@ Room* PlayerReachDoor()
             }
         }else if (room -> door[i]->DetailType == HideDoor)
         {
-            if (player->x == room -> door[i]->x*SQUARE_SIZE && player->y == room -> door[i]->y*SQUARE_SIZE )
+            if (JudgeIsReachDoor(room->door[i]))
             {
                 return RoomOfTheDoor(room->door[i],room);
             }
-        }else if (room -> door[i]->DetailType == Portal)
+        }else if (room -> door[i]->DetailType == Portal && room->door[i]->IsOpen)
         {
             int cx = player->x+player->w/2;
             int cy = player->y+player->h/2;
@@ -246,6 +384,15 @@ Room* PlayerReachDoor()
     return NULL;
 }
 
+bool JudgeIsReachDoor(Square* door)
+{
+    if ((player->x+player->w/2)/SQUARE_SIZE == door->x && (player->y+player->h/2)/SQUARE_SIZE == door->y)
+    {
+        return true;
+    }
+    return false;
+}
+
 bool DetectExistMonster()
 {
     Entity* entity = room->entities.head;
@@ -262,6 +409,10 @@ bool JudgeCrashPlayer(Entity* b)
     if (player->x < b->x + b->w/2 && player->x + player->w > b->x + b->w/2 && player->y < b->y + b->h/2 && player->y + player->h > b->y + b->h/2) {
         return true;
     }
+    if (b->x < player->x + player->w/2 && b->x + b->w > player->x + player->w/2 && b->y < player->y + player->h/2 && b->y + b->h > player->y + player->h/2)
+    {
+        return true;
+    }
     return false;
 }
 
@@ -274,7 +425,8 @@ bool JudgeMonsterRange(Entity* monster)
     }
     if (monster->DetectWay == Straight)
     {
-        if ((player->x < monster->x + monster->w && player->x + player->w > monster->x) || (player->y < monster->y + monster->h && player->y + player->h > monster->y)) return true;
+        if (((player->x+player->w/2 < monster->x + monster->w && player->x + player->w/2 > monster->x) || (player->y+player->h/2 < monster->y + monster->h && player->y + player->h/2 > monster->y))
+            && Distance(player->x+player->w/2,player->y+player->h/2,monster->x+monster->w/2,monster->y+monster->h/2) < monster->DetectRange) return true;
         return false;
     }
 }
@@ -289,7 +441,7 @@ bool JudgeCrashEntity(Entity* a, Entity* b)
 
 bool JudgeLocationValidEntity(Entity* target)
 {
-    if (target->x < 0 || target->x + target->w > room->RoomWidth*SQUARE_SIZE || target->y < 0 || target->y + target->h > room->RoomHeight*SQUARE_SIZE)return false;
+    if (target->x < SQUARE_SIZE || target->x + target->w > (room->RoomWidth-1)*SQUARE_SIZE || target->y < SQUARE_SIZE || target->y + target->h > (room->RoomHeight-1)*SQUARE_SIZE)return false;
     if (target->CanFly)return true;
     if (!room->Squares[target->y/SQUARE_SIZE][target->x/SQUARE_SIZE].IsReach)return false;
     if (!room->Squares[(target->y+target->h-1)/SQUARE_SIZE][target->x/SQUARE_SIZE].IsReach)return false;
@@ -301,6 +453,23 @@ bool JudgeLocationValidEntity(Entity* target)
 bool JudgeLocationValidPlayer()
 {
      if (player->x < 0 || player->x + player->w > room->RoomWidth*SQUARE_SIZE || player->y < 0 || player->y + player->h > room->RoomHeight*SQUARE_SIZE)return false;
+    switch (player->facing)
+    {
+        case U:
+            if (room->Squares[player->y/SQUARE_SIZE][(player->x+player->w/2)/SQUARE_SIZE].type == Door && room->Squares[player->y/SQUARE_SIZE][(player->x+player->w/2)/SQUARE_SIZE].IsReach)return true;
+            break;
+        case D:
+            if (room->Squares[(player->y+player->h-1)/SQUARE_SIZE][(player->x+player->w/2)/SQUARE_SIZE].type == Door && room->Squares[(player->y+player->h-1)/SQUARE_SIZE][(player->x+player->w/2)/SQUARE_SIZE].IsReach)return true;
+            break;
+        case L:
+            if (room->Squares[(player->y+player->h/2)/SQUARE_SIZE][player->x/SQUARE_SIZE].type == Door && room->Squares[(player->y+player->h/2)/SQUARE_SIZE][player->x/SQUARE_SIZE].IsReach)return true;
+            break;
+        case R:
+            if (room->Squares[(player->y+player->h/2)/SQUARE_SIZE][(player->x+player->w)/SQUARE_SIZE].type == Door && room->Squares[(player->y+player->h/2)/SQUARE_SIZE][(player->x+player->w)/SQUARE_SIZE].IsReach)return true;
+            break;
+        default:
+            break;
+    }
     if (!room->Squares[player->y/SQUARE_SIZE][player->x/SQUARE_SIZE].IsReach)return false;
     if (!room->Squares[(player->y+player->h-1)/SQUARE_SIZE][player->x/SQUARE_SIZE].IsReach)return false;
     if (!room->Squares[player->y/SQUARE_SIZE][(player->x+player->w-1)/SQUARE_SIZE].IsReach)return false;
@@ -376,6 +545,7 @@ bool DetectPlayerHurt(Entity* TargetEntity)
 {
     if (JudgeCrashPlayer(TargetEntity) && TargetEntity->CanHurt && player->attr != TargetEntity->attr && !TargetEntity->IsInvincible)
     {
+        if (TargetEntity->type == barrier && TargetEntity->DetailType == spike && player->PlayerTrinket != NULL && player->PlayerTrinket->DetailType == Callus)return false;
         if (!player->IsInvincible)
         {
             PlayerHurt(TargetEntity->DamageValue);
@@ -383,49 +553,6 @@ bool DetectPlayerHurt(Entity* TargetEntity)
         }
     }
     return false;
-}
-
-void DetectPickUpProp(Entity* TargetEntity)
-{
-    if (TargetEntity->type != prop)return;
-    if (!JudgePickUpProp(TargetEntity))return;
-    if (room->type == StoreRoom && player->Money < TargetEntity->ConditionValue)return;
-    switch (TargetEntity->DetailType)
-    {
-    case WholeHeart:
-        if (player->hp == player->hp_max)return;
-        player->hp += 2;
-        IsLimitValue(&player->hp,player->hp_max);
-        break;
-    case HalfHeart:
-        if (player->hp == player->hp_max)return;
-        player->hp ++;
-        IsLimitValue(&player->hp,player->hp_max);
-        break;
-    case SoulHeart:
-        if (!player->HaveSoulHeart)player->HaveSoulHeart = true;
-        player->SoulHeartValue += 2;
-        break;
-    case BlackHeart:
-        if (!player->HaveBlackHeart)player->HaveBlackHeart = true;
-        player->BlackHeartValue += 2;
-        break;
-    case coin:
-        player->Money++;
-        break;
-    case key:
-        player->KeyNumber++;
-        break;
-    case BombProp:
-        player->BombNumber++;
-        break;
-    case CommonBox:
-        CreateProp(rand() % (KindsOfPassiveProp-1),room,TargetEntity->x/SQUARE_SIZE,TargetEntity->y/SQUARE_SIZE);
-        break;
-    }
-    player->Money -= TargetEntity->ConditionValue;
-    player->PickUpPropDelay = 40;
-    RemoveEntity(&room->entities, TargetEntity);
 }
 
 bool JudgePlayerInBombRange(Entity* bomb)
@@ -477,7 +604,7 @@ void DetectBonus()
 {
     if (room->bonus && !room->IsExistMonster)
     {
-        CreateProp((rand()%KindsOfPassiveProp-1),room,room->RoomWidth/2,room->RoomHeight/2);
+        CreateProp((rand()%KindsOfPassivePropCommon-1),room,room->RoomWidth/2,room->RoomHeight/2);
         room->bonus = false;
     }
 }
@@ -492,13 +619,105 @@ bool JudgePickUpProp(Entity* prop)
 
 void UpdateMonsterSurface(Entity* monster)
 {
+    if (monster->SurfaceSwitchDelay>0)
+    {
+        monster->SurfaceSwitchDelay--;
+        return;
+    }
     if (monster->SurfaceSituation == 1)
     {
         monster->surface = monster->surface1;
         monster->SurfaceSituation = 2;
+        monster->SurfaceSwitchDelay = 10;
     }else if (monster->SurfaceSituation == 2)
     {
         monster->surface = monster->surface2;
         monster->SurfaceSituation = 1;
+        monster->SurfaceSwitchDelay = 10;
+    }
+}
+
+void DetectSack(Entity* Monster)
+{
+    if (Monster->DelayTime > 0)Monster->DelayTime--;
+    if (Monster->DelayTime == 0 && Monster->hp < Monster->hp_max)
+    {
+        Monster->hp++;
+        IsLimitValue(&Monster->hp,Monster->hp_max);
+        Monster->DelayTime = 60;
+    }
+    if (Monster->hp > 0 && Monster->hp <=2)
+    {
+        Monster->surface = IMG_Load("./external/image/Sack5.png");
+    }else if (Monster->hp > 2 && Monster->hp <=4)
+    {
+        Monster->surface = IMG_Load("./external/image/Sack4.png");
+    }else if (Monster->hp > 4 && Monster->hp <=6)
+    {
+        Monster->surface = IMG_Load("./external/image/Sack3.png");
+    }else if (Monster->hp > 6 && Monster->hp <=8)
+    {
+        Monster->surface = IMG_Load("./external/image/Sack2.png");
+    }else if (Monster->hp > 8 && Monster->hp <= Monster->hp_max)
+    {
+        Monster->surface = IMG_Load("./external/image/Sack1.png");
+    }
+    if (Monster->hp == Monster->hp_max && Monster->DelayTime == 0)
+    {
+        CreateSpider(room,Monster->x/SQUARE_SIZE,Monster->y/SQUARE_SIZE);
+        Monster->DelayTime = 80;
+    }
+    Entity* temp = room->entities.head;
+    while (temp != NULL)
+    {
+        Entity* Temp = temp;
+        temp = temp->next;
+        if (Temp->type == monster && Temp->DetailType == Sack && JudgeCrashEntity(Temp,Monster) && Temp != Monster)RemoveEntity(&room->entities,Temp);
+    }
+}
+
+void DetectBoil(Entity* Monster)
+{
+    if (Monster->DelayTime > 0)Monster->DelayTime--;
+    if (Monster->DelayTime == 0 && Monster->hp < Monster->hp_max)
+    {
+        Monster->hp++;
+        IsLimitValue(&Monster->hp,Monster->hp_max);
+        Monster->DelayTime = 60;
+    }
+    if (Monster->hp > 0 && Monster->hp <=2)
+    {
+        Monster->surface = IMG_Load("./external/image/Boil5.png");
+    }else if (Monster->hp > 2 && Monster->hp <=4)
+    {
+        Monster->surface = IMG_Load("./external/image/Boil4.png");
+    }else if (Monster->hp > 4 && Monster->hp <=6)
+    {
+        Monster->surface = IMG_Load("./external/image/Boil3.png");
+    }else if (Monster->hp > 6 && Monster->hp <=8)
+    {
+        Monster->surface = IMG_Load("./external/image/Boil2.png");
+    }else if (Monster->hp > 8 && Monster->hp <= Monster->hp_max)
+    {
+        Monster->surface = IMG_Load("./external/image/Boil1.png");
+    }
+    if (Monster->hp == Monster->hp_max && Monster->DelayTime == 0)
+    {
+        CreateBuffetMonster1(Monster,1,0);
+        CreateBuffetMonster1(Monster,-1,0);
+        CreateBuffetMonster1(Monster,0,1);
+        CreateBuffetMonster1(Monster,0,-1);
+        CreateBuffetMonster1(Monster,1,1);
+        CreateBuffetMonster1(Monster,-1,1);
+        CreateBuffetMonster1(Monster,1,-1);
+        CreateBuffetMonster1(Monster,-1,-1);
+        Monster->DelayTime = 80;
+    }
+    Entity* temp = room->entities.head;
+    while (temp != NULL)
+    {
+        Entity* Temp = temp;
+        temp = temp->next;
+        if (Temp->type == monster && Temp->DetailType == Boil && JudgeCrashEntity(Temp,Monster) && Temp != Monster)RemoveEntity(&room->entities,Temp);
     }
 }

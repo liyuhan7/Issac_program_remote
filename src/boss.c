@@ -16,6 +16,12 @@ void CreateBoss(BossType type,Room* ROOM)
 		case Monstro:
           CreateMonstro(ROOM);
           break;
+		case FlyDuke:
+			CreateFlyDuke(ROOM);
+			break;
+		case Gurdy:
+			CreateGurdy(ROOM);
+			break;
         default:
           break;
 	}
@@ -51,12 +57,64 @@ void CreateMonstro(Room* ROOM)
 	AppendEntity(&ROOM->entities, BOSS);
 }
 
+void CreateFlyDuke(Room* ROOM)
+{
+	Entity* BOSS = (Entity*)calloc(1, sizeof(Entity));
+	BOSS->type = boss;
+	BOSS->DetailType = FlyDuke;
+	BOSS->attr = hostile;
+	BOSS->x = ROOM->RoomWidth/2*SQUARE_SIZE;
+	BOSS->y = ROOM->RoomHeight/2*SQUARE_SIZE;
+	BOSS->w = 2*SQUARE_SIZE;
+	BOSS->h = 2*SQUARE_SIZE;
+	BOSS->IsMoveable = true;
+	BOSS->MoveWay = Straight;
+	BOSS->MoveDelay = FPS;
+	BOSS->CanFly = true;
+	BOSS->hp = 100;
+	BOSS->hp_max = 100;
+	BOSS->CanHurt = true;
+	BOSS->DamageValue = 1;
+	BOSS->SkillDelay = 0;
+	BOSS->surface = IMG_Load("./external/image/FlyDuke1.png");
+	BOSS->SurfaceSituation = 1;
+	BOSS->surface1 = IMG_Load("./external/image/FlyDuke1.png");
+	BOSS->surface2 = IMG_Load("./external/image/FlyDuke2.png");
+	AppendEntity(&ROOM->entities, BOSS);
+}
+
+void CreateGurdy(Room* ROOM)
+{
+	Entity* BOSS = (Entity*)calloc(1, sizeof(Entity));
+	BOSS->type = boss;
+	BOSS->DetailType = Gurdy;
+	BOSS->attr = hostile;
+	BOSS->x = 5*SQUARE_SIZE+SQUARE_SIZE/2;
+	BOSS->y = 3*SQUARE_SIZE;
+	BOSS->w = 4*SQUARE_SIZE;
+	BOSS->h = 4*SQUARE_SIZE;
+	BOSS->hp = 200;
+	BOSS->hp_max = 200;
+	BOSS->CanShoot = true;
+	BOSS->ShootSpeed = 2*FPS;
+	BOSS->ShootDelay = 2*FPS;
+	BOSS->CanHurt = true;
+	BOSS->DamageValue = 1;
+	BOSS->SkillDelay = 3*FPS;
+	BOSS->surface = IMG_Load("./external/image/Gurdy1.png");
+	BOSS->SurfaceSituation = 1;
+	BOSS->surface0 = IMG_Load("./external/image/Gurdy0.png");
+	BOSS->surface1 = IMG_Load("./external/image/Gurdy1.png");
+	BOSS->surface2 = IMG_Load("./external/image/Gurdy2.png");
+	AppendEntity(&ROOM->entities, BOSS);
+}
+
 void DoBoss()
 {
-	if (Boss->MoveDelay == 0)
+	if (Boss->IsMoveable && Boss->MoveDelay == 0)
 	{
 		MoveBoss();
-	}else if (Boss->ShootDelay == 0)
+	}else if (Boss -> CanShoot && Boss->ShootDelay == 0)
 	{
 		ShootBoss();
 	}else if (Boss->SkillDelay == 0)
@@ -69,23 +127,60 @@ void MoveBoss()
 {
 	if (Boss->MoveWay == Straight)
 	{
-		double dx = player->x - Boss->x;
-		double dy = player->y - Boss->y;
-		double length = sqrt(dx * dx + dy * dy);
-		if (length > 0)
+		if (Boss->DetailType != FlyDuke)
 		{
-			Boss->vx = -(dx / length) * Boss->MoveSpeed;
-			Boss->vy = -(dy / length) * Boss->MoveSpeed;
-		}
-		Boss->x += Boss->vx;
-		Boss->y += Boss->vy;
-		if (!JudgeLocationValidEntity(Boss))
+			double dx = player->x - Boss->x;
+			double dy = player->y - Boss->y;
+			double length = sqrt(dx * dx + dy * dy);
+			if (length > 0)
+			{
+				Boss->vx = -(dx / length) * Boss->MoveSpeed;
+				Boss->vy = -(dy / length) * Boss->MoveSpeed;
+			}
+			Boss->x += Boss->vx;
+			Boss->y += Boss->vy;
+			if (!JudgeLocationValidEntity(Boss))
+			{
+				Boss->x -= Boss->vx;
+				Boss->y -= Boss->vy;
+			}
+			Boss->vx = 0;
+			Boss->vy = 0;
+		}else
 		{
-			Boss->x -= Boss->vx;
-			Boss->y -= Boss->vy;
+			if (Boss->vx == 0 && Boss->vy == 0 && Boss->DelayTime == 0)
+			{
+				if (rand() % 2 == 0)
+				{
+					Boss->vx = (rand() % 2);
+				}else
+				{
+					Boss->vx = -(rand() % 2);
+				}
+				if (rand() % 2 == 0)
+				{
+					Boss->vy = (rand() % 2);
+				}else
+				{
+					Boss->vy = -(rand() % 2);
+				}
+				Boss->DelayTime = 50;
+			}else if (Boss->DelayTime > 0)
+			{
+				Boss->x += Boss->vx;
+				Boss->y += Boss->vy;
+				if (!JudgeLocationValidEntity(Boss))
+				{
+					Boss->x -= Boss->vx;
+					Boss->y -= Boss->vy;
+				}
+			}else if (Boss->DelayTime == 0)
+			{
+				Boss->vx = 0;
+				Boss->vy = 0;
+				Boss->MoveDelay = FPS;
+			}
 		}
-		Boss->vx = 0;
-		Boss->vy = 0;
 	}else if (Boss->MoveWay == Jump)
 	{
 		if (Boss->DetailType == Monstro)
@@ -115,13 +210,16 @@ void MoveBoss()
 				Boss->surface = Boss->surface3;
 			}else if (Boss->SurfaceSituation == 3 && Boss->DelayTime == 0)
 			{
-				double dx = player->x - Boss->x;
-				double dy = player->y - Boss->y;
-				double length = sqrt(dx * dx + dy * dy);
-				if (length > 0)
+				if (!JudgeCrashPlayer(Boss))
 				{
-					Boss->x += (dx / length) * Boss->MoveSpeed;
-					Boss->y += (dy / length) * Boss->MoveSpeed;
+					double dx = player->x - Boss->x;
+					double dy = player->y - Boss->y;
+					double length = sqrt(dx * dx + dy * dy);
+					if (length > 0)
+					{
+						Boss->x += (dx / length) * Boss->MoveSpeed;
+						Boss->y += (dy / length) * Boss->MoveSpeed;
+					}
 				}
 				Boss->SurfaceSituation = 0;
 				Boss->surface = Boss->surface0;
@@ -140,11 +238,33 @@ void ShootBoss()
 			Boss->DelayTime = 10;
 			Boss->SurfaceSituation = 1;
 			Boss->surface = Boss->surface1;
-			CreateBuffetMonstro(0);
+			CreateBossBuffet(0);
 		}else if (Boss->SurfaceSituation == 1 && Boss->DelayTime == 0)
 		{
 			Boss->SurfaceSituation = 0;
 			Boss->surface = Boss->surface0;
+			Boss->ShootDelay = Boss->ShootSpeed;
+		}
+	}else if (Boss->DetailType == Gurdy)
+	{
+		if (Boss->DelayTime == 0 && Boss->SurfaceSituation != 0)
+		{
+			Boss->DelayTime = 20;
+			Boss->surface = Boss->surface0;
+			Boss->SurfaceSituation = 0;
+		}else if (Boss->DelayTime > 1)
+		{
+			Boss->DelayTime--;
+		}else if (Boss->DelayTime == 1 && Boss->SurfaceSituation == 0)
+		{
+			Boss->DelayTime = 10;
+			Boss->SurfaceSituation = -1;
+			CreateBossBuffet(0);
+		}else if (Boss->DelayTime == 1 && Boss->SurfaceSituation == -1)
+		{
+			Boss->DelayTime = 0;
+			Boss->SurfaceSituation = 1;
+			Boss->surface = Boss->surface1;
 			Boss->ShootDelay = Boss->ShootSpeed;
 		}
 	}
@@ -191,29 +311,148 @@ void SkillBoss()
 		{
 			Boss->SurfaceSituation = 0;
 			Boss->surface = Boss->surface0;
-			CreateBuffetMonstro(1);
+			CreateBossBuffet(1);
 			Boss->SkillDelay = 10*FPS;
+		}
+	}else if (Boss->DetailType == FlyDuke)
+	{
+		for (int i = 0;i < 8 ; i++)
+		{
+			Entity* Monster = (Entity*)calloc(1,sizeof(Entity));
+			Monster->type = monster;
+			Monster->DetailType = RedFly;
+			Monster->attr = hostile;
+			Monster->x = Boss->x+i*10;
+			Monster->y = Boss->y;
+			Monster->w = SQUARE_SIZE;
+			Monster->h = SQUARE_SIZE;
+			Monster->facing = C;
+			Monster->IsMoveable = true;
+			if (rand() % 3)
+			{
+				Monster->MoveWay = Round;
+				Monster->MoveSpeed = 20;
+				Monster->MoveDelay = 20;
+				Monster->angle = i*45;
+				Monster->radius = SQUARE_SIZE*3/2;
+			}else
+			{
+				Monster->MoveWay = Straight;
+				Monster->MoveSpeed = 3;
+				Monster->MoveDelay = 5;
+			}
+			Monster->IsLive = true;
+			Monster->hp_max = 2;
+			Monster->hp = 2;
+			Monster->CanHurt = true;
+			Monster->DamageValue = 1;
+			Monster->DetectWay = Round;
+			Monster->DetectRange = 2000;
+			Monster->CanFly = true;
+			Monster->surface = IMG_Load("./external/image/RedFly1.png");
+			Monster->SurfaceSituation = 1;
+			Monster->surface1 = IMG_Load("./external/image/RedFly1.png");
+			Monster->surface2 = IMG_Load("./external/image/RedFly2.png");
+			AppendEntity(&(room->entities),Monster);
+		}
+		int count = 0;
+		Entity* entity = room->entities.head;
+		while (entity != NULL)
+		{
+			if (entity->type == monster && entity->DetailType == RedFly)
+			{
+				count++;
+			}
+			entity = entity->next;
+		}
+		if (count > 8)
+		{
+			entity = room->entities.head;
+			while (entity != NULL)
+			{
+				if (entity->type == monster && entity->DetailType == RedFly)
+				{
+					entity->MoveWay = Straight;
+					entity->MoveSpeed = 3;
+				}
+				entity = entity->next;
+			}
+		}
+		Boss->SkillDelay = 3*FPS;
+	}else if (Boss->DetailType == Gurdy)
+	{
+		if (Boss->DelayTime == 0)
+		{
+			Boss->surface = Boss->surface0;
+			Boss->SurfaceSituation = 0;
+			Boss->DelayTime = 20;
+		}else if (Boss->DelayTime > 1)
+		{
+			Boss->DelayTime--;
+		}else if (Boss->DelayTime == 1)
+		{
+			Boss->surface = Boss->surface1;
+			Boss->SurfaceSituation = 1;
+			Boss->DelayTime = 0;
+			Boss->SkillDelay = 3*FPS;
+			int temp = rand() % 3;
+			if (temp == 0)
+			{
+				CreateBoil(room,Boss->x/SQUARE_SIZE,(Boss->y+Boss->h)/SQUARE_SIZE);
+				CreateBoil(room,Boss->x/SQUARE_SIZE+4,(Boss->y+Boss->h)/SQUARE_SIZE);
+			}else if (temp == 1)
+			{
+				CreatePooter(room,Boss->x/SQUARE_SIZE-1,Boss->y/SQUARE_SIZE);
+				CreatePooter(room,(Boss->x+Boss->w)/SQUARE_SIZE,Boss->y/SQUARE_SIZE);
+			}else if (temp == 2)
+			{
+				for (int i = 0;i < 4 ; i++)
+				{
+					Entity* Monster = (Entity*)calloc(1,sizeof(Entity));
+					Monster->type = monster;
+					Monster->DetailType = RedFly;
+					Monster->attr = hostile;
+					Monster->x = Boss->x+i*SQUARE_SIZE;
+					Monster->y = Boss->y-SQUARE_SIZE;
+					Monster->w = SQUARE_SIZE;
+					Monster->h = SQUARE_SIZE;
+					Monster->facing = C;
+					Monster->IsMoveable = true;
+					Monster->MoveWay = Straight;
+					Monster->MoveSpeed = 6;
+					Monster->MoveDelay = 5;
+					Monster->IsLive = true;
+					Monster->hp_max = 4;
+					Monster->hp = 4;
+					Monster->CanHurt = true;
+					Monster->DamageValue = 1;
+					Monster->DetectWay = Round;
+					Monster->DetectRange = 2000;
+					Monster->CanFly = true;
+					Monster->surface = IMG_Load("./external/image/RedFly1.png");
+					Monster->SurfaceSituation = 1;
+					Monster->surface1 = IMG_Load("./external/image/RedFly1.png");
+					Monster->surface2 = IMG_Load("./external/image/RedFly2.png");
+					AppendEntity(&(room->entities),Monster);
+				}
+			}
 		}
 	}
 }
 
 void DetectBoss()
 {
+	if ((Boss->DetailType == FlyDuke || Boss->DetailType == Gurdy) && Boss->DelayTime == 0)UpdateMonsterSurface(Boss);
 	if (Boss->DelayTime > 0)Boss->DelayTime--;
 	if (Boss->InvincibleTime > 0)Boss->InvincibleTime--;
 	if (Boss->InvincibleTime == 0)Boss->IsInvincible = false;
-	if (Boss->hp <= 0)
-	{
-		RemoveEntity(&room->entities,Boss);
-		return;
-	}
-	if (Boss->SurfaceSituation != 0)return;
-	if (Boss->MoveDelay > 0)Boss->MoveDelay--;
-	if (Boss->ShootDelay > 0)Boss->ShootDelay--;
+	if (Boss->DelayTime != 0)return;
+	if (Boss->IsMoveable && Boss->MoveDelay > 0)Boss->MoveDelay--;
+	if (Boss->CanShoot && Boss->ShootDelay > 0)Boss->ShootDelay--;
 	if (Boss->SkillDelay > 0)Boss->SkillDelay--;
 }
 
-void CreateBuffetMonstro(int type)
+void CreateBossBuffet(int type)
 {
 	if (type)
 	{
@@ -234,6 +473,7 @@ void CreateBuffetMonstro(int type)
 		double sin = dy / length;
 		if (cos >= 0 && sin >= -sqrt(2)/2 && sin <= sqrt(2)/2)//R
 		{
+			if (Boss->DetailType == Gurdy)Boss->surface = IMG_Load("./external/image/GurdyR.png");
 			CreateBuffetBoss(1,-1);
 			CreateBuffetBoss(1,1);
 			CreateBuffetBoss(1,0);
@@ -241,6 +481,7 @@ void CreateBuffetMonstro(int type)
 			CreateBuffetBoss(sqrt(3)/2,-0.5);
 		}else if (cos <= 0 && sin >= -sqrt(2)/2 && sin <= sqrt(2)/2)//L
 		{
+			if (Boss->DetailType == Gurdy)Boss->surface = IMG_Load("./external/image/GurdyL.png");
 			CreateBuffetBoss(-1,-1);
 			CreateBuffetBoss(-1,1);
 			CreateBuffetBoss(-1,0);
@@ -248,6 +489,7 @@ void CreateBuffetMonstro(int type)
 			CreateBuffetBoss(-sqrt(3)/2,-0.5);
 		}else if (sin <= 0 && cos >= -sqrt(2)/2 && cos <= sqrt(2)/2)//U
 		{
+			if (Boss->DetailType == Gurdy)Boss->surface = IMG_Load("./external/image/GurdyU.png");
 			CreateBuffetBoss(1,-1);
 			CreateBuffetBoss(-1,-1);
 			CreateBuffetBoss(0,-1);
@@ -255,6 +497,7 @@ void CreateBuffetMonstro(int type)
 			CreateBuffetBoss(0.5,-sqrt(3)/2);
 		}else if (sin >= 0 && cos >= -sqrt(2)/2 && cos <= sqrt(2)/2)//D
 		{
+			if (Boss->DetailType == Gurdy)Boss->surface = IMG_Load("./external/image/GurdyD.png");
 			CreateBuffetBoss(1,1);
 			CreateBuffetBoss(-1,1);
 			CreateBuffetBoss(0,1);
@@ -272,8 +515,8 @@ void CreateBuffetBoss(double vx,double vy)
 	Buffet->attr = hostile;
 	Buffet->x = Boss->x+Boss->w/2;
 	Buffet->y = Boss->y+Boss->h/2;
-	Buffet->w = SQUARE_SIZE/5;
-	Buffet->h = SQUARE_SIZE/5;
+	Buffet->w = SQUARE_SIZE/5*2;
+	Buffet->h = SQUARE_SIZE/5*2;
 	Buffet->MoveSpeed = MONSTER_BUFFET_SPEED;
 	Buffet->vx = vx*Buffet->MoveSpeed;
 	Buffet->vy = vy*Buffet->MoveSpeed;

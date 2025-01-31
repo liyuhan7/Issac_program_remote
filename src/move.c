@@ -8,6 +8,7 @@ extern Room* room;
 extern Player* player;
 extern bool IsUpdateRoom;
 extern Room* NextRoom;
+extern Entity* Boss;
 
 void MoveEntity(Entity* target)
 {
@@ -16,7 +17,7 @@ void MoveEntity(Entity* target)
         MoveBullet(target);
     }else if (target->type == monster)
     {
-        MoveMonster(target);
+        if (target->IsMoveable && target->MoveDelay == 0)MoveMonster(target);
     }
 }
 
@@ -103,7 +104,7 @@ void MoveBullet(Entity* target)
 
 void MoveMonster(Entity* monster)
 {
-    if (JudgeMonsterRange(monster))
+    if (!monster->IsFree && JudgeMonsterRange(monster))
     {
         if (monster->DetailType == FrowningGaper)
         {
@@ -113,25 +114,189 @@ void MoveMonster(Entity* monster)
         }
         if (monster->MoveWay == Straight)
         {
-            double dx = player->x - monster->x;
-            double dy = player->y - monster->y;
-            double length = sqrt(dx * dx + dy * dy);
-            if (length > 0) {
-                if (monster->DetailType != Mulligan)
+            if (monster->DetailType == Spider || monster->DetailType == LongLegsSpider)
+            {
+                if (monster->DelayTime == 0)
                 {
-                    monster->vx = (dx / length) * monster->MoveSpeed;
-                    monster->vy = (dy / length) * monster->MoveSpeed;
-                }else
+                    double dx = player->x - monster->x;
+                    double dy = player->y - monster->y;
+                    double length = sqrt(dx * dx + dy * dy);
+                    if (length > 0)
+                    {
+                        monster->vx = (dx / length) * monster->MoveSpeed;
+                        monster->vy = (dy / length) * monster->MoveSpeed;
+                    }
+                    monster->x += monster->vx;
+                    monster->y += monster->vy;
+                    if (!JudgeLocationValidEntity(monster))
+                    {
+                        monster->x -= monster->vx;
+                        monster->y -= monster->vy;
+                    }
+                    monster->DelayTime = 40;
+                }else if (monster->DelayTime > 1)
                 {
-                    monster->vx = -(dx / length) * monster->MoveSpeed;
-                    monster->vy = -(dy / length) * monster->MoveSpeed;
+                    monster->DelayTime--;
+                    double dx = player->x - monster->x;
+                    double dy = player->y - monster->y;
+                    double length = sqrt(dx * dx + dy * dy);
+                    if (length > 0)
+                    {
+                        monster->vx = (dx / length) * monster->MoveSpeed;
+                        monster->vy = (dy / length) * monster->MoveSpeed;
+                    }
+                    monster->x += monster->vx;
+                    monster->y += monster->vy;
+                    if (!JudgeLocationValidEntity(monster))
+                    {
+                        monster->x -= monster->vx;
+                        monster->y -= monster->vy;
+                    }
+                }else if (monster->DelayTime == 1)
+                {
+                    monster->DelayTime = 0;
+                    monster->vx = 0;
+                    monster->vy = 0;
+                    monster->MoveDelay = 60;
                 }
+            }else if (monster->DetailType == Charger)
+            {
+                if (monster->DelayTime == 0)
+                {
+                    int cx = player->x + player->w/2;
+                    int cy = player->y + player->h/2;
+                    if (cx > monster->x+monster->w)
+                    {
+                        monster->vx = monster->MoveSpeed;
+                        monster->vy = 0;
+                    }else if (cx < monster->x)
+                    {
+                        monster->vx = -monster->MoveSpeed;
+                        monster->vy = 0;
+                    }else if (cy > monster->y+monster->h)
+                    {
+                        monster->vx = 0;
+                        monster->vy = monster->MoveSpeed;
+                    }else if (cy < monster->y)
+                    {
+                        monster->vx = 0;
+                        monster->vy = -monster->MoveSpeed;
+                    }
+                    monster->DelayTime = 80;
+                }else if (monster->DelayTime > 1)
+                {
+                    monster->x += monster->vx;
+                    monster->y += monster->vy;
+                    if (!JudgeLocationValidEntity(monster))
+                    {
+                        monster->x -= monster->vx;
+                        monster->y -= monster->vy;
+                    }
+                    monster->DelayTime--;
+                }else if (monster->DelayTime == 1)
+                {
+                    monster->DelayTime = 0;
+                    monster->vx = 0;
+                    monster->vy = 0;
+                    monster->MoveDelay = 60;
+                }
+            }else
+            {
+                double dx = player->x - monster->x;
+                double dy = player->y - monster->y;
+                double length = sqrt(dx * dx + dy * dy);
+                if (length > 0) {
+                    if (monster->DetailType != Mulligan && monster->DetailType != BabyLongLegs)
+                    {
+                        monster->vx = (dx / length) * monster->MoveSpeed;
+                        monster->vy = (dy / length) * monster->MoveSpeed;
+                    }else
+                    {
+                        monster->vx = -(dx / length) * monster->MoveSpeed;
+                        monster->vy = -(dy / length) * monster->MoveSpeed;
+                    }
+                }
+                monster->x += monster->vx;
+                monster->y += monster->vy;
+                if (!JudgeLocationValidEntity(monster))
+                {
+                    monster->x -= monster->vx;
+                    monster->y -= monster->vy;
+                }
+            }
+        }else if (monster->MoveWay == Round)
+        {
+            if (room->type == BossRoom)
+            {
+                monster->angle += 20;
+                if (monster->angle >= 360)monster->angle -= 360;
+                monster->x = Boss->x+Boss->w/2+cos(monster->angle * M_PI / 180)*monster->radius;
+                monster->y = Boss->y+Boss->h/2+sin(monster->angle * M_PI / 180)*monster->radius;
+                monster->MoveDelay = monster->MoveSpeed;
+            }
+        }else if (monster->MoveWay == Jump)
+        {
+            if (monster->SurfaceSituation == 0 && monster->DelayTime == 0)
+            {
+                double dx = player->x - monster->x;
+                double dy = player->y - monster->y;
+                double length = sqrt(dx * dx + dy * dy);
+                int tempX,tempY;
+                if (length > 0)
+                {
+                    tempX =  (dx / length) * monster->MoveSpeed;
+                    tempY = (dy / length) * monster->MoveSpeed;
+                }
+                if (length > 0)
+                {
+                    monster->x += tempX;
+                    monster->y += tempY;
+                }
+                if (!JudgeLocationValidEntity(monster))
+                {
+                    monster->x -= tempX;
+                    monster->y -= tempY;
+                }
+                monster->surface = monster->surface2;
+                monster->DelayTime = 20;
+            }else if (monster->DelayTime > 1)
+            {
+                monster->DelayTime--;
+            }else if (monster->DelayTime == 1)
+            {
+                double dx = player->x - monster->x;
+                double dy = player->y - monster->y;
+                double length = sqrt(dx * dx + dy * dy);
+                int tempX,tempY;
+                if (length > 0)
+                {
+                    tempX =  (dx / length) * monster->MoveSpeed;
+                    tempY = (dy / length) * monster->MoveSpeed;
+                }
+                if (length > 0)
+                {
+                    monster->x += tempX;
+                    monster->y += tempY;
+                }
+                if (!JudgeLocationValidEntity(monster))
+                {
+                    monster->x -= tempX;
+                    monster->y -= tempY;
+                }
+                monster->surface = monster->surface1;
+                monster->DelayTime = 0;
+                monster->MoveDelay = 90;
             }
         }
         if (monster->CanShoot && monster->ShootDelay == 0)
         {
-            CreateBuffetMonster(monster,CommonBuffetHostile);
+            CreateBuffetMonster(monster,CommonBuffetHostile,monster->vx,monster->vy);
             monster->ShootDelay = monster->ShootSpeed;
+        }
+        if (monster->DetailType != Charger)
+        {
+            monster->vx = 0;
+            monster->vy = 0;
         }
     }else
     {
@@ -143,37 +308,136 @@ void MoveMonster(Entity* monster)
         }
         RandomMove(monster);
     }
-    monster->x += monster->vx;
-    monster->y += monster->vy;
-    if (!JudgeLocationValidEntity(monster))
-    {
-        monster->x -= monster->vx;
-        monster->y -= monster->vy;
-    }
-    monster->vx = 0;
-    monster->vy = 0;
 }
 
 void RandomMove(Entity* monster)
 {
-    if (monster->MoveDelay > 0)
+    if (monster->MoveWay == Straight)
     {
-        monster->MoveDelay--;
-        return;
-    }
-    monster->MoveDelay= 5;
-    if (rand() % 2 == 0)
+        if (monster->vx == 0 && monster->vy == 0 && monster->DelayTime == 0)
+        {
+            if (monster->DetailType != Maggot  &&  monster->DetailType != Charger)
+            {
+                if (rand() % 2 == 0)
+                {
+                    monster->vx = (rand() % 2);
+                }else
+                {
+                    monster->vx = -(rand() % 2);
+                }
+                if (rand() % 2 == 0)
+                {
+                    monster->vy = (rand() % 2);
+                }else
+                {
+                    monster->vy = -(rand() % 2);
+                }
+            }else
+            {
+                int temp = rand() % 4;
+                if (temp == 0)
+                {
+                    monster->vx = 1;
+                    monster->vy = 0;
+                }else if (temp == 1)
+                {
+                    monster->vx = 0;
+                    monster->vy = 1;
+                }else if (temp == 2)
+                {
+                    monster->vx = 0;
+                    monster->vy = -1;
+                }else if (temp == 3)
+                {
+                    monster->vx = -1;
+                    monster->vy = 0;
+                }
+            }
+            monster->DelayTime = 50;
+        }else if (monster->DelayTime > 0)
+        {
+            monster->x += monster->vx;
+            monster->y += monster->vy;
+            if (!JudgeLocationValidEntity(monster))
+            {
+                monster->x -= monster->vx;
+                monster->y -= monster->vy;
+            }
+            monster->DelayTime--;
+        }else if (monster->DelayTime == 0)
+        {
+            monster->vx = 0;
+            monster->vy = 0;
+            monster->MoveDelay = 5;
+            if (monster->DetailType == Clotty)
+            {
+                CreateBuffetMonster(monster,CommonBuffetHostile,1,0);
+                CreateBuffetMonster(monster,CommonBuffetHostile,-1,0);
+                CreateBuffetMonster(monster,CommonBuffetHostile,0,1);
+                CreateBuffetMonster(monster,CommonBuffetHostile,0,-1);
+            }
+            if (monster->DetailType == LongLegsSpider && rand() % 4 == 0)
+            {
+                CreateBuffetMonster(monster,CommonBuffetHostile,1,0);
+                CreateBuffetMonster(monster,CommonBuffetHostile,-1,0);
+                CreateBuffetMonster(monster,CommonBuffetHostile,0,1);
+                CreateBuffetMonster(monster,CommonBuffetHostile,0,-1);
+            }
+            if (monster->DetailType == BabyLongLegs && rand() % 10 == 0)
+            {
+                if (rand() % 2 == 0)
+                {
+                    CreateSpider(room,monster->x/SQUARE_SIZE,monster->y/SQUARE_SIZE);
+                }else
+                {
+                    CreateSack(room,monster->x/SQUARE_SIZE,monster->y/SQUARE_SIZE);
+                }
+            }
+        }
+    }else if (monster->MoveWay == Jump)
     {
-        monster->vx = (rand() % 2)*4;
-    }else
-    {
-        monster->vx = -(rand() % 2)*4;
-    }
-    if (rand() % 2 == 0)
-    {
-        monster->vy = (rand() % 2)*4;
-    }else
-    {
-        monster->vy = -(rand() % 2)*4;
+        if (monster->SurfaceSituation == 0 && monster->DelayTime == 0)
+        {
+            if (rand() % 2 == 0)
+            {
+                monster->vx = (rand() % 2);
+            }else
+            {
+                monster->vx = -(rand() % 2);
+            }
+            if (rand() % 2 == 0)
+            {
+                monster->vy = (rand() % 2);
+            }else
+            {
+                monster->vy = -(rand() % 2);
+            }
+            monster->x += monster->vx*monster->MoveSpeed;
+            monster->y += monster->vy*monster->MoveSpeed;
+            if (!JudgeLocationValidEntity(monster))
+            {
+                monster->x -= monster->vx*monster->MoveSpeed;
+                monster->y -= monster->vy*monster->MoveSpeed;
+            }
+            monster->surface = monster->surface2;
+            monster->DelayTime = 20;
+        }else if (monster->DelayTime > 1)
+        {
+            monster->DelayTime--;
+        }else if (monster->DelayTime == 1)
+        {
+            monster->x += monster->vx*monster->MoveSpeed;
+            monster->y += monster->vy*monster->MoveSpeed;
+            if (!JudgeLocationValidEntity(monster))
+            {
+                monster->x -= monster->vx*monster->MoveSpeed;
+                monster->y -= monster->vy*monster->MoveSpeed;
+            }
+            monster->vx = 0;
+            monster->vy = 0;
+            monster->surface = monster->surface1;
+            monster->DelayTime = 0;
+            monster->MoveDelay = 90;
+        }
     }
 }

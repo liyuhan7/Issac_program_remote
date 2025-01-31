@@ -18,6 +18,7 @@ typedef enum
 {
     Straight,
     Jump,
+    Round,
     KindsOfMoveWay
 }MoveWay;
 
@@ -90,7 +91,14 @@ typedef enum
 
 typedef enum
 {
-    barrier1,
+    rock1,
+    rock2,
+    rock3,
+    BombRock,
+    spike,
+    RedFire,
+    BlueFire,
+    shit,
     KindsOfBarrier,
 }BarrierType;
 
@@ -98,6 +106,7 @@ typedef enum
 {
     CommonBuffetFriendly,
     CommonBuffetHostile,
+    BloodBuffet,
     KindsOfBuffet,
 }BuffetType;
 
@@ -117,9 +126,33 @@ typedef enum
     key,
     BombProp,
     CommonBox,
-    KindsOfPassiveProp,
+    KindsOfPassivePropCommon,
+    BrotherBobby,
+    CricketHead,
+    HaloOfFiles,
+    WoodenSpoon,
+    SadOnion,
+    MartyrBlood,
+    LittleMushroom,
+    MagicMushroom,
+    KindsOfPassivePropSpecial,
     YumHeart,
+    GuppyPaw,
     KindsOfActiveProp,
+    Fool,
+    Empress,
+    Emperor,
+    Hierophant,
+    Lovers,
+    Justice,
+    Joker,
+    KindsOfCard,
+    Pill,
+    MysteriousCandy,
+    SwallowCoin,
+    BlindRage,
+    Callus,
+    KindsOfDecoration,
 }PropType;
 
 typedef enum
@@ -131,6 +164,16 @@ typedef enum
     Pooter,
     FrowningGaper,
     Mulligan,
+    Clotty,
+    Hopper,
+    Trite,
+    Spider,
+    LongLegsSpider,
+    BabyLongLegs,
+    Sack,
+    Boil,
+    Maggot,
+    Charger,
     KindsOfMonster
 }MonsterType;
 
@@ -145,16 +188,71 @@ typedef enum
 
 typedef enum
 {
-    straight,
-    Round,
-    KindsOfVisionWay
-}VisionWay;
-
-typedef enum
-{
     Monstro,
+    FlyDuke,
+    Gurdy,
     KindsOfBoss
 }BossType;
+
+
+typedef struct entity {
+    EntityType type;
+    int DetailType;
+    Attribute attr;
+    unsigned long long ID;
+    int x;
+    int y;
+    int w;
+    int h;
+    int vx;
+    int vy;
+    Vector facing;
+    bool IsMoveable;
+    MoveWay MoveWay;
+    int angle;
+    int radius;
+    int MoveDelay;
+    int MoveSpeed;
+    bool CanFly;
+    bool CanShoot;
+    Vector ShootVector;
+    int ShootSpeed;
+    int ShootDelay;
+    int ShootRange;
+    bool IsLive;
+    int hp;
+    int hp_max;
+    bool IsInvincible;
+    int InvincibleTime;
+    bool CanHurt;
+    int DamageValue;
+    bool IsTemporary;
+    int DelayTime;
+    bool IsFree;
+    int DetectWay;
+    int DetectRange;
+    bool HaveCondition;
+    PropType Condition;
+    int chargeValue;
+    int ConditionValue;
+    int SkillDelay;
+    bool CanDestroy;
+    SDL_Surface* surface;
+    int SurfaceSituation;
+    int SurfaceSwitchDelay;
+    SDL_Surface* surface0;
+    SDL_Surface* surface1;
+    SDL_Surface* surface2;
+    SDL_Surface* surface3;
+    struct entity *next;
+    struct entity *prev;
+}Entity;
+
+typedef struct entity_list
+{
+    Entity *head;
+    Entity *tail;
+}EntityList;
 
 typedef struct
 {
@@ -172,6 +270,8 @@ typedef struct
     Vector ShootVector;
     int ShootSpeed;
     int ShootDelay;
+    int ShootRange;
+    BuffetType BuffetType;
     int hp;
     int hp_max;
     bool HaveSoulHeart;
@@ -185,60 +285,14 @@ typedef struct
     int KeyNumber;
     int PickUpPropDelay;
     bool IsInvincible;
+    EntityList props;
+    Entity* PlayerProp;
+    Entity* PlayerCard;
+    Entity* PlayerTrinket;
     SDL_Surface* surface;
+    SDL_Surface* surfaceR;
+    SDL_Surface* surfaceL;
 }Player;
-
-typedef struct entity {
-    EntityType type;
-    int DetailType;
-    Attribute attr;
-    unsigned long long ID;
-    int x;
-    int y;
-    int w;
-    int h;
-    int vx;
-    int vy;
-    Vector facing;
-    bool IsMoveable;
-    MoveWay MoveWay;
-    int MoveDelay;
-    int MoveSpeed;
-    bool CanFly;
-    bool CanShoot;
-    Vector ShootVector;
-    int ShootSpeed;
-    int ShootDelay;
-    bool IsLive;
-    int hp;
-    int hp_max;
-    bool IsInvincible;
-    int InvincibleTime;
-    bool CanHurt;
-    int DamageValue;
-    bool IsTemporary;
-    int DelayTime;
-    VisionWay DetectWay;
-    int DetectRange;
-    bool HaveCondition;
-    PropType Condition;
-    int ConditionValue;
-    int SkillDelay;
-    SDL_Surface* surface;
-    int SurfaceSituation;
-    SDL_Surface* surface0;
-    SDL_Surface* surface1;
-    SDL_Surface* surface2;
-    SDL_Surface* surface3;
-    struct entity *next;
-    struct entity *prev;
-}Entity;
-
-typedef struct entity_list
-{
-    Entity *head;
-    Entity *tail;
-}EntityList;
 
 typedef struct
 {

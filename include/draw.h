@@ -28,4 +28,8 @@ void DrawInvincible();
 
 void DrawEntity(Entity*);
 
+void DrawPlayerProps();
+
+void DrawPickUpPropEffect();
+
 #endif //DRAW_H

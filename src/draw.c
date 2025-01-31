@@ -8,6 +8,10 @@ extern Room* room;
 extern SDL_Renderer* renderer;
 extern SDL_Window* window;
 extern Player* player;
+SDL_Texture* effectTextTexture;
+SDL_Surface* effectTextSurface;
+char effectText[100];
+int effectDelay;
 
 
 void LoadDelay()
@@ -252,6 +256,47 @@ void DrawPlayerIcon()
     SDL_RenderCopy(renderer, KeyNumberTexture, NULL, &KeyNumberRect);
     SDL_DestroyTexture(KeyNumberTexture);
     SDL_FreeSurface(KeyNumberSurface);
+    //draw prop
+    if (player->PlayerProp!=NULL)
+    {
+        SDL_Texture* TextureProp = SDL_CreateTextureFromSurface(renderer, player->PlayerProp->surface);
+        SDL_Rect PropRect = {0,0,80,80};
+        SDL_RenderCopy(renderer, TextureProp, NULL, &PropRect);
+        SDL_DestroyTexture(TextureProp);
+        if (player->PlayerProp->chargeValue == 0)return;
+        SDL_Rect PropChargeRect = {80,0,10,80};
+        SDL_SetRenderDrawColor(renderer, 128, 128, 128, 0);
+        SDL_RenderFillRect(renderer, &PropChargeRect);
+        int ChargeValueHeight = 80/player->PlayerProp->chargeValue;
+        for (int i = 0 ; i < player->PlayerProp->chargeValue ; i++)
+        {
+            SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
+            SDL_Rect ChargeValueRect = {80,i*ChargeValueHeight,10,1};
+            SDL_RenderFillRect(renderer, &ChargeValueRect);
+        }
+        for (int i = 0 ; i < player->PlayerProp->chargeValue-player->PlayerProp->DelayTime ; i++)
+        {
+            SDL_SetRenderDrawColor(renderer, 0, 255, 0, 0);
+            SDL_Rect ChargeValueRect = {80,(player->PlayerProp->chargeValue-1-i) * ChargeValueHeight,10,ChargeValueHeight-1};
+            SDL_RenderFillRect(renderer, &ChargeValueRect);
+        }
+    }
+    //draw Trinket
+    if (player->PlayerTrinket!=NULL)
+    {
+        SDL_Texture* TextureTrinket = SDL_CreateTextureFromSurface(renderer, player->PlayerTrinket->surface);
+        SDL_Rect TrinketRect = {0,WINDOW_HEIGHT-80,80,80};
+        SDL_RenderCopy(renderer, TextureTrinket, NULL, &TrinketRect);
+        SDL_DestroyTexture(TextureTrinket);
+    }
+    //draw card
+    if (player->PlayerCard!=NULL)
+    {
+        SDL_Texture* TextureCard = SDL_CreateTextureFromSurface(renderer, player->PlayerCard->surface);
+        SDL_Rect CardRect = {WINDOW_WIDTH-80,WINDOW_HEIGHT-80,80,80};
+        SDL_RenderCopy(renderer, TextureCard, NULL, &CardRect);
+        SDL_DestroyTexture(TextureCard);
+    }
     TTF_CloseFont(font);
 }
 
@@ -280,4 +325,46 @@ void DrawPlayer()
         SDL_RenderCopy(renderer, texture, NULL, &RectSquare);
         SDL_DestroyTexture(texture);
     }
+}
+
+void DrawPlayerProps()
+{
+    Entity* target = player->props.head;
+    while (target != NULL)
+    {
+        if (target->DetailType == BrotherBobby || target->DetailType == HaloOfFiles)
+        {
+            SDL_Texture* texture = SDL_CreateTextureFromSurface(renderer, target->surface);
+            SDL_Rect RectSquare = {.x=ROOM_RENDER_X+target->x, .y=ROOM_RENDER_Y+target->y, .w=target->w, .h=target->h};
+            SDL_RenderCopy(renderer, texture, NULL, &RectSquare);
+            SDL_DestroyTexture(texture);
+        }
+        target = target->next;
+    }
+}
+
+void DrawPickUpPropEffect()
+{
+    if (effectDelay==0)return;
+    TTF_Init();
+    TTF_Font *font = TTF_OpenFont("./external/font/ALGER.TTF", 150);
+    SDL_Color FontColor = {.r=255, .g=255, .b=255, .a=0};
+    SDL_Rect effectRect = {.w=500, .h=50, .x=ROOM_RENDER_X+5*SQUARE_SIZE/2, .y=ROOM_RENDER_Y+2*SQUARE_SIZE};
+    if (effectDelay == 50)
+    {
+        effectTextSurface = TTF_RenderText_Solid(font, effectText, FontColor);
+        effectTextTexture = SDL_CreateTextureFromSurface(renderer, effectTextSurface);
+    }
+    SDL_RenderCopy(renderer, effectTextTexture, NULL, &effectRect);
+    if (effectDelay > 0)effectDelay--;
+    if (effectDelay == 0)
+    {
+        SDL_DestroyTexture(effectTextTexture);
+        SDL_FreeSurface(effectTextSurface);
+        effectTextSurface = NULL;
+        effectTextTexture = NULL;
+        memset(effectText,0,sizeof(effectText));
+    }
+    TTF_CloseFont(font);
+    TTF_Quit();
 }

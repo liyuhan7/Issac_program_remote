@@ -15,6 +15,8 @@ extern Map* NextMap;
 extern Player* player;
 extern bool IsUpdateRoom;
 extern bool IsUpdateMap;
+extern int CardDamage;
+extern int CardMoveSpeed;
 
 void LoadSquares()
 {
@@ -53,6 +55,8 @@ void LoadPlayer()
 {
     DrawPlayerIcon();
     DrawPlayer();
+    DrawPlayerProps();
+    DrawPickUpPropEffect();
 }
 
 Room* CreateInitialRoom(int type,Map* MAP)
@@ -329,6 +333,16 @@ void UpdateRoom()
         room = NextRoom;
         NextRoom = NULL;
         IsUpdateRoom = false;
+        if (CardDamage)
+        {
+            player->DamageValue -= CardDamage;
+            CardDamage = 0;
+        }
+        if (CardMoveSpeed)
+        {
+            player->MoveSpeedLimit -= CardMoveSpeed;
+            CardMoveSpeed = 0;
+        }
     }
 }
 
@@ -387,7 +401,7 @@ void CreateSquares(Room* ROOM,SquareType (*Room)[COMMON_ROOM_WIDTH][2])
                 }else if (Room[i][j][1] == BossRoomFloor)
                 {
                     ROOM->Squares[i][j].DetailType = BossRoomFloor;
-                    if (!rand()%3)
+                    if (!(rand()%3))
                     {
                         ROOM->Squares[i][j].surface = IMG_Load("./external/image/BossRoomFloor.png");
                     }else
@@ -541,7 +555,7 @@ Room* CreateBossRoom(int type,Map* MAP)
     ROOM->L = NULL;
     ROOM->R = NULL;
     ROOM->Squares = calloc(ROOM->RoomHeight, sizeof(*ROOM->Squares));
-    CreateBoss(0,ROOM);
+    CreateBoss(2,ROOM);
     if (type == 1)
     {
         CreateSquares(ROOM,&BossRoom1Squares);

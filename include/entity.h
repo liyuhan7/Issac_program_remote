@@ -15,7 +15,9 @@ void CreateEntity(EntityType,int,Room*,int,int);
 
 void FreeEntity(EntityList*);
 
-void CreateBuffetPlayer(BuffetType);
+void DisplaceEntity(EntityList*,Entity*);
+
+void CreateBuffetPlayer();
 
 Entity* QueryEntity(EntityList*,unsigned long long);
 
@@ -29,15 +31,35 @@ void CreateBarrier(BarrierType,Room*,int,int);
 
 void CreateEntities(Room*,EntityType (*)[COMMON_ROOM_WIDTH][2]);
 
-void CreateBuffetMonster(Entity*,BuffetType);
+void CreateBuffetMonster(Entity*,BuffetType,double,double);
 
-void CreateBarrier1(Room*,int,int);
+void CreateRock1(Room*,int,int);
+
+void CreateRock2(Room*,int,int);
+
+void CreateRock3(Room*,int,int);
+
+void CreateRedFire(Room*,int,int);
+
+void CreateBlueFire(Room*,int,int);
+
+void CreateBombRock(Room*,int,int);
+
+void CreateSpike(Room*,int,int);
+
+void CreateShit(Room*,int,int);
 
 void CreateBuffetPlayer1();
 
-void CreateBuffetMonster1(Entity*);
+void CreateBuffetMonster1(Entity*,double,double);
 
 void CreateCommonBomb();
+
+void CreateBuffetOthers(Entity*,double,double);
+
+void CreateBloodBuffet();
+
+void Blast(Entity*);
 
 
 

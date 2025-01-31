@@ -5,7 +5,6 @@
 extern bool IsRunning;
 extern Room* room;
 extern SDL_Event op;
-extern SDL_Window* window;
 extern SDL_Renderer* renderer;
 extern Player* player;
 extern Map* map;
@@ -58,8 +57,8 @@ int main(void)
         DoEntity();
         DetectRoom();
         LoadSquares();
-        LoadPlayer();
         LoadEntities();
+        LoadPlayer();
         SDL_RenderPresent(renderer);
         frameTime = SDL_GetTicks() - frameStart;
         if (frameTime < FRAME_DELAY) {

@@ -22,4 +22,10 @@ void UpdatePlayer();
 
 void PlayerHurt(int);
 
+void PlayerUseProp();
+
+void DoPlayerProps();
+
+void PlayerUseCard();
+
 #endif //PLAYER_H

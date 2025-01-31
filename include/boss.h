@@ -21,9 +21,13 @@ void ShootBoss();
 
 void SkillBoss();
 
-void CreateBuffetMonstro(int);
+void CreateBossBuffet(int);
 
 void CreateBuffetBoss(double,double);
+
+void CreateFlyDuke(Room*);
+
+void CreateGurdy(Room*);
 
 
 

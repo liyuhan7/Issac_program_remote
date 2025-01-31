@@ -41,8 +41,6 @@ void DetectDoorSituation();
 
 bool DetectPlayerHurt(Entity*);
 
-void DetectPickUpProp(Entity*);
-
 bool JudgeTargetInBombRange(Entity*, Entity*);
 
 bool JudgePlayerInBombRange(Entity*);
@@ -53,5 +51,12 @@ Room* RoomOfTheDoor(Square*,Room*);
 
 void UpdateMonsterSurface(Entity*);
 
+bool JudgeIsReachDoor(Square*);
+
+void DetectBarrier(Entity*);
+
+void DetectSack(Entity*);
+
+void DetectBoil(Entity*);
 
 #endif //DETECT_H

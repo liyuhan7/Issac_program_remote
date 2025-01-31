@@ -1,8 +1,11 @@
 //
 // Created by 24125 on 25-1-23.
 //
+#include <math.h>
+
 #include "common.h"
 extern unsigned long long ID_LIBRARY;
+extern Player* player;
 
 void CreateMonster(MonsterType type,Room* ROOM,double x ,double y)
 {
@@ -28,6 +31,36 @@ void CreateMonster(MonsterType type,Room* ROOM,double x ,double y)
         break;
     case Mulligan:
         CreateMulligan(ROOM,x,y);
+        break;
+    case Clotty:
+        CreateClotty(ROOM,x,y);
+        break;
+    case Hopper:
+        CreateHopper(ROOM,x,y);
+        break;
+    case Trite:
+        CreateTrite(ROOM,x,y);
+        break;
+    case Spider:
+        CreateSpider(ROOM,x,y);
+        break;
+    case LongLegsSpider:
+        CreateLongLegsSpider(ROOM,x,y);
+        break;
+    case BabyLongLegs:
+        CreateBabyLongLegs(ROOM,x,y);
+        break;
+    case Sack:
+        CreateSack(ROOM,x,y);
+        break;
+    case Boil:
+        CreateBoil(ROOM,x,y);
+        break;
+    case Maggot:
+        CreateMaggot(ROOM,x,y);
+        break;
+    case Charger:
+        CreateCharger(ROOM,x,y);
         break;
     default:
         break;
@@ -88,8 +121,10 @@ void CreateShootGaper(Room* ROOM,double x,double y)
     Monster->DetectWay = Round;
     Monster->DetectRange = 300;
     Monster->CanShoot = true;
-    Monster->ShootSpeed = 120;
-    Monster->ShootDelay = 120;
+    Monster->ShootSpeed = 90;
+    Monster->ShootDelay = 90;
+    Monster->ShootRange = 30;
+    Monster->IsMoveable = true;
     Monster->surface = IMG_Load("./external/image/Gaper1.png");
     Monster->SurfaceSituation = 1;
     Monster->surface1 = IMG_Load("./external/image/Gaper1.png");
@@ -182,8 +217,9 @@ void CreatePooter(Room* ROOM,double x,double y)
     Monster->DetectRange = 300;
     Monster->CanFly = true;
     Monster->CanShoot = true;
-    Monster->ShootSpeed = 120;
-    Monster->ShootDelay = 120;
+    Monster->ShootSpeed = 90;
+    Monster->ShootDelay = 90;
+    Monster->ShootRange = 30;
     Monster->surface = IMG_Load("./external/image/Pooter1.png");
     Monster->SurfaceSituation = 1;
     Monster->surface1 = IMG_Load("./external/image/Pooter1.png");
@@ -245,5 +281,353 @@ void CreateMulligan(Room* ROOM,double x,double y)
     Monster->DetectWay = Round;
     Monster->DetectRange = 200;
     Monster->surface = IMG_Load("./external/image/Mulligan1.png");
+    Monster->SurfaceSituation = 1;
+    Monster->surface1 = IMG_Load("./external/image/Mulligan1.png");
+    Monster->surface2 = IMG_Load("./external/image/Mulligan2.png");
     AppendEntity(&(ROOM->entities),Monster);
+}
+
+void CreateBrotherBobbyEntity()
+{
+    Entity* Monster = (Entity*)calloc(1,sizeof(Entity));
+    Monster->type = prop;
+    Monster->DetailType = BrotherBobby;
+    Monster->attr = friendly;
+    Monster->ID = ID_LIBRARY++;
+    Monster->x = player->x-SQUARE_SIZE;
+    Monster->y = player->y-SQUARE_SIZE;
+    Monster->w = SQUARE_SIZE/5*4;
+    Monster->h = SQUARE_SIZE/5*4;
+    Monster->facing = C;
+    Monster->IsMoveable = true;
+    Monster->MoveWay = Straight;
+    Monster->MoveSpeed = 10;
+    Monster->CanHurt = true;
+    Monster->DamageValue = 1;
+    Monster -> DetectWay = Round;
+    Monster -> DetectRange = 200;
+    Monster-> CanShoot = true;
+    Monster -> ShootSpeed = 40;
+    Monster -> ShootDelay = 0;
+    Monster -> ShootRange = 40;
+    Monster->surface = IMG_Load("./external/image/BrotherBobby.png");
+    AppendEntity(&(player->props),Monster);
+}
+
+void CreateHaloOfFilesEntity()
+{
+    for (int i = 0 ; i < 2; i++)
+    {
+        Entity* Monster = (Entity*)calloc(1,sizeof(Entity));
+        Monster->type = prop;
+        Monster->DetailType = HaloOfFiles;
+        Monster->attr = friendly;
+        Monster->ID = ID_LIBRARY++;
+        Monster->radius = 40;
+        if (i)
+        {
+            Monster->angle = 90;
+            Monster->x = player->x+cos(Monster->angle * M_PI / 180)*Monster->radius;
+            Monster->y = player->y+sin(Monster->angle * M_PI / 180)*Monster->radius;
+        }else
+        {
+            Monster->angle = 270;
+            Monster->x = player->x+cos(Monster->angle * M_PI / 180)*Monster->radius;
+            Monster->y = player->y+sin(Monster->angle * M_PI / 180)*Monster->radius;
+        }
+        Monster->w = SQUARE_SIZE/5*4;
+        Monster->h = SQUARE_SIZE/5*4;
+        Monster->facing = C;
+        Monster->IsMoveable = true;
+        Monster->MoveWay = Round;
+        Monster->MoveSpeed = 5;
+        Monster->MoveDelay = 5;
+        Monster->CanHurt = true;
+        Monster->DamageValue = 1;
+        Monster->surface = IMG_Load("./external/image/FriendlyFly1.png");
+        Monster->SurfaceSituation = 1;
+        Monster->surface1 = IMG_Load("./external/image/FriendlyFly1.png");
+        Monster->surface2 = IMG_Load("./external/image/FriendlyFly2.png");
+        AppendEntity(&(player->props),Monster);
+    }
+}
+
+void CreateClotty(Room* ROOM,double x,double y)
+{
+    Entity* Monster = (Entity*)calloc(1,sizeof(Entity));
+    Monster->type = monster;
+    Monster->DetailType = Clotty;
+    Monster->attr = hostile;
+    Monster->ID = ID_LIBRARY++;
+    Monster->x = x*SQUARE_SIZE;
+    Monster->y = y*SQUARE_SIZE;
+    Monster->w = SQUARE_SIZE;
+    Monster->h = SQUARE_SIZE;
+    Monster->facing = C;
+    Monster->IsMoveable = true;
+    Monster->MoveWay = Straight;
+    Monster->MoveSpeed = 3;
+    Monster->MoveDelay = 5;
+    Monster->ShootRange = 30;
+    Monster->CanHurt = true;
+    Monster->IsLive = true;
+    Monster->hp_max = 5;
+    Monster->hp = 5;
+    Monster->DamageValue = 1;
+    Monster->IsFree = true;
+    Monster->surface = IMG_Load("./external/image/Clotty1.png");
+    Monster->SurfaceSituation = 1;
+    Monster->surface1 = IMG_Load("./external/image/Clotty1.png");
+    Monster->surface2 = IMG_Load("./external/image/Clotty2.png");
+    AppendEntity(&ROOM->entities,Monster);
+}
+
+void CreateHopper(Room* ROOM,double x,double y)
+{
+    Entity* Monster = (Entity*)calloc(1,sizeof(Entity));
+    Monster->type = monster;
+    Monster->DetailType = Hopper;
+    Monster->attr = hostile;
+    Monster->ID = ID_LIBRARY++;
+    Monster->x = x*SQUARE_SIZE;
+    Monster->y = x*SQUARE_SIZE;
+    Monster->w = SQUARE_SIZE;
+    Monster->h = SQUARE_SIZE;
+    Monster->facing = C;
+    Monster->IsMoveable = true;
+    Monster->MoveWay = Jump;
+    Monster->MoveSpeed = SQUARE_SIZE;
+    Monster->MoveDelay = 90;
+    Monster->CanHurt = true;
+    Monster->IsLive = true;
+    Monster->hp_max = 2;
+    Monster->hp = 2;
+    Monster->DamageValue = 1;
+    Monster->DetectWay = Round;
+    Monster->DetectRange = 200;
+    Monster->surface = IMG_Load("./external/image/Hopper1.png");
+    Monster->SurfaceSituation = 0;
+    Monster->surface1 = IMG_Load("./external/image/Hopper1.png");
+    Monster->surface2 = IMG_Load("./external/image/Hopper2.png");
+    AppendEntity(&ROOM->entities,Monster);
+}
+
+void CreateTrite(Room* ROOM,double x,double y)
+{
+    Entity* Monster = (Entity*)calloc(1,sizeof(Entity));
+    Monster->type = monster;
+    Monster->DetailType = Trite;
+    Monster->attr = hostile;
+    Monster->ID = ID_LIBRARY++;
+    Monster->x = x*SQUARE_SIZE;
+    Monster->y = x*SQUARE_SIZE;
+    Monster->w = SQUARE_SIZE;
+    Monster->h = SQUARE_SIZE;
+    Monster->facing = C;
+    Monster->IsMoveable = true;
+    Monster->MoveWay = Jump;
+    Monster->MoveSpeed = SQUARE_SIZE*3/2;
+    Monster->MoveDelay = 120;
+    Monster->CanHurt = true;
+    Monster->IsLive = true;
+    Monster->hp_max = 4;
+    Monster->hp = 4;
+    Monster->DamageValue = 1;
+    Monster->DetectWay = Round;
+    Monster->DetectRange = 200;
+    Monster->surface = IMG_Load("./external/image/Trite1.png");
+    Monster->SurfaceSituation = 0;
+    Monster->surface1 = IMG_Load("./external/image/Trite1.png");
+    Monster->surface2 = IMG_Load("./external/image/Trite2.png");
+    AppendEntity(&ROOM->entities,Monster);
+}
+
+void CreateSpider(Room* ROOM,double x,double y)
+{
+    Entity* Monster = (Entity*)calloc(1,sizeof(Entity));
+    Monster->type = monster;
+    Monster->DetailType = Spider;
+    Monster->attr = hostile;
+    Monster->ID = ID_LIBRARY++;
+    Monster->x = x*SQUARE_SIZE;
+    Monster->y = y*SQUARE_SIZE;
+    Monster->w = SQUARE_SIZE;
+    Monster->h = SQUARE_SIZE;
+    Monster->facing = C;
+    Monster->IsMoveable = true;
+    Monster->MoveWay = Straight;
+    Monster->MoveSpeed = 6;
+    Monster->MoveDelay = 5;
+    Monster->IsLive = true;
+    Monster->hp_max = 1;
+    Monster->hp = 1;
+    Monster->CanHurt = true;
+    Monster->DamageValue = 1;
+    Monster->DetectWay = Round;
+    Monster->DetectRange = 200;
+    Monster->surface = IMG_Load("./external/image/Spider1.png");
+    Monster->SurfaceSituation = 1;
+    Monster->surface1 = IMG_Load("./external/image/Spider1.png");
+    Monster->surface2 = IMG_Load("./external/image/Spider2.png");
+    AppendEntity(&(ROOM->entities),Monster);
+}
+
+void CreateLongLegsSpider(Room* ROOM,double x,double y)
+{
+    Entity* Monster = (Entity*)calloc(1,sizeof(Entity));
+    Monster->type = monster;
+    Monster->DetailType = LongLegsSpider;
+    Monster->attr = hostile;
+    Monster->ID = ID_LIBRARY++;
+    Monster->x = x*SQUARE_SIZE;
+    Monster->y = y*SQUARE_SIZE;
+    Monster->w = SQUARE_SIZE;
+    Monster->h = SQUARE_SIZE;
+    Monster->facing = C;
+    Monster->IsMoveable = true;
+    Monster->MoveWay = Straight;
+    Monster->MoveSpeed = 8;
+    Monster->MoveDelay = 5;
+    Monster->IsLive = true;
+    Monster->hp_max = 4;
+    Monster->hp = 4;
+    Monster->CanHurt = true;
+    Monster->DamageValue = 1;
+    Monster->DetectWay = Round;
+    Monster->DetectRange = 200;
+    Monster->ShootRange = 30;
+    Monster->surface = IMG_Load("./external/image/LongLegsSpider1.png");
+    Monster->SurfaceSituation = 1;
+    Monster->surface1 = IMG_Load("./external/image/LongLegsSpider1.png");
+    Monster->surface2 = IMG_Load("./external/image/LongLegsSpider2.png");
+    AppendEntity(&(ROOM->entities),Monster);
+}
+
+void CreateBabyLongLegs(Room* ROOM,double x,double y)
+{
+    Entity* Monster = (Entity*)calloc(1,sizeof(Entity));
+    Monster->type = monster;
+    Monster->DetailType = BabyLongLegs;
+    Monster->attr = hostile;
+    Monster->ID = ID_LIBRARY++;
+    Monster->x = x*SQUARE_SIZE;
+    Monster->y = y*SQUARE_SIZE;
+    Monster->w = SQUARE_SIZE;
+    Monster->h = SQUARE_SIZE;
+    Monster->facing = C;
+    Monster->IsMoveable = true;
+    Monster->MoveWay = Straight;
+    Monster->MoveSpeed = 8;
+    Monster->MoveDelay = 5;
+    Monster->IsLive = true;
+    Monster->hp_max = 4;
+    Monster->hp = 4;
+    Monster->CanHurt = true;
+    Monster->DamageValue = 1;
+    Monster->DetectWay = Round;
+    Monster->DetectRange = 200;
+    Monster->ShootRange = 30;
+    Monster->surface = IMG_Load("./external/image/BabyLongLegs1.png");
+    Monster->SurfaceSituation = 1;
+    Monster->surface1 = IMG_Load("./external/image/BabyLongLegs1.png");
+    Monster->surface2 = IMG_Load("./external/image/BabyLongLegs2.png");
+    AppendEntity(&(ROOM->entities),Monster);
+}
+
+void CreateSack(Room* ROOM,double x, double y)
+{
+    Entity* Monster = (Entity*)calloc(1,sizeof(Entity));
+    Monster->type = monster;
+    Monster->DetailType = Sack;
+    Monster->attr = hostile;
+    Monster->ID = ID_LIBRARY++;
+    Monster->x = x*SQUARE_SIZE;
+    Monster->y = y*SQUARE_SIZE;
+    Monster->w = SQUARE_SIZE;
+    Monster->h = SQUARE_SIZE;
+    Monster->IsLive = true;
+    Monster->hp_max = 10;
+    Monster->hp = 4;
+    Monster->surface = IMG_Load("./external/image/Sack4.png");
+    Monster->SurfaceSituation = 0;
+    AppendEntity(&(ROOM->entities),Monster);
+}
+
+void CreateBoil(Room* ROOM,double x, double y)
+{
+    Entity* Monster = (Entity*)calloc(1,sizeof(Entity));
+    Monster->type = monster;
+    Monster->DetailType = Boil;
+    Monster->attr = hostile;
+    Monster->ID = ID_LIBRARY++;
+    Monster->x = x*SQUARE_SIZE;
+    Monster->y = y*SQUARE_SIZE;
+    Monster->w = SQUARE_SIZE;
+    Monster->h = SQUARE_SIZE;
+    Monster->IsLive = true;
+    Monster->hp_max = 10;
+    Monster->hp = 4;
+    Monster->ShootRange = 30;
+    Monster->surface = IMG_Load("./external/image/Boil4.png");
+    Monster->SurfaceSituation = 0;
+    AppendEntity(&(ROOM->entities),Monster);
+}
+
+void CreateMaggot(Room* ROOM,double x,double y)
+{
+    Entity* Monster = (Entity*)calloc(1,sizeof(Entity));
+    Monster->type = monster;
+    Monster->DetailType = Maggot;
+    Monster->attr = hostile;
+    Monster->ID = ID_LIBRARY++;
+    Monster->x = x*SQUARE_SIZE;
+    Monster->y = y*SQUARE_SIZE;
+    Monster->w = SQUARE_SIZE;
+    Monster->h = SQUARE_SIZE;
+    Monster->facing = C;
+    Monster->IsMoveable = true;
+    Monster->MoveWay = Straight;
+    Monster->MoveSpeed = 3;
+    Monster->MoveDelay = 5;
+    Monster->CanHurt = true;
+    Monster->IsLive = true;
+    Monster->hp_max = 2;
+    Monster->hp = 2;
+    Monster->DamageValue = 1;
+    Monster->IsFree = true;
+    Monster->surface = IMG_Load("./external/image/Maggot1.png");
+    Monster->SurfaceSituation = 1;
+    Monster->surface1 = IMG_Load("./external/image/Maggot1.png");
+    Monster->surface2 = IMG_Load("./external/image/Maggot2.png");
+    AppendEntity(&ROOM->entities,Monster);
+}
+
+void CreateCharger(Room* ROOM,double x,double y)
+{
+    Entity* Monster = (Entity*)calloc(1,sizeof(Entity));
+    Monster->type = monster;
+    Monster->DetailType = Charger;
+    Monster->attr = hostile;
+    Monster->ID = ID_LIBRARY++;
+    Monster->x = x*SQUARE_SIZE;
+    Monster->y = y*SQUARE_SIZE;
+    Monster->w = SQUARE_SIZE;
+    Monster->h = SQUARE_SIZE;
+    Monster->facing = C;
+    Monster->IsMoveable = true;
+    Monster->MoveWay = Straight;
+    Monster->MoveSpeed = 3;
+    Monster->MoveDelay = 5;
+    Monster->CanHurt = true;
+    Monster->IsLive = true;
+    Monster->hp_max = 3;
+    Monster->hp = 3;
+    Monster->DamageValue = 1;
+    Monster->DetectWay = Straight;
+    Monster->DetectRange = 200;
+    Monster->surface = IMG_Load("./external/image/Charger1.png");
+    Monster->SurfaceSituation = 1;
+    Monster->surface1 = IMG_Load("./external/image/Charger1.png");
+    Monster->surface2 = IMG_Load("./external/image/Charger2.png");
+    AppendEntity(&ROOM->entities,Monster);
 }

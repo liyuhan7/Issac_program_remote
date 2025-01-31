@@ -24,4 +24,29 @@ void CreateMulligan(Room*,double,double);
 
 void CreateFrowningGaper(Room*,double,double);
 
+void CreateBrotherBobbyEntity();
+
+void CreateHaloOfFilesEntity();
+
+void CreateClotty(Room*,double,double);
+
+void CreateHopper(Room*,double,double);
+
+void CreateTrite(Room*,double,double);
+
+void CreateSpider(Room*,double,double);
+
+void CreateLongLegsSpider(Room*,double,double);
+
+void CreateBabyLongLegs(Room*,double,double);
+
+void CreateSack(Room*,double,double);
+
+void CreateBoil(Room*,double,double);
+
+void CreateMaggot(Room*,double,double);
+
+void CreateCharger(Room*,double,double);
+
+
 #endif //MONSTER_H
