@@ -29,6 +29,4 @@ void CreateFlyDuke(Room*);
 
 void CreateGurdy(Room*);
 
-
-
 #endif //BOSS_H

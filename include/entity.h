@@ -51,6 +51,10 @@ void CreateShit(Room*,int,int);
 
 void CreateMetalBlock(Room*,int,int);
 
+void CreateCobWebs(Room*,int,int);
+
+void CreateShopKeeper(Room*,int,int);
+
 void CreateIsaac(Room*,int,int);
 
 void CreateBuffetPlayer1();

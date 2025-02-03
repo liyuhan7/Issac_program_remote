@@ -150,6 +150,7 @@ void DetectBuffet(Entity* buffet)
                 {
                     entity->hp -= buffet->DamageValue;
                 }
+                break;
             }
         }else if (entity->type == barrier && entity->hp > 0)
         {
@@ -157,6 +158,7 @@ void DetectBuffet(Entity* buffet)
             {
                 buffet->DelayTime = 0;
                 entity->hp -= buffet->DamageValue;
+                break;
             }
         }
         entity = entity->next;
@@ -222,6 +224,10 @@ void DetectMonster(Entity* monster)
             CreateMonster(RedFly,room,monster->x/SQUARE_SIZE+0.5,monster->y/SQUARE_SIZE);
             CreateMonster(RedFly,room,monster->x/SQUARE_SIZE,monster->y/SQUARE_SIZE+0.5);
             CreateMonster(RedFly,room,monster->x/SQUARE_SIZE+0.5,monster->y/SQUARE_SIZE+0.5);
+        }else if (monster->DetailType == Squirt)
+        {
+            CreateDip(room,monster->x/SQUARE_SIZE,monster->y/SQUARE_SIZE);
+            CreateDip(room,monster->x/SQUARE_SIZE+0.5,monster->y/SQUARE_SIZE);
         }
         RemoveEntity(&room->entities,monster);
     }
@@ -243,23 +249,42 @@ void  DetectBomb(Entity* bomb)
 void  DetectBarrier(Entity* barrier)
 {
     if (barrier->DelayTime >0)barrier->DelayTime--;
-    if (barrier->DelayTime == 0)
+    if (barrier->DetailType == ShopKeeper)
     {
-        if (barrier->SurfaceSituation == 1)
+        if (barrier->DelayTime == 0)
         {
-            barrier->SurfaceSituation = 2;
-            barrier->surface = barrier->surface2;
-            barrier->DelayTime = 5;
-        }else if (barrier->SurfaceSituation == 2)
+            if (barrier->SurfaceSituation == 1)
+            {
+                barrier->SurfaceSituation = 2;
+                barrier->surface = barrier->surface2;
+                barrier->DelayTime = 5;
+            }else if (barrier->SurfaceSituation == 2)
+            {
+                barrier->SurfaceSituation = 1;
+                barrier->surface = barrier->surface1;
+                barrier->DelayTime = 5;
+            }
+        }
+    }else
+    {
+        if (barrier->DelayTime == 0)
         {
-            barrier->SurfaceSituation = 3;
-            barrier->surface = barrier->surface3;
-            barrier->DelayTime = 5;
-        }else if (barrier->SurfaceSituation == 3)
-        {
-            barrier->SurfaceSituation = 1;
-            barrier->surface = barrier->surface1;
-            barrier->DelayTime = 5;
+            if (barrier->SurfaceSituation == 1)
+            {
+                barrier->SurfaceSituation = 2;
+                barrier->surface = barrier->surface2;
+                barrier->DelayTime = 5;
+            }else if (barrier->SurfaceSituation == 2)
+            {
+                barrier->SurfaceSituation = 3;
+                barrier->surface = barrier->surface3;
+                barrier->DelayTime = 5;
+            }else if (barrier->SurfaceSituation == 3)
+            {
+                barrier->SurfaceSituation = 1;
+                barrier->surface = barrier->surface1;
+                barrier->DelayTime = 5;
+            }
         }
     }
     if (barrier->DetailType == shit)
@@ -286,10 +311,20 @@ void  DetectBarrier(Entity* barrier)
     }
     if (barrier->DetailType == RedFire && barrier->hp <= 0)
     {
+        if (barrier->DelayTime == -1)return;
         barrier->surface = barrier->surface0;
         barrier->SurfaceSituation = 0;
         barrier->CanHurt = false;
         barrier->DamageValue = 0;
+        int temp = rand() % 100;
+        if (temp > 90 && temp < 97)
+        {
+            CreateCoin(room,barrier->x/SQUARE_SIZE,barrier->y/SQUARE_SIZE);
+        }else if (temp >= 97 && temp < 100)
+        {
+            CreateHalfHeart(room,barrier->x/SQUARE_SIZE,barrier->y/SQUARE_SIZE);
+        }
+        barrier->DelayTime = -1;
     }
 }
 
@@ -545,6 +580,12 @@ void DetectDoorSituation()
                 room->door[i]->IsReach = true;
                 room->door[i]->IsOpen = true;
             }
+        }else if (room->door[i]->DetailType == HideDoor)
+        {
+            if (!room->IsExistMonster && room->door[i]->IsOpen)
+            {
+                room->door[i]->IsReach = true;
+            }
         }else if (room->door[i]->DetailType == Portal)
         {
             if (!room->IsExistMonster && !room->door[i]->IsOpen)
@@ -619,7 +660,11 @@ void DetectBonus()
 {
     if (room->bonus && !room->IsExistMonster)
     {
-        CreateProp((rand()%KindsOfPassivePropCommon-1),room,room->RoomWidth/2,room->RoomHeight/2);
+        CreateProp(-1,room,room->RoomWidth/2,room->RoomHeight/2);
+        if (room->type == BossRoom)
+        {
+            CreateProp(-2,room,room->RoomWidth/2,room->RoomHeight/2+1);
+        }
         room->bonus = false;
     }
 }

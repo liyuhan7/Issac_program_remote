@@ -323,6 +323,10 @@ void BombBlast(Entity* bomb)
                 if (temp->DetailType == BombRock)
                 {
                     Blast(temp);
+                }else if (temp->DetailType == ShopKeeper)
+                {
+                    CreateCoin(room,temp->x/SQUARE_SIZE,temp->y/SQUARE_SIZE);
+                    CreateCoin(room,temp->x/SQUARE_SIZE,temp->y/SQUARE_SIZE+1);
                 }
                 RemoveEntity(&room->entities,temp);
                 continue;
@@ -341,7 +345,6 @@ void BombBlast(Entity* bomb)
                 int bomb_h = 3*bomb->h;
                 if (bomb_x < Door->x*SQUARE_SIZE + SQUARE_SIZE && bomb_x + bomb_w > Door->x*SQUARE_SIZE && bomb_y < Door->y*SQUARE_SIZE + SQUARE_SIZE && bomb_y + bomb_h > Door->y*SQUARE_SIZE) {
                     Door->IsOpen = true;
-                    Door->IsReach = true;
                     Room* tempRoom = RoomOfTheDoor(room->door[i],room);
                     for (int j = 0;j < tempRoom->DoorNumber;j++)
                     {
@@ -391,6 +394,12 @@ void CreateBarrier(BarrierType type,Room* ROOM,int x, int y)
         break;
     case Isaac:
         CreateIsaac(ROOM,x,y);
+        break;
+    case CobWebs:
+        CreateCobWebs(ROOM,x,y);
+        break;
+    case ShopKeeper:
+        CreateShopKeeper(ROOM,x,y);
         break;
     default:
         break;
@@ -544,6 +553,7 @@ void CreateBlueFire(Room* ROOM,int x, int y)
     Barrier->SurfaceSituation = 1;
     Barrier->surface1 = IMG_Load("./external/image/BlueFire1.png");
     Barrier->surface2 = IMG_Load("./external/image/BlueFire2.png");
+    Barrier->surface3 = IMG_Load("./external/image/BlueFire3.png");
     AppendEntity(&(ROOM->entities),Barrier);
 }
 
@@ -580,6 +590,22 @@ void CreateMetalBlock(Room* ROOM,int x, int y)
     AppendEntity(&(ROOM->entities),Barrier);
 }
 
+void CreateCobWebs(Room* ROOM,int x, int y)
+{
+    Entity* Barrier = (Entity*)calloc(1,sizeof(Entity));
+    Barrier->type = barrier;
+    Barrier->DetailType = CobWebs;
+    Barrier->attr  = neutral;
+    Barrier->ID = ID_LIBRARY++;
+    Barrier->x = x*SQUARE_SIZE;
+    Barrier->y = y*SQUARE_SIZE;
+    Barrier->w = SQUARE_SIZE;
+    Barrier->h = SQUARE_SIZE;
+    Barrier->CanDestroy = true;
+    Barrier->surface = IMG_Load("./external/image/CobWebs.png");
+    AppendEntity(&(ROOM->entities),Barrier);
+}
+
 void CreateIsaac(Room* ROOM,int x, int y)
 {
     Entity* Barrier = (Entity*)calloc(1,sizeof(Entity));
@@ -592,6 +618,26 @@ void CreateIsaac(Room* ROOM,int x, int y)
     Barrier->w = SQUARE_SIZE;
     Barrier->h = SQUARE_SIZE;
     Barrier->surface = IMG_Load("./external/image/Isaac.png");
+    ROOM->Squares[y][x].IsReach = false;
+    AppendEntity(&(ROOM->entities),Barrier);
+}
+
+void CreateShopKeeper(Room* ROOM,int x, int y)
+{
+    Entity* Barrier = (Entity*)calloc(1,sizeof(Entity));
+    Barrier->type = barrier;
+    Barrier->DetailType = ShopKeeper;
+    Barrier->attr = neutral;
+    Barrier->ID = ID_LIBRARY++;
+    Barrier->x = x*SQUARE_SIZE;
+    Barrier->y = y*SQUARE_SIZE;
+    Barrier->w = SQUARE_SIZE;
+    Barrier->h = SQUARE_SIZE;
+    Barrier->CanDestroy = true;
+    Barrier->surface = IMG_Load("./external/image/ShopKeeper1.png");
+    Barrier->SurfaceSituation = 1;
+    Barrier->surface1 = IMG_Load("./external/image/ShopKeeper1.png");
+    Barrier->surface2 = IMG_Load("./external/image/ShopKeeper2.png");
     ROOM->Squares[y][x].IsReach = false;
     AppendEntity(&(ROOM->entities),Barrier);
 }

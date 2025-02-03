@@ -7,16 +7,40 @@ extern unsigned long long ID_LIBRARY;
 int DoChargeProp;
 extern int effectDelay;
 extern char effectText[100];
+extern int InvincibleTime;
 
 void CreateProp(PropType PropType,Room* ROOM,int x,int y)
 {
     switch (PropType)
     {
+    case -4:
+        CreateProp(rand() % (KindsOfDecoration-KindsOfCard-2) + KindsOfCard+1,ROOM,x,y);
+        break;
+    case -3:
+        CreateProp(rand() % (KindsOfCard-KindsOfPropSpecial-1) + KindsOfPropSpecial+1,ROOM,x,y);
+        break;
+    case -2:
+        CreateProp(rand() % (KindsOfPropSpecial-KindsOfPassivePropCommon-1) + KindsOfPassivePropCommon+1,ROOM,x,y);
+        break;
     case -1:
-        CreateProp(rand() % KindsOfPassivePropCommon,ROOM,x,y);
+        int PropTemp = rand() % (KindsOfPassivePropCommon-4);
+        if (ROOM->type == StoreRoom)
+        {
+            while (PropTemp == coin)
+            {
+                PropTemp = rand() % (KindsOfPassivePropCommon-4);
+            }
+        }
+        CreateProp(PropTemp,ROOM,x,y);
         return;
     case CommonBox:
         CreateCommonBox(ROOM,x,y);
+        break;
+    case RedBox:
+        CreateRedBox(ROOM,x,y);
+        break;
+    case GoldenBox:
+        CreateGoldenBox(ROOM,x,y);
         break;
     case WholeHeart:
         CreateWholeHeart(ROOM,x,y);
@@ -72,6 +96,12 @@ void CreateProp(PropType PropType,Room* ROOM,int x,int y)
     case MagicMushroom:
         CreateMagicMushroom(ROOM,x,y);
         break;
+    case Mark:
+        CreateMark(ROOM,x,y);
+        break;
+    case Pentagram:
+        CreatePentagram(ROOM,x,y);
+        break;
     case SwallowCoin:
         CreateSwallowCoin(ROOM,x,y);
         break;
@@ -101,9 +131,6 @@ void CreateProp(PropType PropType,Room* ROOM,int x,int y)
         break;
     case Justice:
         CreateCardJustice(ROOM,x,y);
-        break;
-    case Joker:
-        CreateCardJoker(ROOM,x,y);
         break;
     case Pill:
         CreatePill(ROOM,x,y);
@@ -142,7 +169,17 @@ void DetectPickUpProp(Entity* TargetEntity)
         player->BlackHeartValue += 2;
         break;
     case coin:
-        player->Money++;
+        int CoinType = rand() % 10;
+        if (CoinType < 7)
+        {
+            player->Money++;
+        }else if (CoinType == 8 || CoinType == 7)
+        {
+            player->Money += 2;
+        }else if (CoinType == 9)
+        {
+            player->Money += 5;
+        }
         break;
     case key:
         player->KeyNumber++;
@@ -151,7 +188,35 @@ void DetectPickUpProp(Entity* TargetEntity)
         player->BombNumber++;
         break;
     case CommonBox:
-        CreateProp(rand() % (KindsOfPassivePropCommon-1),room,TargetEntity->x/SQUARE_SIZE,TargetEntity->y/SQUARE_SIZE);
+        CreateProp(rand() % (KindsOfPassivePropCommon-4),room,TargetEntity->x/SQUARE_SIZE,TargetEntity->y/SQUARE_SIZE);
+        break;
+    case RedBox:
+        int RedBoxTemp = rand() % 5;
+        if (RedBoxTemp == 0 || RedBoxTemp == 1)
+        {
+            CreateProp(rand() % (KindsOfPropSpecial-KindsOfPassivePropCommon-1) + KindsOfPassivePropCommon+1,room,TargetEntity->x/SQUARE_SIZE,TargetEntity->y/SQUARE_SIZE);
+        }else if (RedBoxTemp == 2)
+        {
+            CreateSpider(room,TargetEntity->x,TargetEntity->y);
+            player->IsInvincible = true;
+            InvincibleTime = 20;
+        }else
+        {
+            CreateProp(rand() % (KindsOfPassivePropCommon-3),room,TargetEntity->x/SQUARE_SIZE,TargetEntity->y/SQUARE_SIZE);
+        }
+        break;
+    case GoldenBox:
+        int GoldenBoxTemp = rand() % 10;
+        if (GoldenBoxTemp < 7)
+        {
+            CreateProp(rand() % (KindsOfPropSpecial-KindsOfPassivePropCommon-1) + KindsOfPassivePropCommon+1,room,TargetEntity->x/SQUARE_SIZE,TargetEntity->y/SQUARE_SIZE);
+        }else if (GoldenBoxTemp == 7 || GoldenBoxTemp == 8)
+        {
+            CreateProp(rand() % (KindsOfCard-KindsOfPropSpecial-1) + KindsOfPropSpecial+1,room,TargetEntity->x/SQUARE_SIZE,TargetEntity->y/SQUARE_SIZE);
+        }else
+        {
+            CreateProp(rand() % (KindsOfDecoration-KindsOfCard-2) + KindsOfCard+1,room,TargetEntity->x/SQUARE_SIZE,TargetEntity->y/SQUARE_SIZE);
+        }
         break;
     case BrotherBobby:
         CreateBrotherBobbyEntity();
@@ -193,6 +258,18 @@ void DetectPickUpProp(Entity* TargetEntity)
         player->hp_max += 2;
         player->hp = player->hp_max;
         sprintf(effectText,"Damage  Up  MoveSpeed  Up");
+        effectDelay = 50;
+        break;
+    case Mark:
+        player->HaveBlackHeart = true;
+        player->BlackHeartValue += 2;
+        player->DamageValue +=2;
+        sprintf(effectText,"Damage  Up");
+        effectDelay = 50;
+        break;
+    case Pentagram:
+        player->DamageValue +=3;
+        sprintf(effectText,"Damage  Up");
         effectDelay = 50;
         break;
     case YumHeart:
@@ -273,20 +350,35 @@ void FlagCondition(Entity* prop)
     prop->Condition = coin;
     switch (prop->DetailType)
     {
-    case WholeHeart:
-        prop->ConditionValue = 3;
-        break;
     case HalfHeart:
         prop->ConditionValue = 2;
         break;
+    case WholeHeart:
     case SoulHeart:
-        prop->ConditionValue = 3;
-        break;
     case BombProp:
-        prop->ConditionValue = 3;
-        break;
     case key:
         prop->ConditionValue = 3;
+        break;
+    case BrotherBobby:
+    case WoodenSpoon:
+        prop->ConditionValue = 6;
+        break;
+    case YumHeart:
+    case GuppyPaw:
+    case HaloOfFiles:
+    case SadOnion:
+    case LittleMushroom:
+        prop->ConditionValue = 9;
+        break;
+    case DeathBook:
+    case CricketHead:
+    case MartyrBlood:
+        prop->ConditionValue = 12;
+        break;
+    case Pentagram:
+    case Mark:
+    case MagicMushroom:
+        prop->ConditionValue = 15;
         break;
     default:
         break;
@@ -381,10 +473,6 @@ void CreateCoin(Room* ROOM,int x,int y)
     Prop -> w = SQUARE_SIZE;
     Prop -> h = SQUARE_SIZE;
     Prop->surface = IMG_Load("./external/image/CoinEntity.png");
-    if (ROOM -> type == StoreRoom)
-    {
-        FlagCondition(Prop);
-    }
     AppendEntity(&ROOM->entities, Prop);
 }
 
@@ -441,6 +529,36 @@ void CreateCommonBox(Room* ROOM,int x,int y)
     AppendEntity(&ROOM->entities, Prop);
 }
 
+void CreateRedBox(Room* ROOM,int x,int y)
+{
+    Entity* Prop = (Entity*)calloc(1, sizeof(Entity));
+    Prop -> type = prop;
+    Prop -> DetailType = RedBox;
+    Prop->attr = passive;
+    Prop -> ID = ID_LIBRARY++;
+    Prop -> x = x*SQUARE_SIZE;
+    Prop -> y = y*SQUARE_SIZE;
+    Prop -> w = SQUARE_SIZE;
+    Prop -> h = SQUARE_SIZE;
+    Prop->surface = IMG_Load("./external/image/RedBox.png");
+    AppendEntity(&ROOM->entities, Prop);
+}
+
+void CreateGoldenBox(Room* ROOM,int x,int y)
+{
+    Entity* Prop = (Entity*)calloc(1, sizeof(Entity));
+    Prop -> type = prop;
+    Prop -> DetailType = GoldenBox;
+    Prop->attr = passive;
+    Prop -> ID = ID_LIBRARY++;
+    Prop -> x = x*SQUARE_SIZE;
+    Prop -> y = y*SQUARE_SIZE;
+    Prop -> w = SQUARE_SIZE;
+    Prop -> h = SQUARE_SIZE;
+    Prop->surface = IMG_Load("./external/image/GoldenBox.png");
+    AppendEntity(&ROOM->entities, Prop);
+}
+
 void CreateYumHeart(Room* ROOM,int x,int y)
 {
     Entity* Prop = (Entity*)calloc(1, sizeof(Entity));
@@ -455,6 +573,10 @@ void CreateYumHeart(Room* ROOM,int x,int y)
     Prop -> DelayTime = 0;
     Prop -> chargeValue = 4;
     Prop->surface = IMG_Load("./external/image/YumHeart.png");
+    if (ROOM -> type == StoreRoom)
+    {
+        FlagCondition(Prop);
+    }
     AppendEntity(&ROOM->entities, Prop);
 }
 
@@ -472,6 +594,10 @@ void CreateDeathBook(Room* ROOM,int x,int y)
     Prop -> DelayTime = 0;
     Prop -> chargeValue = 5;
     Prop->surface = IMG_Load("./external/image/DeathBook.png");
+    if (ROOM -> type == StoreRoom)
+    {
+        FlagCondition(Prop);
+    }
     AppendEntity(&ROOM->entities, Prop);
 }
 
@@ -487,6 +613,10 @@ void CreateBrotherBobbyProp(Room* ROOM,int x,int y)
     Prop -> w = SQUARE_SIZE;
     Prop -> h = SQUARE_SIZE;
     Prop->surface = IMG_Load("./external/image/BrotherBobby.png");
+    if (ROOM -> type == StoreRoom)
+    {
+        FlagCondition(Prop);
+    }
     AppendEntity(&ROOM->entities, Prop);
 }
 
@@ -529,6 +659,10 @@ void CreateCricketHead(Room* ROOM,int x,int y)
     Prop -> w = SQUARE_SIZE;
     Prop -> h = SQUARE_SIZE;
     Prop->surface = IMG_Load("./external/image/CricketHead.png");
+    if (ROOM -> type == StoreRoom)
+    {
+        FlagCondition(Prop);
+    }
     AppendEntity(&ROOM->entities, Prop);
 }
 
@@ -544,6 +678,10 @@ void CreateHaloOfFilesProp(Room* ROOM,int x,int y)
     Prop -> w = SQUARE_SIZE;
     Prop -> h = SQUARE_SIZE;
     Prop->surface = IMG_Load("./external/image/HaloOfFiles.png");
+    if (ROOM -> type == StoreRoom)
+    {
+        FlagCondition(Prop);
+    }
     AppendEntity(&ROOM->entities, Prop);
 }
 
@@ -559,6 +697,10 @@ void CreateWoodenSpoon(Room* ROOM,int x,int y)
     Prop -> w = SQUARE_SIZE;
     Prop -> h = SQUARE_SIZE;
     Prop->surface = IMG_Load("./external/image/WoodenSpoon.png");
+    if (ROOM -> type == StoreRoom)
+    {
+        FlagCondition(Prop);
+    }
     AppendEntity(&ROOM->entities, Prop);
 }
 
@@ -574,6 +716,10 @@ void CreateSadOnion(Room* ROOM,int x,int y)
     Prop -> w = SQUARE_SIZE;
     Prop -> h = SQUARE_SIZE;
     Prop->surface = IMG_Load("./external/image/SadOnion.png");
+    if (ROOM -> type == StoreRoom)
+    {
+        FlagCondition(Prop);
+    }
     AppendEntity(&ROOM->entities, Prop);
 }
 
@@ -589,6 +735,10 @@ void CreateGuppyPaw(Room* ROOM,int x,int y)
     Prop -> w = SQUARE_SIZE;
     Prop -> h = SQUARE_SIZE;
     Prop->surface = IMG_Load("./external/image/GuppyPaw.png");
+    if (ROOM -> type == StoreRoom)
+    {
+        FlagCondition(Prop);
+    }
     AppendEntity(&ROOM->entities, Prop);
 }
 
@@ -604,6 +754,10 @@ void CreateMartyrBlood(Room* ROOM,int x,int y)
     Prop -> w = SQUARE_SIZE;
     Prop -> h = SQUARE_SIZE;
     Prop->surface = IMG_Load("./external/image/MartyrBlood.png");
+    if (ROOM -> type == StoreRoom)
+    {
+        FlagCondition(Prop);
+    }
     AppendEntity(&ROOM->entities, Prop);
 }
 
@@ -619,6 +773,10 @@ void CreateLittleMushroom(Room* ROOM,int x,int y)
     Prop -> w = SQUARE_SIZE;
     Prop -> h = SQUARE_SIZE;
     Prop->surface = IMG_Load("./external/image/LittleMushroom.png");
+    if (ROOM -> type == StoreRoom)
+    {
+        FlagCondition(Prop);
+    }
     AppendEntity(&ROOM->entities, Prop);
 }
 
@@ -634,6 +792,48 @@ void CreateMagicMushroom(Room* ROOM,int x,int y)
     Prop -> w = SQUARE_SIZE;
     Prop -> h = SQUARE_SIZE;
     Prop->surface = IMG_Load("./external/image/MagicMushroom.png");
+    if (ROOM -> type == StoreRoom)
+    {
+        FlagCondition(Prop);
+    }
+    AppendEntity(&ROOM->entities, Prop);
+}
+
+void CreateMark(Room* ROOM,int x,int y)
+{
+    Entity* Prop = (Entity*)calloc(1, sizeof(Entity));
+    Prop -> type = prop;
+    Prop -> DetailType = Mark;
+    Prop->attr = passive;
+    Prop -> ID = ID_LIBRARY++;
+    Prop -> x = x*SQUARE_SIZE;
+    Prop -> y = y*SQUARE_SIZE;
+    Prop -> w = SQUARE_SIZE;
+    Prop -> h = SQUARE_SIZE;
+    Prop->surface = IMG_Load("./external/image/Mark.png");
+    if (ROOM -> type == StoreRoom)
+    {
+        FlagCondition(Prop);
+    }
+    AppendEntity(&ROOM->entities, Prop);
+}
+
+void CreatePentagram(Room* ROOM,int x,int y)
+{
+    Entity* Prop = (Entity*)calloc(1, sizeof(Entity));
+    Prop -> type = prop;
+    Prop -> DetailType = Pentagram;
+    Prop->attr = passive;
+    Prop -> ID = ID_LIBRARY++;
+    Prop -> x = x*SQUARE_SIZE;
+    Prop -> y = y*SQUARE_SIZE;
+    Prop -> w = SQUARE_SIZE;
+    Prop -> h = SQUARE_SIZE;
+    Prop->surface = IMG_Load("./external/image/Pentagram.png");
+    if (ROOM -> type == StoreRoom)
+    {
+        FlagCondition(Prop);
+    }
     AppendEntity(&ROOM->entities, Prop);
 }
 
@@ -799,21 +999,6 @@ void CreateCardJustice(Room* ROOM,int x, int y)
     Prop -> w = SQUARE_SIZE;
     Prop -> h = SQUARE_SIZE;
     Prop->surface = IMG_Load("./external/image/Justice.png");
-    AppendEntity(&ROOM->entities, Prop);
-}
-
-void CreateCardJoker(Room* ROOM,int x, int y)
-{
-    Entity* Prop = (Entity*)calloc(1, sizeof(Entity));
-    Prop -> type = prop;
-    Prop -> DetailType = Joker;
-    Prop->attr = active;
-    Prop -> ID = ID_LIBRARY++;
-    Prop -> x = x*SQUARE_SIZE;
-    Prop -> y = y*SQUARE_SIZE;
-    Prop -> w = SQUARE_SIZE;
-    Prop -> h = SQUARE_SIZE;
-    Prop->surface = IMG_Load("./external/image/Joker.png");
     AppendEntity(&ROOM->entities, Prop);
 }
 

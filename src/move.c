@@ -57,10 +57,13 @@ void MovePlayer()
             }
         }
         player->x += player->vx;
-        player->y += player->vy;
         if (!JudgeLocationValidPlayer())
         {
             player->x -= player->vx;
+        }
+        player->y += player->vy;
+        if (!JudgeLocationValidPlayer())
+        {
             player->y -= player->vy;
         }
         NextRoom = PlayerReachDoor();
@@ -114,7 +117,7 @@ void MoveMonster(Entity* monster)
         }
         if (monster->MoveWay == Straight)
         {
-            if (monster->DetailType == Spider || monster->DetailType == LongLegsSpider)
+            if (monster->DetailType == Spider || monster->DetailType == LongLegsSpider || monster->DetailType == Squirt)
             {
                 if (monster->DelayTime == 0)
                 {
@@ -127,10 +130,13 @@ void MoveMonster(Entity* monster)
                         monster->vy = (dy / length) * monster->MoveSpeed;
                     }
                     monster->x += monster->vx;
-                    monster->y += monster->vy;
                     if (!JudgeLocationValidEntity(monster))
                     {
                         monster->x -= monster->vx;
+                    }
+                    monster->y += monster->vy;
+                    if (!JudgeLocationValidEntity(monster))
+                    {
                         monster->y -= monster->vy;
                     }
                     monster->DelayTime = 40;
@@ -146,10 +152,13 @@ void MoveMonster(Entity* monster)
                         monster->vy = (dy / length) * monster->MoveSpeed;
                     }
                     monster->x += monster->vx;
-                    monster->y += monster->vy;
                     if (!JudgeLocationValidEntity(monster))
                     {
                         monster->x -= monster->vx;
+                    }
+                    monster->y += monster->vy;
+                    if (!JudgeLocationValidEntity(monster))
+                    {
                         monster->y -= monster->vy;
                     }
                 }else if (monster->DelayTime == 1)
@@ -186,10 +195,13 @@ void MoveMonster(Entity* monster)
                 }else if (monster->DelayTime > 1)
                 {
                     monster->x += monster->vx;
-                    monster->y += monster->vy;
                     if (!JudgeLocationValidEntity(monster))
                     {
                         monster->x -= monster->vx;
+                    }
+                    monster->y += monster->vy;
+                    if (!JudgeLocationValidEntity(monster))
+                    {
                         monster->y -= monster->vy;
                     }
                     monster->DelayTime--;
@@ -217,10 +229,13 @@ void MoveMonster(Entity* monster)
                     }
                 }
                 monster->x += monster->vx;
-                monster->y += monster->vy;
                 if (!JudgeLocationValidEntity(monster))
                 {
                     monster->x -= monster->vx;
+                }
+                monster->y += monster->vy;
+                if (!JudgeLocationValidEntity(monster))
+                {
                     monster->y -= monster->vy;
                 }
             }
@@ -241,21 +256,21 @@ void MoveMonster(Entity* monster)
                 double dx = player->x - monster->x;
                 double dy = player->y - monster->y;
                 double length = sqrt(dx * dx + dy * dy);
-                int tempX,tempY;
                 if (length > 0)
                 {
-                    tempX =  (dx / length) * monster->MoveSpeed;
-                    tempY = (dy / length) * monster->MoveSpeed;
-                }
-                if (length > 0)
-                {
-                    monster->x += tempX;
-                    monster->y += tempY;
+                    monster->x +=  (dx / length) * monster->MoveSpeed;
                 }
                 if (!JudgeLocationValidEntity(monster))
                 {
-                    monster->x -= tempX;
-                    monster->y -= tempY;
+                    monster->x -= (dx / length) * monster->MoveSpeed;
+                }
+                if (length > 0)
+                {
+                    monster->y += (dy / length) * monster->MoveSpeed;
+                }
+                if (!JudgeLocationValidEntity(monster))
+                {
+                    monster->y -= (dy / length) * monster->MoveSpeed;
                 }
                 monster->surface = monster->surface2;
                 monster->DelayTime = 20;
@@ -267,21 +282,21 @@ void MoveMonster(Entity* monster)
                 double dx = player->x - monster->x;
                 double dy = player->y - monster->y;
                 double length = sqrt(dx * dx + dy * dy);
-                int tempX,tempY;
                 if (length > 0)
                 {
-                    tempX =  (dx / length) * monster->MoveSpeed;
-                    tempY = (dy / length) * monster->MoveSpeed;
-                }
-                if (length > 0)
-                {
-                    monster->x += tempX;
-                    monster->y += tempY;
+                    monster->x +=  (dx / length) * monster->MoveSpeed;
                 }
                 if (!JudgeLocationValidEntity(monster))
                 {
-                    monster->x -= tempX;
-                    monster->y -= tempY;
+                    monster->x -= (dx / length) * monster->MoveSpeed;
+                }
+                if (length > 0)
+                {
+                    monster->y += (dy / length) * monster->MoveSpeed;
+                }
+                if (!JudgeLocationValidEntity(monster))
+                {
+                    monster->y -= (dy / length) * monster->MoveSpeed;
                 }
                 monster->surface = monster->surface1;
                 monster->DelayTime = 0;
@@ -290,7 +305,13 @@ void MoveMonster(Entity* monster)
         }
         if (monster->CanShoot && monster->ShootDelay == 0)
         {
-            CreateBuffetMonster(monster,CommonBuffetHostile,monster->vx,monster->vy);
+            double dx = player->x - monster->x;
+            double dy = player->y - monster->y;
+            double length = sqrt(dx * dx + dy * dy);
+            if (length > 0)
+            {
+                CreateBuffetMonster1(monster,dx/length*2,dy/length*2);
+            }
             monster->ShootDelay = monster->ShootSpeed;
         }
         if (monster->DetailType != Charger)
@@ -357,10 +378,13 @@ void RandomMove(Entity* monster)
         }else if (monster->DelayTime > 0)
         {
             monster->x += monster->vx;
-            monster->y += monster->vy;
             if (!JudgeLocationValidEntity(monster))
             {
                 monster->x -= monster->vx;
+            }
+            monster->y += monster->vy;
+            if (!JudgeLocationValidEntity(monster))
+            {
                 monster->y -= monster->vy;
             }
             monster->DelayTime--;
@@ -413,10 +437,13 @@ void RandomMove(Entity* monster)
                 monster->vy = -(rand() % 2);
             }
             monster->x += monster->vx*monster->MoveSpeed;
-            monster->y += monster->vy*monster->MoveSpeed;
             if (!JudgeLocationValidEntity(monster))
             {
                 monster->x -= monster->vx*monster->MoveSpeed;
+            }
+            monster->y += monster->vy*monster->MoveSpeed;
+            if (!JudgeLocationValidEntity(monster))
+            {
                 monster->y -= monster->vy*monster->MoveSpeed;
             }
             monster->surface = monster->surface2;
@@ -427,10 +454,13 @@ void RandomMove(Entity* monster)
         }else if (monster->DelayTime == 1)
         {
             monster->x += monster->vx*monster->MoveSpeed;
-            monster->y += monster->vy*monster->MoveSpeed;
             if (!JudgeLocationValidEntity(monster))
             {
                 monster->x -= monster->vx*monster->MoveSpeed;
+            }
+            monster->y += monster->vy*monster->MoveSpeed;
+            if (!JudgeLocationValidEntity(monster))
+            {
                 monster->y -= monster->vy*monster->MoveSpeed;
             }
             monster->vx = 0;

@@ -481,6 +481,14 @@ void CreateSquares(Room* ROOM,SquareType (*Room)[COMMON_ROOM_WIDTH][2])
                     ROOM->Squares[i][j].IsReach = true;
                     ROOM->door[ROOM->DoorNumber++] = &ROOM->Squares[i][j];
                 }
+            }else if (Room[i][j][0] == hole)
+            {
+                if (Room[i][j][1] == 0)
+                {
+                    ROOM->Squares[i][j].DetailType = 0;
+                    ROOM->Squares[i][j].surface = NULL;
+                    ROOM->Squares[i][j].IsReach = false;
+                }
             }
             ROOM->Squares[i][j].x = j;
             ROOM->Squares[i][j].y = i;
@@ -523,8 +531,8 @@ Room* CreateStoreRoom(int type,Map* MAP)
     ROOM->Squares = calloc(ROOM->RoomHeight, sizeof(*ROOM->Squares));
     if (type == 1)
     {
-        CreateSquares(ROOM,&StoreRoomSquares);
-        CreateEntities(ROOM,&StoreRoomEntities);
+        CreateSquares(ROOM,&StoreRoom1Squares);
+        CreateEntities(ROOM,&StoreRoom1Entities);
     }
     AppendRoom(MAP,ROOM);
     return ROOM;
@@ -544,8 +552,8 @@ Room* CreateCurseRoom(int type,Map* MAP)
     ROOM->Squares = calloc(ROOM->RoomHeight, sizeof(*ROOM->Squares));
     if (type == 1)
     {
-        CreateSquares(ROOM,&CurseRoomSquares);
-        CreateEntities(ROOM,&CurseRoomEntities);
+        CreateSquares(ROOM,&CurseRoom1Squares);
+        CreateEntities(ROOM,&CurseRoom1Entities);
     }
     AppendRoom(MAP,ROOM);
     return ROOM;
@@ -591,7 +599,6 @@ Room* CreateHideRoom(int type,Map* MAP)
         CreateSquares(ROOM,&HideRoom1Squares);
         CreateEntities(ROOM,&HideRoom1Entities);
     }
-    ROOM->bonus = true;
     AppendRoom(MAP,ROOM);
     return ROOM;
 }
@@ -613,7 +620,6 @@ Room* CreateLibrary(int type,Map* MAP)
         CreateSquares(ROOM,&Library1Squares);
         CreateEntities(ROOM,&Library1Entities);
     }
-    ROOM->bonus = true;
     AppendRoom(MAP,ROOM);
     return ROOM;
 }

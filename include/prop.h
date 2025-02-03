@@ -33,6 +33,10 @@ void CreateBombProp(Room*,int,int);
 
 void CreateCommonBox(Room*,int,int);
 
+void CreateRedBox(Room*,int,int);
+
+void CreateGoldenBox(Room*,int,int);
+
 void CreateYumHeart(Room*,int,int);
 
 void CreateBrotherBobbyProp(Room*,int,int);
@@ -44,6 +48,10 @@ void CreateHaloOfFilesProp(Room*,int,int);
 void CreateWoodenSpoon(Room*,int,int);
 
 void CreateSadOnion(Room*,int,int);
+
+void CreateMark(Room*,int,int);
+
+void CreatePentagram(Room*,int,int);
 
 void CreateGuppyPaw(Room*,int,int);
 
@@ -70,8 +78,6 @@ void CreateCardHierophant(Room*,int,int);
 void CreateCardLovers(Room*,int,int);
 
 void CreateCardJustice(Room*,int,int);
-
-void CreateCardJoker(Room*,int,int);
 
 void CreatePill(Room*,int,int);
 

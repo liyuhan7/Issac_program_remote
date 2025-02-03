@@ -40,9 +40,9 @@ void CreatePlayer()
         player->ShootDelay = 15;
         player->ShootRange = 30;
         player->BuffetType = CommonBuffetFriendly;
-        player->hp_max = 1;
-        player->hp = 1;
-        player->DamageValue = 100;
+        player->hp_max = 6;
+        player->hp = 6;
+        player->DamageValue = 1;
         player->Money = 0;
         player->BombNumber = 0;
         player->BombDelay = 30;
@@ -134,23 +134,40 @@ void CreatePlayer()
 void ToMovePlayer()
 {
     const Uint8* keyState = SDL_GetKeyboardState(NULL);
-    if (keyState[SDL_SCANCODE_W])
+    if (keyState[SDL_SCANCODE_W] && keyState[SDL_SCANCODE_A])
+    {
+        player->ax = -ACC_SPEED_START;
+        player->ay = -ACC_SPEED_START;
+        player->surface = player->surfaceL;
+    }else if (keyState[SDL_SCANCODE_W] && keyState[SDL_SCANCODE_D])
+    {
+        player->ax = ACC_SPEED_START;
+        player->ay = -ACC_SPEED_START;
+        player->surface = player->surfaceR;
+    }else if (keyState[SDL_SCANCODE_S] && keyState[SDL_SCANCODE_A])
+    {
+        player->ax = -ACC_SPEED_START;
+        player->ay = ACC_SPEED_START;
+        player->surface = player->surfaceL;
+    }else if (keyState[SDL_SCANCODE_S] && keyState[SDL_SCANCODE_D])
+    {
+        player->ax = ACC_SPEED_START;
+        player->ay = ACC_SPEED_START;
+        player->surface = player->surfaceR;
+    }else if (keyState[SDL_SCANCODE_W])
     {
         player->facing = U;
         player->ay = -ACC_SPEED_START;
-    }
-    if (keyState[SDL_SCANCODE_S])
+    }else if (keyState[SDL_SCANCODE_S])
     {
         player->facing = D;
         player->ay = ACC_SPEED_START;
-    }
-    if (keyState[SDL_SCANCODE_D])
+    }else if (keyState[SDL_SCANCODE_D])
     {
         player->facing = R;
         player->surface = player->surfaceR;
         player->ax = ACC_SPEED_START;
-    }
-    if (keyState[SDL_SCANCODE_A])
+    }else if (keyState[SDL_SCANCODE_A])
     {
         player->facing = L;
         player->surface = player->surfaceL;
@@ -334,7 +351,7 @@ void DoPlayerProps()
             {
                 while (targetMonster != NULL)
                 {
-                    if (targetMonster->type == monster)
+                    if (targetMonster->type == monster || targetMonster->type == boss)
                     {
                         if (Distance(targetMonster->x+targetMonster->w/2,targetMonster->y+targetMonster->h/2,target->x+target->w/2,target->y+target->h/2) <= target->DetectRange)
                         {

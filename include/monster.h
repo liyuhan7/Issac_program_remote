@@ -52,4 +52,8 @@ void CreateMaw(Room*,double,double);
 
 void CreateHost(Room*,double,double);
 
+void CreateDip(Room*,double,double);
+
+void CreateSquirt(Room*,double,double);
+
 #endif //MONSTER_H

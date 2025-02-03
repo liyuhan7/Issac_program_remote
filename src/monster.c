@@ -68,6 +68,12 @@ void CreateMonster(MonsterType type,Room* ROOM,double x ,double y)
     case Host:
         CreateHost(ROOM,x,y);
         break;
+    case Dip:
+        CreateDip(ROOM,x,y);
+        break;
+    case Squirt:
+        CreateSquirt(ROOM,x,y);
+        break;
     default:
         break;
     }
@@ -396,7 +402,7 @@ void CreateHopper(Room* ROOM,double x,double y)
     Monster->attr = hostile;
     Monster->ID = ID_LIBRARY++;
     Monster->x = x*SQUARE_SIZE;
-    Monster->y = x*SQUARE_SIZE;
+    Monster->y = y*SQUARE_SIZE;
     Monster->w = SQUARE_SIZE;
     Monster->h = SQUARE_SIZE;
     Monster->facing = C;
@@ -426,7 +432,7 @@ void CreateTrite(Room* ROOM,double x,double y)
     Monster->attr = hostile;
     Monster->ID = ID_LIBRARY++;
     Monster->x = x*SQUARE_SIZE;
-    Monster->y = x*SQUARE_SIZE;
+    Monster->y = y*SQUARE_SIZE;
     Monster->w = SQUARE_SIZE;
     Monster->h = SQUARE_SIZE;
     Monster->facing = C;
@@ -605,6 +611,65 @@ void CreateMaggot(Room* ROOM,double x,double y)
     Monster->SurfaceSituation = 1;
     Monster->surface1 = IMG_Load("./external/image/Maggot1.png");
     Monster->surface2 = IMG_Load("./external/image/Maggot2.png");
+    AppendEntity(&ROOM->entities,Monster);
+}
+
+void CreateDip(Room* ROOM,double x,double y)
+{
+    Entity* Monster = (Entity*)calloc(1,sizeof(Entity));
+    Monster->type = monster;
+    Monster->DetailType = Dip;
+    Monster->attr = hostile;
+    Monster->ID = ID_LIBRARY++;
+    Monster->x = x*SQUARE_SIZE;
+    Monster->y = y*SQUARE_SIZE;
+    Monster->w = SQUARE_SIZE;
+    Monster->h = SQUARE_SIZE;
+    Monster->facing = C;
+    Monster->IsMoveable = true;
+    Monster->MoveWay = Straight;
+    Monster->MoveSpeed = 3;
+    Monster->MoveDelay = 5;
+    Monster->CanHurt = true;
+    Monster->IsLive = true;
+    Monster->hp_max = 1;
+    Monster->hp = 1;
+    Monster->DamageValue = 1;
+    Monster->IsFree = true;
+    Monster->surface = IMG_Load("./external/image/Dip1.png");
+    Monster->SurfaceSituation = 1;
+    Monster->surface1 = IMG_Load("./external/image/Dip1.png");
+    Monster->surface2 = IMG_Load("./external/image/Dip2.png");
+    AppendEntity(&ROOM->entities,Monster);
+}
+
+void CreateSquirt(Room* ROOM,double x,double y)
+{
+    Entity* Monster = (Entity*)calloc(1,sizeof(Entity));
+    Monster->type = monster;
+    Monster->DetailType = Squirt;
+    Monster->attr = hostile;
+    Monster->ID = ID_LIBRARY++;
+    Monster->x = x*SQUARE_SIZE;
+    Monster->y = y*SQUARE_SIZE;
+    Monster->w = SQUARE_SIZE;
+    Monster->h = SQUARE_SIZE;
+    Monster->facing = C;
+    Monster->IsMoveable = true;
+    Monster->MoveWay = Straight;
+    Monster->MoveSpeed = 3;
+    Monster->MoveDelay = 5;
+    Monster->CanHurt = true;
+    Monster->IsLive = true;
+    Monster->hp_max = 3;
+    Monster->hp = 3;
+    Monster->DamageValue = 1;
+    Monster->DetectWay = Round;
+    Monster->DetectRange = 200;
+    Monster->surface = IMG_Load("./external/image/Squirt1.png");
+    Monster->SurfaceSituation = 1;
+    Monster->surface1 = IMG_Load("./external/image/Squirt1.png");
+    Monster->surface2 = IMG_Load("./external/image/Squirt2.png");
     AppendEntity(&ROOM->entities,Monster);
 }
 
