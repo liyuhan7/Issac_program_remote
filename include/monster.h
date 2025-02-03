@@ -48,5 +48,8 @@ void CreateMaggot(Room*,double,double);
 
 void CreateCharger(Room*,double,double);
 
+void CreateMaw(Room*,double,double);
+
+void CreateHost(Room*,double,double);
 
 #endif //MONSTER_H

@@ -10,6 +10,7 @@ extern Map* map;
 extern Map* map1;
 extern Map* map2;
 extern Map* map3;
+extern Map* map4;
 extern Room* NextRoom;
 extern Map* NextMap;
 extern Player* player;
@@ -17,6 +18,7 @@ extern bool IsUpdateRoom;
 extern bool IsUpdateMap;
 extern int CardDamage;
 extern int CardMoveSpeed;
+extern int EndType;
 
 void LoadSquares()
 {
@@ -245,6 +247,12 @@ void CreateMap3()
     CommonRoom6->L = CommonRoom5;
     CommonRoom6->R = BonusRoom2;
     BonusRoom2->L = CommonRoom6;
+}
+
+void CreateMap4()
+{
+    map4 = calloc(1,sizeof(Map));
+    Room *EndRoom = CreateEndRoom(1,map4);
 }
 
 bool IsEmptyMap(Map* MAP)
@@ -592,7 +600,7 @@ Room* CreateLibrary(int type,Map* MAP)
 {
     Room* ROOM = (Room*)calloc(1,sizeof(Room));
     ROOM->type = Library;
-    ROOM->IsVisible = false;
+    ROOM->IsVisible = true;
     ROOM->RoomWidth = COMMON_ROOM_WIDTH;
     ROOM->RoomHeight = COMMON_ROOM_HEIGHT;
     ROOM->D = NULL;
@@ -610,11 +618,25 @@ Room* CreateLibrary(int type,Map* MAP)
     return ROOM;
 }
 
+Room* CreateEndRoom(int type,Map* MAP)
+{
+    Room* ROOM = (Room*)calloc(1,sizeof(Room));
+    ROOM->type = EndRoom;
+    ROOM->IsVisible = true;
+    ROOM->RoomWidth = COMMON_ROOM_WIDTH;
+    ROOM->RoomHeight = COMMON_ROOM_HEIGHT;
+    ROOM->Squares = calloc(ROOM->RoomHeight, sizeof(*ROOM->Squares));
+    CreateSquares(ROOM,&EndRoomSquares);
+    CreateEntities(ROOM,&EndRoomEntities);
+    AppendRoom(MAP,ROOM);
+    return ROOM;
+}
+
+
 void UpdateMap()
 {
     if (IsUpdateMap)
     {
-        if (NextMap == NULL)IsRunning = false;
         map = NextMap;
         room = map->head;
         player->x = room->RoomWidth/2*SQUARE_SIZE;

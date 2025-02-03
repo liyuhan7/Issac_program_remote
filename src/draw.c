@@ -12,14 +12,29 @@ SDL_Texture* effectTextTexture;
 SDL_Surface* effectTextSurface;
 char effectText[100];
 int effectDelay;
+extern int PlayerType;
 
 
 void LoadDelay()
 {
+    TTF_Init();
+    TTF_Init();
+    SDL_RenderClear(renderer);
     SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0xFF);
     SDL_RenderClear(renderer);
+    TTF_Font *font = TTF_OpenFont("./external/font/ALGER.TTF", 200);
+    SDL_Color FontColor = {.r=255, .g=255, .b=255, .a=255};
+    SDL_Rect TittleRect = {.x=WINDOW_WIDTH*6/25, .y=WINDOW_HEIGHT/4, .w=500, .h=200};
+    SDL_Surface* TittleSurface = TTF_RenderText_Solid(font, "L o a d i n g", FontColor);
+    SDL_Texture* TittleTexture = SDL_CreateTextureFromSurface(renderer, TittleSurface);
+    SDL_RenderCopy(renderer, TittleTexture, NULL, &TittleRect);
+    SDL_RenderPresent(renderer);
+    SDL_DestroyTexture(TittleTexture);
+    SDL_FreeSurface(TittleSurface);
+    TTF_CloseFont(font);
     SDL_RenderPresent(renderer);
     SDL_Delay(500);
+    TTF_Quit();
 }
 
 void DrawInterfaceMayi()
@@ -28,9 +43,36 @@ void DrawInterfaceMayi()
     SDL_Texture *TextureMayi = SDL_CreateTextureFromSurface(renderer, SurfaceMayi);
     SDL_Rect RectMayi = {.x=420, .y=300, .w=120, .h=120};
     SDL_RenderCopy(renderer, TextureMayi, NULL, &RectMayi);
-    SDL_RenderPresent(renderer);
     SDL_DestroyTexture(TextureMayi);
     SDL_FreeSurface(SurfaceMayi);
+    SDL_RenderPresent(renderer);
+}
+
+void DrawDeathInterface()
+{
+    BackgroundInit();
+    DrawTittle();
+    TTF_Init();
+    TTF_Font *font = TTF_OpenFont("./external/font/ALGER.TTF", 200);
+    SDL_Color QuitFontColor = {.r=255, .g=0, .b=0, .a=255};
+    SDL_Color ContinueFontColor = {.r=0, .g=255, .b=0, .a=255};
+    //Quit;
+    SDL_Rect QuitRect = {.x=WINDOW_WIDTH*7/25, .y=WINDOW_HEIGHT/10*7, .w=400, .h=50};
+    SDL_Surface* QuitSurface = TTF_RenderText_Solid(font, "Quit : Esc", QuitFontColor);
+    SDL_Texture* QuitTexture = SDL_CreateTextureFromSurface(renderer, QuitSurface);
+    SDL_RenderCopy(renderer, QuitTexture, NULL, &QuitRect);
+    SDL_DestroyTexture(QuitTexture);
+    SDL_FreeSurface(QuitSurface);
+    //Continue;
+    SDL_Rect ContinueRect = {.x=WINDOW_WIDTH*6/25, .y=WINDOW_HEIGHT/10*5, .w=500, .h=50};
+    SDL_Surface* ContinueSurface = TTF_RenderText_Solid(font, "Continue : Space", ContinueFontColor);
+    SDL_Texture* ContinueTexture = SDL_CreateTextureFromSurface(renderer, ContinueSurface);
+    SDL_RenderCopy(renderer, ContinueTexture, NULL, &ContinueRect);
+    SDL_DestroyTexture(ContinueTexture);
+    SDL_FreeSurface(ContinueSurface);
+    SDL_RenderPresent(renderer);
+    TTF_CloseFont(font);
+    TTF_Quit();
 }
 
 void DrawTittle()
@@ -42,10 +84,11 @@ void DrawTittle()
     SDL_Surface* TittleSurface = TTF_RenderText_Solid(font, "M  a  y  i", FontColor);
     SDL_Texture* TittleTexture = SDL_CreateTextureFromSurface(renderer, TittleSurface);
     SDL_RenderCopy(renderer, TittleTexture, NULL, &TittleRect);
-    SDL_RenderPresent(renderer);
     SDL_DestroyTexture(TittleTexture);
     SDL_FreeSurface(TittleSurface);
+    SDL_RenderPresent(renderer);
     TTF_CloseFont(font);
+    TTF_Quit();
 }
 
 void DrawHintText()
@@ -350,7 +393,7 @@ void DrawPickUpPropEffect()
     TTF_Font *font = TTF_OpenFont("./external/font/ALGER.TTF", 150);
     SDL_Color FontColor = {.r=255, .g=255, .b=255, .a=0};
     SDL_Rect effectRect = {.w=500, .h=50, .x=ROOM_RENDER_X+5*SQUARE_SIZE/2, .y=ROOM_RENDER_Y+2*SQUARE_SIZE};
-    if (effectDelay == 50)
+    if (effectDelay == 50 || effectDelay == 500)
     {
         effectTextSurface = TTF_RenderText_Solid(font, effectText, FontColor);
         effectTextTexture = SDL_CreateTextureFromSurface(renderer, effectTextSurface);
@@ -365,6 +408,72 @@ void DrawPickUpPropEffect()
         effectTextTexture = NULL;
         memset(effectText,0,sizeof(effectText));
     }
+    TTF_CloseFont(font);
+    TTF_Quit();
+}
+
+void DrawPlayerSelect()
+{
+    BackgroundInit();
+    TTF_Init();
+    TTF_Font *font = TTF_OpenFont("./external/font/ALGER.TTF", 150);
+    SDL_Color FontColor = {.r=255, .g=255, .b=255, .a=0};
+    SDL_Surface *surfaceLeft = IMG_Load("./external/image/LEFT.png");
+    SDL_Texture *textureLeft = SDL_CreateTextureFromSurface(renderer, surfaceLeft);
+    SDL_Rect LeftRect = {.x = 320, .y = 540, .w = 100, .h = 100};
+    SDL_RenderCopy(renderer, textureLeft, NULL, &LeftRect);
+    SDL_DestroyTexture(textureLeft);
+    SDL_FreeSurface(surfaceLeft);
+    SDL_Surface *surfaceRight = IMG_Load("./external/image/RIGHT.png");
+    SDL_Texture *textureRight = SDL_CreateTextureFromSurface(renderer, surfaceRight);
+    SDL_Rect RightRect = {.x = 560, .y = 540, .w = 100, .h = 100};
+    SDL_RenderCopy(renderer, textureRight, NULL, &RightRect);
+    SDL_DestroyTexture(textureRight);
+    SDL_FreeSurface(surfaceRight);
+    if (PlayerType == 0)
+    {
+        SDL_Rect NameRect = {.x=WINDOW_WIDTH*6/25, .y=WINDOW_HEIGHT/10, .w=500, .h=200};
+        SDL_Surface* NameSurface = TTF_RenderText_Solid(font, "M  a  y  i", FontColor);
+        SDL_Texture* NameTexture = SDL_CreateTextureFromSurface(renderer, NameSurface);
+        SDL_RenderCopy(renderer, NameTexture, NULL, &NameRect);
+        SDL_DestroyTexture(NameTexture);
+        SDL_FreeSurface(NameSurface);
+        SDL_Surface *SurfaceMayi =  IMG_Load("./external/image/Mayi_left.png");
+        SDL_Texture *TextureMayi = SDL_CreateTextureFromSurface(renderer, SurfaceMayi);
+        SDL_Rect RectMayi = {.x=420, .y=300, .w=120, .h=120};
+        SDL_RenderCopy(renderer, TextureMayi, NULL, &RectMayi);
+        SDL_DestroyTexture(TextureMayi);
+        SDL_FreeSurface(SurfaceMayi);
+    }else if(PlayerType == 1)
+    {
+        SDL_Rect NameRect = {.x=WINDOW_WIDTH*6/25, .y=WINDOW_HEIGHT/10, .w=500, .h=200};
+        SDL_Surface* NameSurface = TTF_RenderText_Solid(font, "N   i   u", FontColor);
+        SDL_Texture* NameTexture = SDL_CreateTextureFromSurface(renderer, NameSurface);
+        SDL_RenderCopy(renderer, NameTexture, NULL, &NameRect);
+        SDL_DestroyTexture(NameTexture);
+        SDL_FreeSurface(NameSurface);
+        SDL_Surface *SurfaceNiu =  IMG_Load("./external/image/Niu_left.png");
+        SDL_Texture *TextureNiu = SDL_CreateTextureFromSurface(renderer, SurfaceNiu);
+        SDL_Rect RectNiu = {.x=420, .y=300, .w=120, .h=120};
+        SDL_RenderCopy(renderer, TextureNiu, NULL, &RectNiu);
+        SDL_DestroyTexture(TextureNiu);
+        SDL_FreeSurface(SurfaceNiu);
+    }else if(PlayerType == 2)
+    {
+        SDL_Rect NameRect = {.x=WINDOW_WIDTH*6/25, .y=WINDOW_HEIGHT/10, .w=500, .h=200};
+        SDL_Surface* NameSurface = TTF_RenderText_Solid(font, "S h u i l o n g", FontColor);
+        SDL_Texture* NameTexture = SDL_CreateTextureFromSurface(renderer, NameSurface);
+        SDL_RenderCopy(renderer, NameTexture, NULL, &NameRect);
+        SDL_DestroyTexture(NameTexture);
+        SDL_FreeSurface(NameSurface);
+        SDL_Surface *SurfaceShuilong =  IMG_Load("./external/image/ShuiLong_left.png");
+        SDL_Texture *TextureShuilong = SDL_CreateTextureFromSurface(renderer, SurfaceShuilong);
+        SDL_Rect RectShuilong = {.x=420, .y=300, .w=120, .h=120};
+        SDL_RenderCopy(renderer, TextureShuilong, NULL, &RectShuilong);
+        SDL_DestroyTexture(TextureShuilong);
+        SDL_FreeSurface(SurfaceShuilong);
+    }
+    SDL_RenderPresent(renderer);
     TTF_CloseFont(font);
     TTF_Quit();
 }

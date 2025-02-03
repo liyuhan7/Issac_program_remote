@@ -59,4 +59,8 @@ void DetectSack(Entity*);
 
 void DetectBoil(Entity*);
 
+void DetectMaw(Entity*);
+
+void DetectHost(Entity*);
+
 #endif //DETECT_H

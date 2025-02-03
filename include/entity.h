@@ -49,6 +49,10 @@ void CreateSpike(Room*,int,int);
 
 void CreateShit(Room*,int,int);
 
+void CreateMetalBlock(Room*,int,int);
+
+void CreateIsaac(Room*,int,int);
+
 void CreateBuffetPlayer1();
 
 void CreateBuffetMonster1(Entity*,double,double);

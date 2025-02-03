@@ -17,10 +17,13 @@ Map* map;
 Map* map1;
 Map* map2;
 Map* map3;
+Map* map4;
 bool IsUpdateRoom = false;
 bool IsUpdateMap = false;
 Room* NextRoom;
 Map* NextMap;
+int EndType;
+int PlayerType;
 
 int Distance(int x1, int y1, int x2, int y2)
 {

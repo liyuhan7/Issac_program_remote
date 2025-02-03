@@ -79,4 +79,8 @@ void CreateMysteriousCandy(Room*,int,int);
 
 void CreateCallus(Room*,int,int);
 
+void CreateDeathBook(Room*,int,int);
+
+void CreateCbook(Room*,int,int);
+
 #endif //PROP_H

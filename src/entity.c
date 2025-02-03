@@ -386,6 +386,12 @@ void CreateBarrier(BarrierType type,Room* ROOM,int x, int y)
     case shit:
         CreateShit(ROOM,x,y);
         break;
+    case MetalBlock:
+        CreateMetalBlock(ROOM,x,y);
+        break;
+    case Isaac:
+        CreateIsaac(ROOM,x,y);
+        break;
     default:
         break;
     }
@@ -555,6 +561,38 @@ void CreateSpike(Room* ROOM,int x, int y)
     Barrier->CanHurt = true;
     Barrier->DamageValue = 1;
     Barrier->surface = IMG_Load("./external/image/spike.png");
+    AppendEntity(&(ROOM->entities),Barrier);
+}
+
+void CreateMetalBlock(Room* ROOM,int x, int y)
+{
+    Entity* Barrier = (Entity*)calloc(1,sizeof(Entity));
+    Barrier->type = barrier;
+    Barrier->DetailType = MetalBlock;
+    Barrier->attr  = neutral;
+    Barrier->ID = ID_LIBRARY++;
+    Barrier->x = x*SQUARE_SIZE;
+    Barrier->y = y*SQUARE_SIZE;
+    Barrier->w = SQUARE_SIZE;
+    Barrier->h = SQUARE_SIZE;
+    Barrier->surface = IMG_Load("./external/image/MetalBlock.png");
+    ROOM->Squares[y][x].IsReach = false;
+    AppendEntity(&(ROOM->entities),Barrier);
+}
+
+void CreateIsaac(Room* ROOM,int x, int y)
+{
+    Entity* Barrier = (Entity*)calloc(1,sizeof(Entity));
+    Barrier->type = barrier;
+    Barrier->DetailType = Isaac;
+    Barrier->attr  = neutral;
+    Barrier->ID = ID_LIBRARY++;
+    Barrier->x = x*SQUARE_SIZE;
+    Barrier->y = y*SQUARE_SIZE;
+    Barrier->w = SQUARE_SIZE;
+    Barrier->h = SQUARE_SIZE;
+    Barrier->surface = IMG_Load("./external/image/Isaac.png");
+    ROOM->Squares[y][x].IsReach = false;
     AppendEntity(&(ROOM->entities),Barrier);
 }
 

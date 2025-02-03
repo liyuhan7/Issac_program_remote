@@ -42,6 +42,9 @@ void CreateProp(PropType PropType,Room* ROOM,int x,int y)
     case YumHeart:
         CreateYumHeart(ROOM,x,y);
         break;
+    case DeathBook:
+        CreateDeathBook(ROOM,x,y);
+        break;
     case BrotherBobby:
         CreateBrotherBobbyProp(ROOM,x,y);
         break;
@@ -104,6 +107,9 @@ void CreateProp(PropType PropType,Room* ROOM,int x,int y)
         break;
     case Pill:
         CreatePill(ROOM,x,y);
+        break;
+    case Cbook:
+        CreateCbook(ROOM,x,y);
         break;
     default:
         break;
@@ -182,10 +188,8 @@ void DetectPickUpProp(Entity* TargetEntity)
         effectDelay = 50;
         break;
     case MagicMushroom:
-        player->w = player->w*5/4;
-        player->h = player->h*5/4;
         player->MoveSpeedLimit += 1;
-        player->DamageValue +=1;
+        player->DamageValue +=2;
         player->hp_max += 2;
         player->hp = player->hp_max;
         sprintf(effectText,"Damage  Up  MoveSpeed  Up");
@@ -193,6 +197,7 @@ void DetectPickUpProp(Entity* TargetEntity)
         break;
     case YumHeart:
     case GuppyPaw:
+    case DeathBook:
         DisplaceEntity(&room->entities,TargetEntity);
         AppendEntity(&player->props,TargetEntity);
         if (player->PlayerProp!=NULL)
@@ -226,9 +231,9 @@ void DetectPickUpProp(Entity* TargetEntity)
     case Emperor:
     case Hierophant:
     case Lovers:
-    case Joker:
     case Justice:
     case Pill:
+    case Cbook:
         DisplaceEntity(&room->entities,TargetEntity);
         if (player->PlayerCard!=NULL)
         {
@@ -450,6 +455,23 @@ void CreateYumHeart(Room* ROOM,int x,int y)
     Prop -> DelayTime = 0;
     Prop -> chargeValue = 4;
     Prop->surface = IMG_Load("./external/image/YumHeart.png");
+    AppendEntity(&ROOM->entities, Prop);
+}
+
+void CreateDeathBook(Room* ROOM,int x,int y)
+{
+    Entity* Prop = (Entity*)calloc(1, sizeof(Entity));
+    Prop -> type = prop;
+    Prop -> DetailType = DeathBook;
+    Prop->attr = active;;
+    Prop -> ID = ID_LIBRARY++;
+    Prop -> x = x*SQUARE_SIZE;
+    Prop -> y = y*SQUARE_SIZE;
+    Prop -> w = SQUARE_SIZE;
+    Prop -> h = SQUARE_SIZE;
+    Prop -> DelayTime = 0;
+    Prop -> chargeValue = 5;
+    Prop->surface = IMG_Load("./external/image/DeathBook.png");
     AppendEntity(&ROOM->entities, Prop);
 }
 
@@ -807,5 +829,20 @@ void CreatePill(Room* ROOM,int x, int y)
     Prop -> w = SQUARE_SIZE;
     Prop -> h = SQUARE_SIZE;
     Prop->surface = IMG_Load("./external/image/Pill.png");
+    AppendEntity(&ROOM->entities, Prop);
+}
+
+void CreateCbook(Room* ROOM,int x, int y)
+{
+    Entity* Prop = (Entity*)calloc(1, sizeof(Entity));
+    Prop -> type = prop;
+    Prop -> DetailType = Cbook;
+    Prop->attr = active;
+    Prop -> ID = ID_LIBRARY++;
+    Prop -> x = x*SQUARE_SIZE;
+    Prop -> y = y*SQUARE_SIZE;
+    Prop -> w = SQUARE_SIZE;
+    Prop -> h = SQUARE_SIZE;
+    Prop->surface = IMG_Load("./external/image/Cbook.png");
     AppendEntity(&ROOM->entities, Prop);
 }

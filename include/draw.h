@@ -12,6 +12,8 @@ void LoadDelay();
 
 void DrawInterfaceMayi();
 
+void DrawDeathInterface();
+
 void DrawTittle();
 
 void DrawHintText();
@@ -31,5 +33,7 @@ void DrawEntity(Entity*);
 void DrawPlayerProps();
 
 void DrawPickUpPropEffect();
+
+void DrawPlayerSelect();
 
 #endif //DRAW_H

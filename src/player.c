@@ -15,42 +15,120 @@ int CardMoveSpeed;
 extern int effectDelay;
 extern char effectText[100];
 extern Entity* Boss;
+extern int EndType;
+extern int PlayerType;
 
 
 void CreatePlayer()
 {
-    player->attr = friendly;
-    player->x = 7*SQUARE_SIZE;
-    player->y = 5*SQUARE_SIZE;
-    player->w = SQUARE_SIZE;
-    player->h = SQUARE_SIZE;
-    player->vx = 0;
-    player->vy = 0;
-    player->ax = 0;
-    player->ay = 0;
-    player->facing = C;
-    player->MoveSpeedLimit = 10;
-    player->ShootVector = C;
-    player->ShootSpeed = 10;
-    player->ShootDelay = 10;
-    player->ShootRange = 30;
-    player->BuffetType = CommonBuffetFriendly;
-    player->hp_max = 6;
-    player->hp = 6;
-    player->DamageValue = 1;
-    player->Money = 10;
-    player->BombNumber = 10;
-    player->BombDelay = 30;
-    player->KeyNumber = 2;
-    player->IsInvincible = false;
-    player->props.head = NULL;
-    player->props.tail = NULL;
-    player->PlayerProp = NULL;
-    player->PlayerTrinket = NULL;
-    player->PlayerCard = NULL;
-    player->surface = IMG_Load("./external/image/Mayi_left.png");
-    player->surfaceL = IMG_Load("./external/image/Mayi_left.png");
-    player->surfaceR = IMG_Load("./external/image/Mayi_right.png");
+    switch (PlayerType)
+    {
+    case 0:
+        player->attr = friendly;
+        player->x = 7*SQUARE_SIZE;
+        player->y = 5*SQUARE_SIZE;
+        player->w = SQUARE_SIZE;
+        player->h = SQUARE_SIZE;
+        player->vx = 0;
+        player->vy = 0;
+        player->ax = 0;
+        player->ay = 0;
+        player->facing = C;
+        player->MoveSpeedLimit = 10;
+        player->ShootVector = C;
+        player->ShootSpeed = 15;
+        player->ShootDelay = 15;
+        player->ShootRange = 30;
+        player->BuffetType = CommonBuffetFriendly;
+        player->hp_max = 1;
+        player->hp = 1;
+        player->DamageValue = 100;
+        player->Money = 0;
+        player->BombNumber = 0;
+        player->BombDelay = 30;
+        player->KeyNumber = 0;
+        player->IsInvincible = false;
+        player->props.head = NULL;
+        player->props.tail = NULL;
+        player->PlayerProp = NULL;
+        player->PlayerTrinket = NULL;
+        player->PlayerCard = NULL;
+        player->surface = IMG_Load("./external/image/Mayi_left.png");
+        player->surfaceL = IMG_Load("./external/image/Mayi_left.png");
+        player->surfaceR = IMG_Load("./external/image/Mayi_right.png");
+        break;
+    case 1:
+        player->attr = friendly;
+        player->x = 7*SQUARE_SIZE;
+        player->y = 5*SQUARE_SIZE;
+        player->w = SQUARE_SIZE;
+        player->h = SQUARE_SIZE;
+        player->vx = 0;
+        player->vy = 0;
+        player->ax = 0;
+        player->ay = 0;
+        player->facing = C;
+        player->MoveSpeedLimit = 8;
+        player->ShootVector = C;
+        player->ShootSpeed = 15;
+        player->ShootDelay = 15;
+        player->ShootRange = 30;
+        player->BuffetType = CommonBuffetFriendly;
+        player->hp_max = 10;
+        player->hp = 10;
+        player->DamageValue = 1;
+        player->Money = 0;
+        player->BombNumber = 0;
+        player->BombDelay = 30;
+        player->KeyNumber = 0;
+        player->IsInvincible = false;
+        player->props.head = NULL;
+        player->props.tail = NULL;
+        player->PlayerProp = NULL;
+        player->PlayerTrinket = NULL;
+        player->PlayerCard = NULL;
+        player->surface = IMG_Load("./external/image/Niu_left.png");
+        player->surfaceL = IMG_Load("./external/image/Niu_left.png");
+        player->surfaceR = IMG_Load("./external/image/Niu_right.png");
+        break;
+    case 2:
+        player->attr = friendly;
+        player->x = 7*SQUARE_SIZE;
+        player->y = 5*SQUARE_SIZE;
+        player->w = SQUARE_SIZE;
+        player->h = SQUARE_SIZE;
+        player->vx = 0;
+        player->vy = 0;
+        player->ax = 0;
+        player->ay = 0;
+        player->facing = C;
+        player->MoveSpeedLimit = 10;
+        player->CanFly = true;
+        player->ShootVector = C;
+        player->ShootSpeed = 10;
+        player->ShootDelay = 10;
+        player->ShootRange = 30;
+        player->BuffetType = CommonBuffetFriendly;
+        player->hp_max = 4;
+        player->hp = 4;
+        player->DamageValue = 1;
+        player->Money = 0;
+        player->BombNumber = 0;
+        player->BombDelay = 30;
+        player->KeyNumber = 0;
+        player->IsInvincible = false;
+        player->props.head = NULL;
+        player->props.tail = NULL;
+        player->PlayerProp = NULL;
+        player->PlayerTrinket = NULL;
+        player->PlayerCard = NULL;
+        player->surface = IMG_Load("./external/image/ShuiLong_left.png");
+        player->surfaceL = IMG_Load("./external/image/ShuiLong_left.png");
+        player->surfaceR = IMG_Load("./external/image/ShuiLong_right.png");
+        break;
+    default:
+        break;
+    }
 }
 
 void ToMovePlayer()
@@ -107,6 +185,7 @@ void DoPlayer()
         }else if (op.type == SDL_QUIT)
         {
             IsRunning = false;
+            EndType = 1;
         }
     }
 }
@@ -202,6 +281,18 @@ void PlayerUseProp()
             player->HaveSoulHeart = true;
             player->SoulHeartValue += 6;
             IsLimitValue(&player->hp,player->hp_max);
+            break;
+        case DeathBook:
+            Entity* entity = room->entities.head;
+            while (entity!=NULL)
+            {
+                if (entity->type == monster || entity->type == boss)
+                {
+                    entity->hp -= 40;
+                }
+                entity = entity->next;
+            }
+            Prop->DelayTime= Prop->chargeValue;
             break;
         default:
             break;
@@ -383,7 +474,9 @@ void PlayerUseCard()
             free(player->PlayerCard);
             player->PlayerCard = NULL;
             break;
-        case Joker:
+        case Cbook:
+            sprintf(effectText,"C Language Level UP UP UP!");
+            effectDelay = 500;
             free(player->PlayerCard);
             player->PlayerCard = NULL;
             break;

@@ -33,6 +33,7 @@ typedef enum
     StoreRoom,
     HideRoom,
     Library,
+    EndRoom,
     KindsOfRoom
 }RoomType;
 
@@ -99,6 +100,8 @@ typedef enum
     RedFire,
     BlueFire,
     shit,
+    MetalBlock,
+    Isaac,
     KindsOfBarrier,
 }BarrierType;
 
@@ -138,6 +141,7 @@ typedef enum
     KindsOfPassivePropSpecial,
     YumHeart,
     GuppyPaw,
+    DeathBook,
     KindsOfActiveProp,
     Fool,
     Empress,
@@ -152,6 +156,7 @@ typedef enum
     SwallowCoin,
     BlindRage,
     Callus,
+    Cbook,
     KindsOfDecoration,
 }PropType;
 
@@ -174,6 +179,8 @@ typedef enum
     Boil,
     Maggot,
     Charger,
+    Maw,
+    Host,
     KindsOfMonster
 }MonsterType;
 
@@ -267,6 +274,7 @@ typedef struct
     int ay;
     Vector facing;
     int MoveSpeedLimit;
+    bool CanFly;
     Vector ShootVector;
     int ShootSpeed;
     int ShootDelay;

@@ -9,4 +9,6 @@ int InterfaceInit();
 
 void BackgroundInit();
 
+int SelectPlayer();
+
 #endif //INTERFACE_H

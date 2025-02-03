@@ -1,6 +1,8 @@
 //
 // Created by 24125 on 25-1-19.
 //
+#include <math.h>
+
 #include "common.h"
 extern int InvincibleTime;
 extern bool IsRunning;
@@ -12,7 +14,9 @@ extern Map* map;
 extern Map* map1;
 extern Map* map2;
 extern Map* map3;
+extern Map* map4;
 extern Entity* Boss;
+extern int EndType;
 
 void IsLimitValue(int *value, const int limit)
 {
@@ -63,6 +67,7 @@ void DetectPlayer()
     if (player->hp <= 0 && !player->HaveSoulHeart && !player->HaveBlackHeart)
     {
         IsRunning = false;
+        EndType = 2;
     }
 }
 
@@ -138,10 +143,13 @@ void DetectBuffet(Entity* buffet)
     {
         if (entity->type == monster || entity->type == boss)
         {
-            if (JudgeCrashEntity(entity,buffet) && entity->attr != buffet->attr && !entity->IsInvincible)
+            if (JudgeCrashEntity(entity,buffet) && entity->attr != buffet->attr)
             {
                 buffet->DelayTime = 0;
-                entity->hp -= buffet->DamageValue;
+                if (!entity->IsInvincible)
+                {
+                    entity->hp -= buffet->DamageValue;
+                }
             }
         }else if (entity->type == barrier && entity->hp > 0)
         {
@@ -178,17 +186,22 @@ void DetectMonster(Entity* monster)
     if (monster->DetailType == Sack)
     {
         DetectSack(monster);
-    }
-    if (monster->DetailType == Boil)
+    }else if (monster->DetailType == Boil)
     {
         DetectBoil(monster);
+    }else if (monster->DetailType == Maw)
+    {
+        DetectMaw(monster);
+    }else if (monster->DetailType == Host)
+    {
+        DetectHost(monster);
     }
     Entity* entity = room->entities.head;
     while (entity != NULL)
     {
         if (entity->type == barrier && entity->CanHurt)
         {
-            if (JudgeCrashEntity(entity,monster) && entity->attr != monster->attr)
+            if (JudgeCrashEntity(entity,monster) && entity->attr != monster->attr && !entity->IsInvincible)
             {
                 if (entity->DetailType == RedFire || entity->DetailType == BlueFire)
                 {
@@ -375,7 +388,7 @@ Room* PlayerReachDoor()
                     NextMap = map3;
                 }else if (map == map3)
                 {
-                    NextMap = NULL;
+                    NextMap = map4;
                 }
                 return NULL;
             }
@@ -470,6 +483,8 @@ bool JudgeLocationValidPlayer()
         default:
             break;
     }
+    if (player->x < SQUARE_SIZE || player->x + player->w > (room->RoomWidth-1)*SQUARE_SIZE || player->y < SQUARE_SIZE || player->y + player->h > (room->RoomHeight-1)*SQUARE_SIZE)return false;
+    if (player->CanFly)return true;
     if (!room->Squares[player->y/SQUARE_SIZE][player->x/SQUARE_SIZE].IsReach)return false;
     if (!room->Squares[(player->y+player->h-1)/SQUARE_SIZE][player->x/SQUARE_SIZE].IsReach)return false;
     if (!room->Squares[player->y/SQUARE_SIZE][(player->x+player->w-1)/SQUARE_SIZE].IsReach)return false;
@@ -545,7 +560,7 @@ bool DetectPlayerHurt(Entity* TargetEntity)
 {
     if (JudgeCrashPlayer(TargetEntity) && TargetEntity->CanHurt && player->attr != TargetEntity->attr && !TargetEntity->IsInvincible)
     {
-        if (TargetEntity->type == barrier && TargetEntity->DetailType == spike && player->PlayerTrinket != NULL && player->PlayerTrinket->DetailType == Callus)return false;
+        if (TargetEntity->type == barrier && TargetEntity->DetailType == spike && ((player->PlayerTrinket != NULL && player->PlayerTrinket->DetailType == Callus) || player->CanFly) )return false;
         if (!player->IsInvincible)
         {
             PlayerHurt(TargetEntity->DamageValue);
@@ -719,5 +734,54 @@ void DetectBoil(Entity* Monster)
         Entity* Temp = temp;
         temp = temp->next;
         if (Temp->type == monster && Temp->DetailType == Boil && JudgeCrashEntity(Temp,Monster) && Temp != Monster)RemoveEntity(&room->entities,Temp);
+    }
+}
+
+void DetectMaw(Entity* Monster)
+{
+    if (Monster->DelayTime > 0)
+    {
+        Monster->DelayTime--;
+        return;
+    }
+    if (JudgeMonsterRange(Monster))
+    {
+        double dx = player->x - Monster->x;
+        double dy = player->y - Monster->y;
+        double length = sqrt(dx*dx + dy*dy);
+        if (length > 0)
+        {
+            CreateBuffetMonster1(Monster,dx/length,dy/length);
+        }
+        Monster->DelayTime = 80;
+    }
+}
+
+void DetectHost(Entity* Monster)
+{
+    if (Monster->DelayTime > 0)
+    {
+        Monster->DelayTime--;
+        return;
+    }
+    if (Monster->SurfaceSituation == -1)
+    {
+        Monster->IsInvincible = true;
+        Monster->surface = Monster->surface1;
+        Monster->SurfaceSituation = 0;
+    }
+    if (JudgeMonsterRange(Monster) && Monster->SurfaceSituation == 0)
+    {
+        Monster->IsInvincible = false;
+        Monster->surface = Monster->surface2;
+        Monster->SurfaceSituation = -1;
+        double dx = player->x - Monster->x;
+        double dy = player->y - Monster->y;
+        double length = sqrt(dx*dx + dy*dy);
+        if (length > 0)
+        {
+            CreateBuffetMonster1(Monster,dx/length,dy/length);
+        }
+        Monster->DelayTime = 80;
     }
 }

@@ -419,7 +419,7 @@ void SkillBoss()
 					Monster->facing = C;
 					Monster->IsMoveable = true;
 					Monster->MoveWay = Straight;
-					Monster->MoveSpeed = 6;
+					Monster->MoveSpeed = 4;
 					Monster->MoveDelay = 5;
 					Monster->IsLive = true;
 					Monster->hp_max = 4;

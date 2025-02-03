@@ -62,6 +62,12 @@ void CreateMonster(MonsterType type,Room* ROOM,double x ,double y)
     case Charger:
         CreateCharger(ROOM,x,y);
         break;
+    case Maw:
+        CreateMaw(ROOM,x,y);
+        break;
+    case Host:
+        CreateHost(ROOM,x,y);
+        break;
     default:
         break;
     }
@@ -630,4 +636,53 @@ void CreateCharger(Room* ROOM,double x,double y)
     Monster->surface1 = IMG_Load("./external/image/Charger1.png");
     Monster->surface2 = IMG_Load("./external/image/Charger2.png");
     AppendEntity(&ROOM->entities,Monster);
+}
+
+void CreateMaw(Room* ROOM,double x, double y)
+{
+    Entity* Monster = (Entity*)calloc(1,sizeof(Entity));
+    Monster->type = monster;
+    Monster->DetailType = Maw;
+    Monster->attr = hostile;
+    Monster->ID = ID_LIBRARY++;
+    Monster->x = x*SQUARE_SIZE;
+    Monster->y = y*SQUARE_SIZE;
+    Monster->w = SQUARE_SIZE;
+    Monster->h = SQUARE_SIZE;
+    Monster->IsLive = true;
+    Monster->hp_max = 4;
+    Monster->hp = 4;
+    Monster->ShootRange = 40;
+    Monster->DetectWay = Round;
+    Monster->DetectRange = 300;
+    Monster->surface = IMG_Load("./external/image/Maw1.png");
+    Monster->SurfaceSituation = 1;
+    Monster->surface1 = IMG_Load("./external/image/Maw1.png");
+    Monster->surface2 = IMG_Load("./external/image/Maw2.png");
+    AppendEntity(&(ROOM->entities),Monster);
+}
+
+void CreateHost(Room* ROOM,double x, double y)
+{
+    Entity* Monster = (Entity*)calloc(1,sizeof(Entity));
+    Monster->type = monster;
+    Monster->DetailType = Host;
+    Monster->attr = hostile;
+    Monster->ID = ID_LIBRARY++;
+    Monster->x = x*SQUARE_SIZE;
+    Monster->y = y*SQUARE_SIZE;
+    Monster->w = SQUARE_SIZE;
+    Monster->h = SQUARE_SIZE;
+    Monster->IsLive = true;
+    Monster->hp_max = 6;
+    Monster->hp = 6;
+    Monster->ShootRange = 40;
+    Monster->DetectWay = Round;
+    Monster->DetectRange = 250;
+    Monster->IsInvincible = true;
+    Monster->surface = IMG_Load("./external/image/Host1.png");
+    Monster->SurfaceSituation = 0;
+    Monster->surface1 = IMG_Load("./external/image/Host1.png");
+    Monster->surface2 = IMG_Load("./external/image/Host2.png");
+    AppendEntity(&(ROOM->entities),Monster);
 }
