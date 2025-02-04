@@ -10,6 +10,8 @@
 
 void CreatePlayer();
 
+void FreePlayer();
+
 void DoPlayer();
 
 void ToMovePlayer();

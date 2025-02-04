@@ -57,6 +57,9 @@ typedef enum
     StoreRoomFloor,
     HideRoomFloor,
     BossRoomFloor,
+    CommonFloor1,
+    CommonFloor2,
+    CommonFloor3,
     KindsOfFloor
 }FloorType;
 
@@ -67,6 +70,8 @@ typedef enum
     CurseRoomWall,
     StoreRoomWall,
     HideRoomWall,
+    CommonWall1,
+    CommonWall2,
     KindsOfWall
 }WallType;
 

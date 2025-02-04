@@ -131,6 +131,16 @@ void CreatePlayer()
     }
 }
 
+
+void FreePlayer()
+{
+    if (player == NULL)return;
+    FreeEntity(&player->props);
+    if (player->PlayerTrinket != NULL)free(player->PlayerTrinket);
+    if (player->PlayerCard != NULL)free(player->PlayerCard);
+    free(player);
+}
+
 void ToMovePlayer()
 {
     const Uint8* keyState = SDL_GetKeyboardState(NULL);

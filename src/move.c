@@ -38,6 +38,7 @@ void MovePlayer()
             if (ABS(player->vx) < player->MoveSpeedLimit)
             {
                 player->vx += player->ax;
+                IsLimitValue(&player->vx, player->MoveSpeedLimit);
             }
         }
         if (player->ay == 0)
@@ -54,6 +55,7 @@ void MovePlayer()
             if (ABS(player->vy) < player->MoveSpeedLimit)
             {
                 player->vy += player->ay;
+                IsLimitValue(&player->vy, player->MoveSpeedLimit);
             }
         }
         player->x += player->vx;
@@ -73,18 +75,26 @@ void MovePlayer()
             {
                 player->x = room->U->RoomWidth/2*SQUARE_SIZE;
                 player->y = (room->U->RoomHeight-2)*SQUARE_SIZE;
+                player->vx = 0;
+                player->vy = 0;
             }else if (NextRoom == room->D)
             {
                 player->x = room->D->RoomWidth/2*SQUARE_SIZE;
                 player->y = SQUARE_SIZE;
+                player->vx = 0;
+                player->vy = 0;
             }else if (NextRoom == room->R)
             {
                 player->x = SQUARE_SIZE;
                 player->y = (room->R->RoomHeight/2)*SQUARE_SIZE;
+                player->vx = 0;
+                player->vy = 0;
             }else if (NextRoom == room->L)
             {
                 player->x = (room->L->RoomWidth-2)*SQUARE_SIZE;
                 player->y = (room->L->RoomHeight/2)*SQUARE_SIZE;
+                player->vx = 0;
+                player->vy = 0;
             }
             IsUpdateRoom = true;
         }
@@ -243,11 +253,20 @@ void MoveMonster(Entity* monster)
         {
             if (room->type == BossRoom)
             {
-                monster->angle += 20;
-                if (monster->angle >= 360)monster->angle -= 360;
-                monster->x = Boss->x+Boss->w/2+cos(monster->angle * M_PI / 180)*monster->radius;
-                monster->y = Boss->y+Boss->h/2+sin(monster->angle * M_PI / 180)*monster->radius;
-                monster->MoveDelay = monster->MoveSpeed;
+                if (Boss != NULL)
+                {
+                    monster->angle += 20;
+                    if (monster->angle >= 360)monster->angle -= 360;
+                    monster->x = Boss->x+Boss->w/2+cos(monster->angle * M_PI / 180)*monster->radius;
+                    monster->y = Boss->y+Boss->h/2+sin(monster->angle * M_PI / 180)*monster->radius;
+                    monster->MoveDelay = monster->MoveSpeed;
+                }else
+                {
+                    monster->MoveWay = Straight;
+                    monster->MoveSpeed = 3;
+                    monster->MoveDelay = 5;
+                    return;
+                }
             }
         }else if (monster->MoveWay == Jump)
         {

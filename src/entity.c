@@ -286,10 +286,6 @@ void Blast(Entity* BlastSource)
             {
                 Entity* temp = target;
                 target = target->next;
-                if (temp->DetailType == BombRock)
-                {
-                    Blast(temp);
-                }
                 RemoveEntity(&room->entities,temp);
                 continue;
             }
@@ -660,9 +656,10 @@ void CreateShit(Room* ROOM,int x, int y)
     Barrier->SurfaceSituation = 0;
     Barrier->surface1 = IMG_Load("./external/image/shit1.png");
     Barrier->surface2 = IMG_Load("./external/image/shit2.png");
-    if (Barrier->x != x*SQUARE_SIZE && Barrier->y != y*SQUARE_SIZE)
+    ROOM->Squares[y][x].IsReach = false;
+    if (room != NULL)
     {
-        ROOM->Squares[y][x].IsReach = false;
+        ROOM->Squares[y][x].IsReach = true;
     }
     AppendEntity(&(ROOM->entities),Barrier);
 }

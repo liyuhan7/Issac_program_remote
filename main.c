@@ -65,6 +65,8 @@ Start:
         }
     }
     player = calloc(1, sizeof(Player));
+    map = NULL;
+    room = NULL;
     CreatePlayer();
     CreateMap1();
     CreateMap2();
@@ -115,7 +117,7 @@ Start:
                         FreeMap(map1);
                         FreeMap(map2);
                         FreeMap(map3);
-                        free(player);
+                        FreePlayer();
                         goto Start;
                     }else if (op.key.keysym.sym == SDLK_ESCAPE)
                     {
@@ -137,7 +139,7 @@ Start:
     FreeMap(map1);
     FreeMap(map2);
     FreeMap(map3);
-    free(player);
+    FreePlayer();
     CloseScreen();
     return 0;
 }

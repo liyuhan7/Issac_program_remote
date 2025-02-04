@@ -197,7 +197,8 @@ void DetectPickUpProp(Entity* TargetEntity)
             CreateProp(rand() % (KindsOfPropSpecial-KindsOfPassivePropCommon-1) + KindsOfPassivePropCommon+1,room,TargetEntity->x/SQUARE_SIZE,TargetEntity->y/SQUARE_SIZE);
         }else if (RedBoxTemp == 2)
         {
-            CreateSpider(room,TargetEntity->x,TargetEntity->y);
+            CreateSpider(room,TargetEntity->x/SQUARE_SIZE,TargetEntity->y/SQUARE_SIZE-1);
+            CreateSpider(room,TargetEntity->x/SQUARE_SIZE,TargetEntity->y/SQUARE_SIZE+1);
             player->IsInvincible = true;
             InvincibleTime = 20;
         }else
@@ -246,9 +247,12 @@ void DetectPickUpProp(Entity* TargetEntity)
         effectDelay = 50;
         break;
     case LittleMushroom:
-        player->w = player->w*4/5;
-        player->h = player->h*4/5;
-        player->MoveSpeedLimit += 1;
+        if (player->w == SQUARE_SIZE)
+        {
+            player->w = player->w*4/5;
+            player->h = player->h*4/5;
+        }
+        player->MoveSpeedLimit += 2;
         sprintf(effectText,"Size  Down  MoveSpeed  Up");
         effectDelay = 50;
         break;
