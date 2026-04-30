@@ -1,0 +1,44 @@
+# CMake build output
+cmake-build-debug/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+install_manifest.txt
+build.ninja
+*.ninja
+*.ninja_log
+*.ninja_deps
+**/CMakeFiles/
+**/cmake_install.cmake
+**/CMakeCache.txt
+
+# Build artifacts
+*.exe
+*.dll
+*.obj
+*.o
+*.lib
+*.a
+*.pdb
+
+# IDE files
+.vscode/
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# External SDK binaries
+external/mingw(CLion+VSC)/SDL2-2.26.0-allinone/i686-w64-mingw32/bin/
+external/mingw(CLion+VSC)/SDL2-2.26.0-allinone/x86_64-w64-mingw32/bin/
+
+# OS generated files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temporary files
+*~
+*.swp
+*.tmp
+*.log
