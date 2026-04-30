@@ -3,6 +3,27 @@
 
 #include "common.h"
 
+typedef struct
+{
+    MonsterType type;
+    double x;
+    double y;
+} MonsterSpawn;
+
+typedef struct
+{
+    BarrierType type;
+    int x;
+    int y;
+} BarrierSpawn;
+
+typedef struct
+{
+    PropType type;
+    int x;
+    int y;
+} PropSpawn;
+
 void LoadSquares()
 {
     for (int i = 0 ; i < room->RoomHeight ; i++)
@@ -99,7 +120,674 @@ void FreeRoom(Room *ROOM)
     free(ROOM);
 }
 
-void CreateMap1()
+static int GetCommonWallDetailByFloor(int floor_index)
+{
+    switch (floor_index)
+    {
+    case 1:
+        return CommonWall;
+    case 2:
+        return CommonWall1;
+    default:
+        return CommonWall2;
+    }
+}
+
+static int GetCommonFloorDetailByFloor(int floor_index)
+{
+    switch (floor_index)
+    {
+    case 1:
+        return CommonFloor;
+    case 2:
+        return CommonFloor1;
+    default:
+        return CommonFloor2;
+    }
+}
+
+static int GetRoomWallDetail(RoomType room_type, int floor_index)
+{
+    switch (room_type)
+    {
+    case BonusRoom:
+        return BonusRoomWall;
+    case CurseRoom:
+        return CurseRoomWall;
+    case StoreRoom:
+        return StoreRoomWall;
+    case HideRoom:
+        return HideRoomWall;
+    default:
+        return GetCommonWallDetailByFloor(floor_index);
+    }
+}
+
+static int GetRoomFloorDetail(RoomType room_type, int floor_index)
+{
+    switch (room_type)
+    {
+    case CurseRoom:
+        return CurseRoomFloor;
+    case StoreRoom:
+        return StoreRoomFloor;
+    case HideRoom:
+        return HideRoomFloor;
+    case BossRoom:
+        return BossRoomFloor;
+    default:
+        return GetCommonFloorDetailByFloor(floor_index);
+    }
+}
+
+static SDL_Surface* LoadHideDoorSurface(Room* room_target, int floor_index)
+{
+    switch (room_target->type)
+    {
+    case HideRoom:
+        return IMG_Load("./external/image/HideRoomWall.png");
+    case BonusRoom:
+        return IMG_Load("./external/image/BonusRoomWall.png");
+    case CurseRoom:
+        return IMG_Load("./external/image/CurseRoomWall.png");
+    case StoreRoom:
+        return IMG_Load("./external/image/StoreRoomWall.png");
+    default:
+        switch (GetCommonWallDetailByFloor(floor_index))
+        {
+        case CommonWall:
+            return IMG_Load("./external/image/wall1.png");
+        case CommonWall1:
+            return IMG_Load("./external/image/wall2.png");
+        default:
+            return IMG_Load("./external/image/wall3.png");
+        }
+    }
+}
+
+static SDL_Surface* LoadDoorSurface(Room* room_target, DoorType door_type, int floor_index)
+{
+    switch (door_type)
+    {
+    case CommonDoor:
+        return IMG_Load("./external/image/CommonDoorClose.png");
+    case KeyDoor:
+        return IMG_Load("./external/image/KeyDoorClose.png");
+    case GoldenDoor:
+        return IMG_Load("./external/image/GoldenDoorClose.png");
+    case CurseDoor:
+        return IMG_Load("./external/image/CurseDoorClose.png");
+    case StoreDoor:
+        return IMG_Load("./external/image/StoreDoorClose.png");
+    case BossDoor:
+        return IMG_Load("./external/image/BossDoorClose.png");
+    case HideDoor:
+        return LoadHideDoorSurface(room_target, floor_index);
+    default:
+        return IMG_Load("./external/image/BossRoomFloor.png");
+    }
+}
+
+static Room* CreateProceduralRoom(Map* target_map, RoomType room_type, int floor_index, bool visible, bool bonus_reward)
+{
+    Room* room_target = calloc(1, sizeof(Room));
+    SquareType layout[COMMON_ROOM_HEIGHT][COMMON_ROOM_WIDTH][2];
+    EntityType entities[COMMON_ROOM_HEIGHT][COMMON_ROOM_WIDTH][2];
+    int wall_detail = GetRoomWallDetail(room_type, floor_index);
+    int floor_detail = GetRoomFloorDetail(room_type, floor_index);
+
+    room_target->type = room_type;
+    room_target->IsVisible = visible;
+    room_target->RoomWidth = COMMON_ROOM_WIDTH;
+    room_target->RoomHeight = COMMON_ROOM_HEIGHT;
+    room_target->Squares = calloc(room_target->RoomHeight, sizeof(*room_target->Squares));
+    room_target->bonus = bonus_reward;
+
+    for (int i = 0; i < COMMON_ROOM_HEIGHT; i++)
+    {
+        for (int j = 0; j < COMMON_ROOM_WIDTH; j++)
+        {
+            entities[i][j][0] = -1;
+            entities[i][j][1] = -1;
+            if (i == 0 || i == COMMON_ROOM_HEIGHT - 1 || j == 0 || j == COMMON_ROOM_WIDTH - 1)
+            {
+                layout[i][j][0] = wall;
+                layout[i][j][1] = wall_detail;
+            }
+            else
+            {
+                layout[i][j][0] = Floor;
+                layout[i][j][1] = floor_detail;
+            }
+        }
+    }
+
+    CreateSquares(room_target, layout);
+    CreateEntities(room_target, entities);
+    AppendRoom(target_map, room_target);
+    return room_target;
+}
+
+static void SetDoorSquare(Room* room_target, int x, int y, DoorType door_type, int floor_index)
+{
+    Square* square = &room_target->Squares[y][x];
+
+    square->type = Door;
+    square->DetailType = door_type;
+    square->surface = LoadDoorSurface(room_target, door_type, floor_index);
+    square->IsOpen = false;
+    square->IsReach = false;
+    room_target->door[room_target->DoorNumber++] = square;
+}
+
+static void ConnectRooms(Room* source, Room* target, Vector direction, DoorType door_type, int floor_index)
+{
+    switch (direction)
+    {
+    case U:
+        source->U = target;
+        target->D = source;
+        SetDoorSquare(source, COMMON_ROOM_WIDTH / 2, 0, door_type, floor_index);
+        SetDoorSquare(target, COMMON_ROOM_WIDTH / 2, COMMON_ROOM_HEIGHT - 1, door_type, floor_index);
+        break;
+    case D:
+        source->D = target;
+        target->U = source;
+        SetDoorSquare(source, COMMON_ROOM_WIDTH / 2, COMMON_ROOM_HEIGHT - 1, door_type, floor_index);
+        SetDoorSquare(target, COMMON_ROOM_WIDTH / 2, 0, door_type, floor_index);
+        break;
+    case L:
+        source->L = target;
+        target->R = source;
+        SetDoorSquare(source, 0, COMMON_ROOM_HEIGHT / 2, door_type, floor_index);
+        SetDoorSquare(target, COMMON_ROOM_WIDTH - 1, COMMON_ROOM_HEIGHT / 2, door_type, floor_index);
+        break;
+    case R:
+        source->R = target;
+        target->L = source;
+        SetDoorSquare(source, COMMON_ROOM_WIDTH - 1, COMMON_ROOM_HEIGHT / 2, door_type, floor_index);
+        SetDoorSquare(target, 0, COMMON_ROOM_HEIGHT / 2, door_type, floor_index);
+        break;
+    default:
+        break;
+    }
+}
+
+static void AddMonsterSpawns(Room* room_target, const MonsterSpawn* spawns, int count)
+{
+    for (int i = 0; i < count; i++)
+    {
+        CreateMonster(spawns[i].type, room_target, spawns[i].x, spawns[i].y);
+    }
+    if (count > 0)
+    {
+        room_target->IsExistMonster = true;
+    }
+}
+
+static void AddBarrierSpawns(Room* room_target, const BarrierSpawn* spawns, int count)
+{
+    for (int i = 0; i < count; i++)
+    {
+        CreateBarrier(spawns[i].type, room_target, spawns[i].x, spawns[i].y);
+    }
+}
+
+static void AddPropSpawns(Room* room_target, const PropSpawn* spawns, int count)
+{
+    for (int i = 0; i < count; i++)
+    {
+        CreateProp(spawns[i].type, room_target, spawns[i].x, spawns[i].y);
+    }
+}
+
+static Room* CreateScriptedInitialRoom(Map* target_map, int floor_index)
+{
+    return CreateProceduralRoom(target_map, InitialRoom, floor_index, true, false);
+}
+
+static Room* CreateScriptedBonusRoom(Map* target_map, int floor_index)
+{
+    Room* room_target = CreateProceduralRoom(target_map, BonusRoom, floor_index, true, true);
+    const BarrierSpawn barriers[] = {
+        {rock1, 5, 4},
+        {rock2, 9, 4},
+        {rock3, 7, 6},
+    };
+
+    AddBarrierSpawns(room_target, barriers, sizeof(barriers) / sizeof(*barriers));
+    return room_target;
+}
+
+static Room* CreateScriptedStoreRoom(Map* target_map, int floor_index)
+{
+    Room* room_target = CreateProceduralRoom(target_map, StoreRoom, floor_index, true, false);
+    const BarrierSpawn keepers[] = {{ShopKeeper, 7, 2}};
+
+    AddBarrierSpawns(room_target, keepers, sizeof(keepers) / sizeof(*keepers));
+    switch (floor_index)
+    {
+    case 1:
+    {
+        const PropSpawn props[] = {
+            {key, 4, 6},
+            {BombProp, 7, 6},
+            {WholeHeart, 10, 6},
+        };
+        AddPropSpawns(room_target, props, sizeof(props) / sizeof(*props));
+        break;
+    }
+    case 2:
+    {
+        const PropSpawn props[] = {
+            {key, 4, 6},
+            {BombProp, 7, 6},
+            {CommonBox, 10, 6},
+        };
+        AddPropSpawns(room_target, props, sizeof(props) / sizeof(*props));
+        break;
+    }
+    default:
+    {
+        const PropSpawn props[] = {
+            {SoulHeart, 4, 6},
+            {BombProp, 7, 6},
+            {key, 10, 6},
+        };
+        AddPropSpawns(room_target, props, sizeof(props) / sizeof(*props));
+        break;
+    }
+    }
+
+    return room_target;
+}
+
+static Room* CreateScriptedCurseRoom(Map* target_map, int floor_index)
+{
+    Room* room_target = CreateProceduralRoom(target_map, CurseRoom, floor_index, true, false);
+
+    switch (floor_index)
+    {
+    case 1:
+    {
+        const BarrierSpawn barriers[] = {
+            {spike, 6, 5},
+            {spike, 8, 5},
+        };
+        const PropSpawn props[] = {{RedBox, 7, 5}};
+        AddBarrierSpawns(room_target, barriers, sizeof(barriers) / sizeof(*barriers));
+        AddPropSpawns(room_target, props, sizeof(props) / sizeof(*props));
+        break;
+    }
+    case 2:
+    {
+        const BarrierSpawn barriers[] = {
+            {CobWebs, 5, 4},
+            {CobWebs, 9, 4},
+            {spike, 7, 6},
+        };
+        const PropSpawn props[] = {
+            {BlackHeart, 6, 5},
+            {RedBox, 8, 5},
+        };
+        AddBarrierSpawns(room_target, barriers, sizeof(barriers) / sizeof(*barriers));
+        AddPropSpawns(room_target, props, sizeof(props) / sizeof(*props));
+        break;
+    }
+    default:
+    {
+        const BarrierSpawn barriers[] = {
+            {spike, 6, 4},
+            {spike, 8, 4},
+            {spike, 7, 6},
+        };
+        const PropSpawn props[] = {
+            {GoldenBox, 7, 4},
+            {BlackHeart, 7, 6},
+        };
+        AddBarrierSpawns(room_target, barriers, sizeof(barriers) / sizeof(*barriers));
+        AddPropSpawns(room_target, props, sizeof(props) / sizeof(*props));
+        break;
+    }
+    }
+
+    return room_target;
+}
+
+static Room* CreateScriptedHideRoom(Map* target_map, int floor_index, int pattern)
+{
+    Room* room_target = CreateProceduralRoom(target_map, HideRoom, floor_index, false, false);
+
+    switch (floor_index)
+    {
+    case 1:
+    {
+        const PropSpawn props[] = {
+            {coin, 6, 5},
+            {BombProp, 7, 5},
+            {key, 8, 5},
+        };
+        AddPropSpawns(room_target, props, sizeof(props) / sizeof(*props));
+        break;
+    }
+    case 2:
+    {
+        const PropSpawn props[] = {
+            {SoulHeart, 6, 5},
+            {coin, 7, 5},
+            {CommonBox, 8, 5},
+        };
+        AddPropSpawns(room_target, props, sizeof(props) / sizeof(*props));
+        break;
+    }
+    default:
+        if (pattern == 1)
+        {
+            const PropSpawn props[] = {
+                {BlindRage, 6, 5},
+                {coin, 7, 5},
+                {GoldenBox, 8, 5},
+            };
+            AddPropSpawns(room_target, props, sizeof(props) / sizeof(*props));
+        }
+        else
+        {
+            const PropSpawn props[] = {
+                {SwallowCoin, 6, 5},
+                {BombProp, 7, 5},
+                {SoulHeart, 8, 5},
+            };
+            AddPropSpawns(room_target, props, sizeof(props) / sizeof(*props));
+        }
+        break;
+    }
+
+    return room_target;
+}
+
+static Room* CreateScriptedLibraryRoom(Map* target_map, int floor_index, int pattern)
+{
+    Room* room_target = CreateProceduralRoom(target_map, Library, floor_index, true, false);
+
+    switch (floor_index)
+    {
+    case 1:
+    {
+        const PropSpawn props[] = {
+            {YumHeart, 6, 5},
+            {BrotherBobby, 8, 5},
+        };
+        AddPropSpawns(room_target, props, sizeof(props) / sizeof(*props));
+        break;
+    }
+    case 2:
+    {
+        const PropSpawn props[] = {
+            {DeathBook, 6, 5},
+            {GuppyPaw, 8, 5},
+        };
+        AddPropSpawns(room_target, props, sizeof(props) / sizeof(*props));
+        break;
+    }
+    default:
+        if (pattern == 1)
+        {
+            const PropSpawn props[] = {
+                {DeathBook, 6, 5},
+                {Cbook, 8, 5},
+            };
+            AddPropSpawns(room_target, props, sizeof(props) / sizeof(*props));
+        }
+        else
+        {
+            const PropSpawn props[] = {
+                {YumHeart, 6, 5},
+                {DeathBook, 8, 5},
+            };
+            AddPropSpawns(room_target, props, sizeof(props) / sizeof(*props));
+        }
+        break;
+    }
+
+    return room_target;
+}
+
+static Room* CreateScriptedBossRoom(Map* target_map, int floor_index)
+{
+    Room* room_target = CreateProceduralRoom(target_map, BossRoom, floor_index, true, true);
+
+    switch (floor_index)
+    {
+    case 1:
+    {
+        const BarrierSpawn barriers[] = {
+            {rock1, 4, 4},
+            {rock1, 10, 4},
+        };
+        CreateBoss(FlyDuke, room_target);
+        AddBarrierSpawns(room_target, barriers, sizeof(barriers) / sizeof(*barriers));
+        break;
+    }
+    case 2:
+    {
+        const BarrierSpawn barriers[] = {
+            {rock2, 5, 4},
+            {rock2, 9, 4},
+            {RedFire, 7, 3},
+        };
+        CreateBoss(Monstro, room_target);
+        AddBarrierSpawns(room_target, barriers, sizeof(barriers) / sizeof(*barriers));
+        break;
+    }
+    default:
+    {
+        const BarrierSpawn barriers[] = {
+            {rock3, 4, 4},
+            {rock3, 10, 4},
+            {RedFire, 6, 6},
+            {RedFire, 8, 6},
+        };
+        CreateBoss(Gurdy, room_target);
+        AddBarrierSpawns(room_target, barriers, sizeof(barriers) / sizeof(*barriers));
+        break;
+    }
+    }
+
+    room_target->IsExistMonster = true;
+    return room_target;
+}
+
+static Room* CreateScriptedCommonRoom(Map* target_map, int floor_index, int pattern)
+{
+    Room* room_target = CreateProceduralRoom(target_map, CommonRoom, floor_index, true, true);
+
+    switch (floor_index)
+    {
+    case 1:
+        switch (pattern)
+        {
+        case 1:
+        {
+            const MonsterSpawn monsters[] = {{Gaper, 5, 4}, {Gaper, 9, 4}, {CommonFly, 7, 6}};
+            const BarrierSpawn barriers[] = {{rock1, 7, 4}};
+            AddMonsterSpawns(room_target, monsters, sizeof(monsters) / sizeof(*monsters));
+            AddBarrierSpawns(room_target, barriers, sizeof(barriers) / sizeof(*barriers));
+            break;
+        }
+        case 2:
+        {
+            const MonsterSpawn monsters[] = {{Pooter, 7, 3}, {Gaper, 5, 6}, {Gaper, 9, 6}};
+            const BarrierSpawn barriers[] = {{rock2, 7, 5}};
+            AddMonsterSpawns(room_target, monsters, sizeof(monsters) / sizeof(*monsters));
+            AddBarrierSpawns(room_target, barriers, sizeof(barriers) / sizeof(*barriers));
+            break;
+        }
+        case 3:
+        {
+            const MonsterSpawn monsters[] = {{RedFly, 5, 4}, {RedFly, 9, 4}, {Spider, 7, 6}};
+            const BarrierSpawn barriers[] = {{CobWebs, 6, 5}, {CobWebs, 8, 5}};
+            AddMonsterSpawns(room_target, monsters, sizeof(monsters) / sizeof(*monsters));
+            AddBarrierSpawns(room_target, barriers, sizeof(barriers) / sizeof(*barriers));
+            break;
+        }
+        case 4:
+        {
+            const MonsterSpawn monsters[] = {{FrowningGaper, 7, 3}, {CommonFly, 5, 6}, {CommonFly, 9, 6}, {Pooter, 7, 7}};
+            const BarrierSpawn barriers[] = {{rock1, 5, 5}, {rock1, 9, 5}};
+            AddMonsterSpawns(room_target, monsters, sizeof(monsters) / sizeof(*monsters));
+            AddBarrierSpawns(room_target, barriers, sizeof(barriers) / sizeof(*barriers));
+            break;
+        }
+        case 5:
+        {
+            const MonsterSpawn monsters[] = {{ShootGaper, 7, 3}, {CommonFly, 5, 6}, {CommonFly, 9, 6}};
+            const BarrierSpawn barriers[] = {{rock3, 7, 5}};
+            AddMonsterSpawns(room_target, monsters, sizeof(monsters) / sizeof(*monsters));
+            AddBarrierSpawns(room_target, barriers, sizeof(barriers) / sizeof(*barriers));
+            break;
+        }
+        default:
+        {
+            const MonsterSpawn monsters[] = {{Gaper, 5, 4}, {Gaper, 9, 4}, {Pooter, 7, 6}, {RedFly, 7, 3}};
+            const BarrierSpawn barriers[] = {{RedFire, 6, 5}, {RedFire, 8, 5}};
+            AddMonsterSpawns(room_target, monsters, sizeof(monsters) / sizeof(*monsters));
+            AddBarrierSpawns(room_target, barriers, sizeof(barriers) / sizeof(*barriers));
+            break;
+        }
+        }
+        break;
+    case 2:
+        switch (pattern)
+        {
+        case 1:
+        {
+            const MonsterSpawn monsters[] = {{Gaper, 5, 4}, {Pooter, 9, 4}, {CommonFly, 7, 6}};
+            AddMonsterSpawns(room_target, monsters, sizeof(monsters) / sizeof(*monsters));
+            break;
+        }
+        case 2:
+        {
+            const MonsterSpawn monsters[] = {{Clotty, 5, 4}, {Clotty, 9, 4}, {RedFly, 6, 6}, {RedFly, 8, 6}};
+            const BarrierSpawn barriers[] = {{rock2, 7, 5}};
+            AddMonsterSpawns(room_target, monsters, sizeof(monsters) / sizeof(*monsters));
+            AddBarrierSpawns(room_target, barriers, sizeof(barriers) / sizeof(*barriers));
+            break;
+        }
+        case 3:
+        {
+            const MonsterSpawn monsters[] = {{Spider, 5, 4}, {Spider, 9, 4}, {Hopper, 7, 6}};
+            const BarrierSpawn barriers[] = {{CobWebs, 7, 5}};
+            AddMonsterSpawns(room_target, monsters, sizeof(monsters) / sizeof(*monsters));
+            AddBarrierSpawns(room_target, barriers, sizeof(barriers) / sizeof(*barriers));
+            break;
+        }
+        case 4:
+        {
+            const MonsterSpawn monsters[] = {{Trite, 7, 3}, {Spider, 5, 6}, {Pooter, 9, 6}};
+            const BarrierSpawn barriers[] = {{CobWebs, 6, 5}, {CobWebs, 8, 5}};
+            AddMonsterSpawns(room_target, monsters, sizeof(monsters) / sizeof(*monsters));
+            AddBarrierSpawns(room_target, barriers, sizeof(barriers) / sizeof(*barriers));
+            break;
+        }
+        case 5:
+        {
+            const MonsterSpawn monsters[] = {{ShootGaper, 7, 3}, {Clotty, 7, 6}, {CommonFly, 5, 5}, {CommonFly, 9, 5}};
+            const BarrierSpawn barriers[] = {{rock1, 5, 6}, {rock1, 9, 6}};
+            AddMonsterSpawns(room_target, monsters, sizeof(monsters) / sizeof(*monsters));
+            AddBarrierSpawns(room_target, barriers, sizeof(barriers) / sizeof(*barriers));
+            break;
+        }
+        case 6:
+        {
+            const MonsterSpawn monsters[] = {{Mulligan, 7, 4}, {Pooter, 5, 6}, {RedFly, 9, 6}};
+            AddMonsterSpawns(room_target, monsters, sizeof(monsters) / sizeof(*monsters));
+            break;
+        }
+        default:
+        {
+            const MonsterSpawn monsters[] = {{Maggot, 5, 4}, {Maggot, 9, 4}, {Hopper, 7, 6}};
+            const BarrierSpawn barriers[] = {{rock3, 7, 5}};
+            AddMonsterSpawns(room_target, monsters, sizeof(monsters) / sizeof(*monsters));
+            AddBarrierSpawns(room_target, barriers, sizeof(barriers) / sizeof(*barriers));
+            break;
+        }
+        }
+        break;
+    default:
+        switch (pattern)
+        {
+        case 1:
+        {
+            const MonsterSpawn monsters[] = {{Clotty, 5, 4}, {Pooter, 9, 4}, {Hopper, 7, 6}};
+            AddMonsterSpawns(room_target, monsters, sizeof(monsters) / sizeof(*monsters));
+            break;
+        }
+        case 2:
+        {
+            const MonsterSpawn monsters[] = {{ShootGaper, 7, 3}, {Hopper, 5, 6}, {Spider, 9, 6}, {RedFly, 7, 6}};
+            AddMonsterSpawns(room_target, monsters, sizeof(monsters) / sizeof(*monsters));
+            break;
+        }
+        case 3:
+        {
+            const MonsterSpawn monsters[] = {{Spider, 5, 4}, {Trite, 9, 4}, {Maggot, 7, 6}};
+            const BarrierSpawn barriers[] = {{CobWebs, 7, 5}};
+            AddMonsterSpawns(room_target, monsters, sizeof(monsters) / sizeof(*monsters));
+            AddBarrierSpawns(room_target, barriers, sizeof(barriers) / sizeof(*barriers));
+            break;
+        }
+        case 4:
+        {
+            const MonsterSpawn monsters[] = {{Charger, 7, 3}, {Maggot, 5, 6}, {Maggot, 9, 6}};
+            const BarrierSpawn barriers[] = {{rock2, 7, 5}};
+            AddMonsterSpawns(room_target, monsters, sizeof(monsters) / sizeof(*monsters));
+            AddBarrierSpawns(room_target, barriers, sizeof(barriers) / sizeof(*barriers));
+            break;
+        }
+        case 5:
+        {
+            const MonsterSpawn monsters[] = {{Host, 7, 4}, {Pooter, 5, 6}, {Pooter, 9, 6}};
+            const BarrierSpawn barriers[] = {{RedFire, 6, 5}, {RedFire, 8, 5}};
+            AddMonsterSpawns(room_target, monsters, sizeof(monsters) / sizeof(*monsters));
+            AddBarrierSpawns(room_target, barriers, sizeof(barriers) / sizeof(*barriers));
+            break;
+        }
+        case 6:
+        {
+            const MonsterSpawn monsters[] = {{Sack, 7, 4}, {Spider, 5, 6}, {Spider, 9, 6}};
+            AddMonsterSpawns(room_target, monsters, sizeof(monsters) / sizeof(*monsters));
+            break;
+        }
+        case 7:
+        {
+            const MonsterSpawn monsters[] = {{Charger, 5, 4}, {Host, 9, 4}, {ShootGaper, 7, 6}};
+            const BarrierSpawn barriers[] = {{rock3, 7, 5}};
+            AddMonsterSpawns(room_target, monsters, sizeof(monsters) / sizeof(*monsters));
+            AddBarrierSpawns(room_target, barriers, sizeof(barriers) / sizeof(*barriers));
+            break;
+        }
+        case 8:
+        {
+            const MonsterSpawn monsters[] = {{Boil, 7, 4}, {Dip, 5, 6}, {Dip, 9, 6}, {RedFly, 7, 7}};
+            AddMonsterSpawns(room_target, monsters, sizeof(monsters) / sizeof(*monsters));
+            break;
+        }
+        default:
+        {
+            const MonsterSpawn monsters[] = {{Host, 7, 3}, {Charger, 5, 6}, {Mulligan, 9, 6}};
+            const BarrierSpawn barriers[] = {{rock1, 7, 5}, {CobWebs, 6, 5}, {CobWebs, 8, 5}};
+            AddMonsterSpawns(room_target, monsters, sizeof(monsters) / sizeof(*monsters));
+            AddBarrierSpawns(room_target, barriers, sizeof(barriers) / sizeof(*barriers));
+            break;
+        }
+        }
+        break;
+    }
+
+    return room_target;
+}
+
+static void CreateMap1Original(void)
 {
     map1 = calloc(1,sizeof(Map));
     map = map1;
@@ -147,7 +835,89 @@ void CreateMap1()
     BonusRoom2->L = CommonRoom6;
 }
 
-void CreateMap2()
+static void CreateMap1VariantA(void)
+{
+    map1 = calloc(1, sizeof(Map));
+    map = map1;
+
+    Room* start = CreateScriptedInitialRoom(map1, 1);
+    Room* common1 = CreateScriptedCommonRoom(map1, 1, 1);
+    Room* common2 = CreateScriptedCommonRoom(map1, 1, 2);
+    Room* common3 = CreateScriptedCommonRoom(map1, 1, 3);
+    Room* common4 = CreateScriptedCommonRoom(map1, 1, 4);
+    Room* common5 = CreateScriptedCommonRoom(map1, 1, 5);
+    Room* bonus1 = CreateScriptedBonusRoom(map1, 1);
+    Room* bonus2 = CreateScriptedBonusRoom(map1, 1);
+    Room* store = CreateScriptedStoreRoom(map1, 1);
+    Room* curse = CreateScriptedCurseRoom(map1, 1);
+    Room* hide = CreateScriptedHideRoom(map1, 1, 1);
+    Room* library = CreateScriptedLibraryRoom(map1, 1, 1);
+    Room* boss = CreateScriptedBossRoom(map1, 1);
+
+    ConnectRooms(start, common1, U, CommonDoor, 1);
+    ConnectRooms(start, common2, R, CommonDoor, 1);
+    ConnectRooms(start, common3, D, CommonDoor, 1);
+    ConnectRooms(start, curse, L, CurseDoor, 1);
+    ConnectRooms(common1, common4, U, CommonDoor, 1);
+    ConnectRooms(common1, common5, R, CommonDoor, 1);
+    ConnectRooms(common2, boss, R, BossDoor, 1);
+    ConnectRooms(common3, bonus1, L, CommonDoor, 1);
+    ConnectRooms(common3, store, R, StoreDoor, 1);
+    ConnectRooms(common4, hide, L, HideDoor, 1);
+    ConnectRooms(common4, bonus2, R, CommonDoor, 1);
+    ConnectRooms(common4, library, U, CommonDoor, 1);
+}
+
+static void CreateMap1VariantB(void)
+{
+    map1 = calloc(1, sizeof(Map));
+    map = map1;
+
+    Room* start = CreateScriptedInitialRoom(map1, 1);
+    Room* common1 = CreateScriptedCommonRoom(map1, 1, 1);
+    Room* common2 = CreateScriptedCommonRoom(map1, 1, 2);
+    Room* common3 = CreateScriptedCommonRoom(map1, 1, 6);
+    Room* common4 = CreateScriptedCommonRoom(map1, 1, 3);
+    Room* common5 = CreateScriptedCommonRoom(map1, 1, 4);
+    Room* bonus1 = CreateScriptedBonusRoom(map1, 1);
+    Room* bonus2 = CreateScriptedBonusRoom(map1, 1);
+    Room* store = CreateScriptedStoreRoom(map1, 1);
+    Room* curse = CreateScriptedCurseRoom(map1, 1);
+    Room* hide = CreateScriptedHideRoom(map1, 1, 1);
+    Room* library = CreateScriptedLibraryRoom(map1, 1, 1);
+    Room* boss = CreateScriptedBossRoom(map1, 1);
+
+    ConnectRooms(start, common1, U, CommonDoor, 1);
+    ConnectRooms(start, common4, D, CommonDoor, 1);
+    ConnectRooms(start, common5, L, CommonDoor, 1);
+    ConnectRooms(start, bonus1, R, CommonDoor, 1);
+    ConnectRooms(common5, curse, L, CurseDoor, 1);
+    ConnectRooms(common4, store, R, StoreDoor, 1);
+    ConnectRooms(common1, hide, U, HideDoor, 1);
+    ConnectRooms(common1, common2, R, CommonDoor, 1);
+    ConnectRooms(common2, library, U, CommonDoor, 1);
+    ConnectRooms(common2, common3, R, CommonDoor, 1);
+    ConnectRooms(common3, bonus2, U, CommonDoor, 1);
+    ConnectRooms(common3, boss, R, BossDoor, 1);
+}
+
+void CreateMap1()
+{
+    switch (rand() % 3)
+    {
+    case 0:
+        CreateMap1Original();
+        break;
+    case 1:
+        CreateMap1VariantA();
+        break;
+    default:
+        CreateMap1VariantB();
+        break;
+    }
+}
+
+static void CreateMap2Original(void)
 {
     map2 = calloc(1,sizeof(Map));
     map = map2;
@@ -197,7 +967,89 @@ void CreateMap2()
     BossRoom2->U = CommonRoom13;
 }
 
-void CreateMap3()
+static void CreateMap2VariantA(void)
+{
+    map2 = calloc(1, sizeof(Map));
+    map = map2;
+
+    Room* start = CreateScriptedInitialRoom(map2, 2);
+    Room* common1 = CreateScriptedCommonRoom(map2, 2, 1);
+    Room* common2 = CreateScriptedCommonRoom(map2, 2, 2);
+    Room* common3 = CreateScriptedCommonRoom(map2, 2, 5);
+    Room* common4 = CreateScriptedCommonRoom(map2, 2, 3);
+    Room* common5 = CreateScriptedCommonRoom(map2, 2, 6);
+    Room* common6 = CreateScriptedCommonRoom(map2, 2, 7);
+    Room* bonus = CreateScriptedBonusRoom(map2, 2);
+    Room* store = CreateScriptedStoreRoom(map2, 2);
+    Room* curse = CreateScriptedCurseRoom(map2, 2);
+    Room* hide = CreateScriptedHideRoom(map2, 2, 1);
+    Room* library = CreateScriptedLibraryRoom(map2, 2, 1);
+    Room* boss = CreateScriptedBossRoom(map2, 2);
+
+    ConnectRooms(start, common1, U, CommonDoor, 2);
+    ConnectRooms(common1, common2, U, CommonDoor, 2);
+    ConnectRooms(common2, common3, U, CommonDoor, 2);
+    ConnectRooms(common3, curse, U, CurseDoor, 2);
+    ConnectRooms(common2, library, R, CommonDoor, 2);
+    ConnectRooms(start, common4, L, CommonDoor, 2);
+    ConnectRooms(common4, bonus, L, CommonDoor, 2);
+    ConnectRooms(common4, hide, U, HideDoor, 2);
+    ConnectRooms(start, common5, R, CommonDoor, 2);
+    ConnectRooms(common5, store, U, StoreDoor, 2);
+    ConnectRooms(common5, common6, R, CommonDoor, 2);
+    ConnectRooms(common6, boss, R, BossDoor, 2);
+}
+
+static void CreateMap2VariantB(void)
+{
+    map2 = calloc(1, sizeof(Map));
+    map = map2;
+
+    Room* start = CreateScriptedInitialRoom(map2, 2);
+    Room* common1 = CreateScriptedCommonRoom(map2, 2, 3);
+    Room* common2 = CreateScriptedCommonRoom(map2, 2, 5);
+    Room* common3 = CreateScriptedCommonRoom(map2, 2, 2);
+    Room* common4 = CreateScriptedCommonRoom(map2, 2, 4);
+    Room* common5 = CreateScriptedCommonRoom(map2, 2, 6);
+    Room* common6 = CreateScriptedCommonRoom(map2, 2, 7);
+    Room* bonus = CreateScriptedBonusRoom(map2, 2);
+    Room* store = CreateScriptedStoreRoom(map2, 2);
+    Room* curse = CreateScriptedCurseRoom(map2, 2);
+    Room* hide = CreateScriptedHideRoom(map2, 2, 1);
+    Room* library = CreateScriptedLibraryRoom(map2, 2, 1);
+    Room* boss = CreateScriptedBossRoom(map2, 2);
+
+    ConnectRooms(start, common1, L, CommonDoor, 2);
+    ConnectRooms(common1, bonus, L, CommonDoor, 2);
+    ConnectRooms(start, common2, U, CommonDoor, 2);
+    ConnectRooms(common2, hide, L, HideDoor, 2);
+    ConnectRooms(common2, common3, U, CommonDoor, 2);
+    ConnectRooms(common3, curse, U, CurseDoor, 2);
+    ConnectRooms(common2, common4, R, CommonDoor, 2);
+    ConnectRooms(common4, library, U, CommonDoor, 2);
+    ConnectRooms(common4, common5, R, CommonDoor, 2);
+    ConnectRooms(common5, boss, D, BossDoor, 2);
+    ConnectRooms(start, store, R, StoreDoor, 2);
+    ConnectRooms(start, common6, D, CommonDoor, 2);
+}
+
+void CreateMap2()
+{
+    switch (rand() % 3)
+    {
+    case 0:
+        CreateMap2Original();
+        break;
+    case 1:
+        CreateMap2VariantA();
+        break;
+    default:
+        CreateMap2VariantB();
+        break;
+    }
+}
+
+static void CreateMap3Original(void)
 {
     map3 = calloc(1,sizeof(Map));
     map = map3;
@@ -261,6 +1113,104 @@ void CreateMap3()
     HideRoom4->R = CommonRoom22;
     CommonRoom22->D = BossRoom3;
     BossRoom3->U = CommonRoom22;
+}
+
+static void CreateMap3VariantA(void)
+{
+    map3 = calloc(1, sizeof(Map));
+    map = map3;
+
+    Room* start = CreateScriptedInitialRoom(map3, 3);
+    Room* common1 = CreateScriptedCommonRoom(map3, 3, 1);
+    Room* common2 = CreateScriptedCommonRoom(map3, 3, 2);
+    Room* common3 = CreateScriptedCommonRoom(map3, 3, 4);
+    Room* common4 = CreateScriptedCommonRoom(map3, 3, 5);
+    Room* common5 = CreateScriptedCommonRoom(map3, 3, 3);
+    Room* common6 = CreateScriptedCommonRoom(map3, 3, 6);
+    Room* common7 = CreateScriptedCommonRoom(map3, 3, 7);
+    Room* common8 = CreateScriptedCommonRoom(map3, 3, 8);
+    Room* bonus = CreateScriptedBonusRoom(map3, 3);
+    Room* store = CreateScriptedStoreRoom(map3, 3);
+    Room* curse = CreateScriptedCurseRoom(map3, 3);
+    Room* hide1 = CreateScriptedHideRoom(map3, 3, 1);
+    Room* hide2 = CreateScriptedHideRoom(map3, 3, 2);
+    Room* library1 = CreateScriptedLibraryRoom(map3, 3, 1);
+    Room* library2 = CreateScriptedLibraryRoom(map3, 3, 2);
+    Room* boss = CreateScriptedBossRoom(map3, 3);
+
+    ConnectRooms(start, common1, U, CommonDoor, 3);
+    ConnectRooms(common1, common2, U, CommonDoor, 3);
+    ConnectRooms(common2, store, U, StoreDoor, 3);
+    ConnectRooms(common2, common3, L, CommonDoor, 3);
+    ConnectRooms(common3, hide1, D, HideDoor, 3);
+    ConnectRooms(common2, common4, R, CommonDoor, 3);
+    ConnectRooms(common4, library1, U, CommonDoor, 3);
+    ConnectRooms(start, common5, R, CommonDoor, 3);
+    ConnectRooms(common5, common6, R, CommonDoor, 3);
+    ConnectRooms(common6, bonus, R, CommonDoor, 3);
+    ConnectRooms(common6, library2, U, CommonDoor, 3);
+    ConnectRooms(common6, hide2, D, HideDoor, 3);
+    ConnectRooms(common6, common7, R, CommonDoor, 3);
+    ConnectRooms(common7, boss, D, BossDoor, 3);
+    ConnectRooms(start, common8, L, CommonDoor, 3);
+    ConnectRooms(start, curse, D, CurseDoor, 3);
+}
+
+static void CreateMap3VariantB(void)
+{
+    map3 = calloc(1, sizeof(Map));
+    map = map3;
+
+    Room* start = CreateScriptedInitialRoom(map3, 3);
+    Room* common1 = CreateScriptedCommonRoom(map3, 3, 1);
+    Room* common2 = CreateScriptedCommonRoom(map3, 3, 2);
+    Room* common3 = CreateScriptedCommonRoom(map3, 3, 3);
+    Room* common4 = CreateScriptedCommonRoom(map3, 3, 5);
+    Room* common5 = CreateScriptedCommonRoom(map3, 3, 7);
+    Room* common6 = CreateScriptedCommonRoom(map3, 3, 4);
+    Room* common7 = CreateScriptedCommonRoom(map3, 3, 6);
+    Room* common8 = CreateScriptedCommonRoom(map3, 3, 9);
+    Room* bonus = CreateScriptedBonusRoom(map3, 3);
+    Room* store = CreateScriptedStoreRoom(map3, 3);
+    Room* curse = CreateScriptedCurseRoom(map3, 3);
+    Room* hide1 = CreateScriptedHideRoom(map3, 3, 1);
+    Room* hide2 = CreateScriptedHideRoom(map3, 3, 2);
+    Room* library1 = CreateScriptedLibraryRoom(map3, 3, 1);
+    Room* library2 = CreateScriptedLibraryRoom(map3, 3, 2);
+    Room* boss = CreateScriptedBossRoom(map3, 3);
+
+    ConnectRooms(start, common1, U, CommonDoor, 3);
+    ConnectRooms(common1, common2, U, CommonDoor, 3);
+    ConnectRooms(common2, library1, U, CommonDoor, 3);
+    ConnectRooms(common2, hide1, L, HideDoor, 3);
+    ConnectRooms(start, common3, R, CommonDoor, 3);
+    ConnectRooms(common3, common4, R, CommonDoor, 3);
+    ConnectRooms(common4, bonus, U, CommonDoor, 3);
+    ConnectRooms(common4, library2, D, CommonDoor, 3);
+    ConnectRooms(common4, common5, R, CommonDoor, 3);
+    ConnectRooms(common5, common8, R, CommonDoor, 3);
+    ConnectRooms(common8, boss, D, BossDoor, 3);
+    ConnectRooms(start, common6, L, CommonDoor, 3);
+    ConnectRooms(common6, common7, L, CommonDoor, 3);
+    ConnectRooms(common7, curse, U, CurseDoor, 3);
+    ConnectRooms(common7, hide2, D, HideDoor, 3);
+    ConnectRooms(start, store, D, StoreDoor, 3);
+}
+
+void CreateMap3()
+{
+    switch (rand() % 3)
+    {
+    case 0:
+        CreateMap3Original();
+        break;
+    case 1:
+        CreateMap3VariantA();
+        break;
+    default:
+        CreateMap3VariantB();
+        break;
+    }
 }
 
 void CreateMap4()
