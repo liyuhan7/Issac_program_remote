@@ -1,13 +1,7 @@
 #include "common.h"
 #include "prop.h"
 
-extern Player* player;
-extern Room* room;
-extern unsigned long long ID_LIBRARY;
 int DoChargeProp;
-extern int effectDelay;
-extern char effectText[100];
-extern int InvincibleTime;
 
 void CreateProp(PropType PropType,Room* ROOM,int x,int y)
 {

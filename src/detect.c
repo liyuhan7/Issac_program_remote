@@ -4,19 +4,6 @@
 #include <math.h>
 
 #include "common.h"
-extern int InvincibleTime;
-extern bool IsRunning;
-extern Room* room;
-extern Player* player;
-extern bool IsUpdateMap;
-extern Map* NextMap;
-extern Map* map;
-extern Map* map1;
-extern Map* map2;
-extern Map* map3;
-extern Map* map4;
-extern Entity* Boss;
-extern int EndType;
 
 void IsLimitValue(int *value, const int limit)
 {
@@ -71,47 +58,48 @@ void DetectPlayer()
     }
 }
 
+static void DetectBossEntity(void)
+{
+    DetectBoss();
+    if (Boss != NULL && Boss->hp <= 0)
+    {
+        RemoveEntity(&room->entities, Boss);
+        Boss = NULL;
+    }
+}
+
+static void DetectCurrentEntity(Entity* target)
+{
+    switch (target->type)
+    {
+    case buffet:
+        DetectBuffet(target);
+        break;
+    case barrier:
+        DetectBarrier(target);
+        break;
+    case monster:
+        DetectMonster(target);
+        break;
+    case BombEntity:
+        DetectBomb(target);
+        break;
+    case boss:
+        DetectBossEntity();
+        break;
+    default:
+        break;
+    }
+}
+
 void DetectEntity()
 {
     Entity* Target = room->entities.head;
     while (Target != NULL)
     {
-        if (Target->type == buffet)
-        {
-            Entity* BulletEntity = Target;
-            Target = Target->next;
-            DetectBuffet(BulletEntity);
-            continue;
-        }else if (Target->type == barrier)
-        {
-            Entity* BarrierEntity = Target;
-            Target = Target->next;
-            DetectBarrier(BarrierEntity);
-            continue;
-        }else if (Target->type == monster)
-        {
-            Entity* MonsterEntity = Target;
-            Target = Target->next;
-            DetectMonster(MonsterEntity);
-            continue;
-        }else if (Target->type == BombEntity)
-        {
-            Entity* bombEntity = Target;
-            Target = Target->next;
-            DetectBomb(bombEntity);
-            continue;
-        }else if (Target->type == boss)
-        {
-            DetectBoss();
-            Target = Target->next;
-            if (Boss != NULL && Boss->hp<=0)
-            {
-                RemoveEntity(&room->entities, Boss);
-                Boss = NULL;
-            }
-            continue;
-        }
+        Entity* current = Target;
         Target = Target->next;
+        DetectCurrentEntity(current);
     }
     room->IsExistMonster = DetectExistMonster();
 }
@@ -171,44 +159,53 @@ void DetectBuffet(Entity* buffet)
     buffet->DelayTime--;
 }
 
-void DetectMonster(Entity* monster)
+static void UpdateMonsterCooldown(Entity* monster)
 {
-    if (monster->CanShoot)
+    if (monster->CanShoot && monster->ShootDelay > 0)
     {
-        if (monster->ShootDelay>0)
-        {
-            monster->ShootDelay--;
-        }
+        monster->ShootDelay--;
     }
     if (monster->IsMoveable && monster->MoveDelay > 0)
     {
         monster->MoveDelay--;
     }
-    UpdateMonsterSurface(monster);
+}
+
+static void DetectMonsterDetailBehavior(Entity* monster)
+{
     if (monster->DetailType == Sack)
     {
         DetectSack(monster);
-    }else if (monster->DetailType == Boil)
+    }
+    else if (monster->DetailType == Boil)
     {
         DetectBoil(monster);
-    }else if (monster->DetailType == Maw)
+    }
+    else if (monster->DetailType == Maw)
     {
         DetectMaw(monster);
-    }else if (monster->DetailType == Host)
+    }
+    else if (monster->DetailType == Host)
     {
         DetectHost(monster);
     }
+}
+
+static void DetectMonsterBarrierDamage(Entity* monster)
+{
     Entity* entity = room->entities.head;
+
     while (entity != NULL)
     {
         if (entity->type == barrier && entity->CanHurt)
         {
-            if (JudgeCrashEntity(entity,monster) && entity->attr != monster->attr && !entity->IsInvincible)
+            if (JudgeCrashEntity(entity, monster) && entity->attr != monster->attr && !entity->IsInvincible)
             {
                 if (entity->DetailType == RedFire || entity->DetailType == BlueFire)
                 {
                     monster->hp -= 6;
-                }else if (entity->DetailType == spike)
+                }
+                else if (entity->DetailType == spike)
                 {
                     monster->hp -= 2;
                 }
@@ -216,20 +213,35 @@ void DetectMonster(Entity* monster)
         }
         entity = entity->next;
     }
+}
+
+static void HandleMonsterDeath(Entity* monster)
+{
+    if (monster->DetailType == Mulligan)
+    {
+        CreateMonster(RedFly, room, monster->x / SQUARE_SIZE, monster->y / SQUARE_SIZE);
+        CreateMonster(RedFly, room, monster->x / SQUARE_SIZE + 0.5, monster->y / SQUARE_SIZE);
+        CreateMonster(RedFly, room, monster->x / SQUARE_SIZE, monster->y / SQUARE_SIZE + 0.5);
+        CreateMonster(RedFly, room, monster->x / SQUARE_SIZE + 0.5, monster->y / SQUARE_SIZE + 0.5);
+    }
+    else if (monster->DetailType == Squirt)
+    {
+        CreateDip(room, monster->x / SQUARE_SIZE, monster->y / SQUARE_SIZE);
+        CreateDip(room, monster->x / SQUARE_SIZE + 0.5, monster->y / SQUARE_SIZE);
+    }
+
+    RemoveEntity(&room->entities, monster);
+}
+
+void DetectMonster(Entity* monster)
+{
+    UpdateMonsterCooldown(monster);
+    UpdateMonsterSurface(monster);
+    DetectMonsterDetailBehavior(monster);
+    DetectMonsterBarrierDamage(monster);
     if (monster->hp <= 0)
     {
-        if (monster->DetailType == Mulligan)
-        {
-            CreateMonster(RedFly,room,monster->x/SQUARE_SIZE,monster->y/SQUARE_SIZE);
-            CreateMonster(RedFly,room,monster->x/SQUARE_SIZE+0.5,monster->y/SQUARE_SIZE);
-            CreateMonster(RedFly,room,monster->x/SQUARE_SIZE,monster->y/SQUARE_SIZE+0.5);
-            CreateMonster(RedFly,room,monster->x/SQUARE_SIZE+0.5,monster->y/SQUARE_SIZE+0.5);
-        }else if (monster->DetailType == Squirt)
-        {
-            CreateDip(room,monster->x/SQUARE_SIZE,monster->y/SQUARE_SIZE);
-            CreateDip(room,monster->x/SQUARE_SIZE+0.5,monster->y/SQUARE_SIZE);
-        }
-        RemoveEntity(&room->entities,monster);
+        HandleMonsterDeath(monster);
     }
 }
 
@@ -328,105 +340,133 @@ void  DetectBarrier(Entity* barrier)
     }
 }
 
+static void OpenKeyDoor(Square* door)
+{
+    door->IsOpen = true;
+    door->IsReach = true;
+    door->surface = IMG_Load("./external/image/CommonDoorOpen.png");
+}
+
+static void OpenLinkedKeyDoor(Room* target_room)
+{
+    for (int i = 0; i < target_room->DoorNumber; i++)
+    {
+        if (target_room->door[i]->DetailType == KeyDoor && RoomOfTheDoor(target_room->door[i], target_room) == room)
+        {
+            OpenKeyDoor(target_room->door[i]);
+            break;
+        }
+    }
+}
+
+static Room* HandleKeyDoor(Square* door)
+{
+    Room* target_room = RoomOfTheDoor(door, room);
+
+    if (!door->IsOpen)
+    {
+        player->KeyNumber--;
+        OpenKeyDoor(door);
+        OpenLinkedKeyDoor(target_room);
+    }
+
+    return target_room;
+}
+
+static Room* HandleCurseDoor(Square* door)
+{
+    if (!player->IsInvincible)
+    {
+        PlayerHurt(1);
+        if (player->PlayerTrinket && player->PlayerTrinket->DetailType == SwallowCoin)
+        {
+            SwallowCoinEffect();
+        }
+    }
+
+    return RoomOfTheDoor(door, room);
+}
+
+static Room* HandleBossDoor(Square* door)
+{
+    Room* target_room = RoomOfTheDoor(door, room);
+
+    if (target_room->entities.head->type == boss)
+    {
+        Boss = target_room->entities.head;
+    }
+
+    return target_room;
+}
+
+static bool IsPlayerInsidePortal(Square* door)
+{
+    int cx = player->x + player->w / 2;
+    int cy = player->y + player->h / 2;
+
+    return cx > door->x * SQUARE_SIZE + SQUARE_SIZE / 5
+        && cx < door->x * SQUARE_SIZE + SQUARE_SIZE / 5 * 4
+        && cy > door->y * SQUARE_SIZE + SQUARE_SIZE / 5
+        && cy < door->y * SQUARE_SIZE + SQUARE_SIZE / 5 * 4;
+}
+
+static void UpdateNextMapFromPortal(void)
+{
+    IsUpdateMap = true;
+    if (map == map1)
+    {
+        NextMap = map2;
+    }
+    else if (map == map2)
+    {
+        NextMap = map3;
+    }
+    else if (map == map3)
+    {
+        NextMap = map4;
+    }
+}
+
+static Room* HandleDoorReach(Square* door)
+{
+    switch (door->DetailType)
+    {
+    case CommonDoor:
+    case GoldenDoor:
+    case StoreDoor:
+    case HideDoor:
+        return RoomOfTheDoor(door, room);
+    case KeyDoor:
+        return HandleKeyDoor(door);
+    case CurseDoor:
+        return HandleCurseDoor(door);
+    case BossDoor:
+        return HandleBossDoor(door);
+    case Portal:
+        if (door->IsOpen && IsPlayerInsidePortal(door))
+        {
+            UpdateNextMapFromPortal();
+        }
+        return NULL;
+    default:
+        return NULL;
+    }
+}
+
 Room* PlayerReachDoor()
 {
     for (int i = 0;i < room->DoorNumber;i++)
     {
-        if (room -> door[i]->DetailType == CommonDoor)
+        if (room->door[i]->DetailType == Portal)
         {
-            if (JudgeIsReachDoor(room->door[i]))
+            if (HandleDoorReach(room->door[i]) == NULL)
             {
-                return RoomOfTheDoor(room->door[i],room);
+                continue;
             }
-        }else if (room -> door[i]->DetailType == KeyDoor)
+        }
+        else if (JudgeIsReachDoor(room->door[i]))
         {
-            if (JudgeIsReachDoor(room->door[i]))
-            {
-                if (!room -> door[i]->IsOpen)
-                {
-                    player->KeyNumber--;
-                    room ->door[i]->IsOpen = true;
-                    room -> door[i]->IsReach = true;
-                    room->door[i]->surface = IMG_Load("./external/image/CommonDoorOpen.png");
-                    Room* tempRoom = RoomOfTheDoor(room->door[i],room);
-                    for (int j = 0;j < tempRoom->DoorNumber;j++)
-                    {
-                        if (tempRoom -> door[j]->DetailType == KeyDoor && RoomOfTheDoor(tempRoom -> door[j],tempRoom) == room)
-                        {
-                            tempRoom->door[j]->IsOpen = true;
-                            tempRoom -> door[j]->IsReach = true;
-                            tempRoom->door[j]->surface = IMG_Load("./external/image/CommonDoorOpen.png");
-                            break;
-                        }
-                    }
-                    return tempRoom;
-                }else
-                {
-                    return RoomOfTheDoor(room->door[i],room);
-                }
-            }
-        }else if (room->door[i]->DetailType == GoldenDoor)
-        {
-            if (JudgeIsReachDoor(room->door[i]))
-            {
-                return RoomOfTheDoor(room->door[i],room);
-            }
-        }else if (room -> door[i]->DetailType == StoreDoor)
-        {
-            if (JudgeIsReachDoor(room->door[i]))
-            {
-                return RoomOfTheDoor(room->door[i],room);
-            }
-        }else if (room -> door[i]->DetailType == CurseDoor)
-        {
-            if (JudgeIsReachDoor(room->door[i]))
-            {
-                if (!player->IsInvincible)
-                {
-                    PlayerHurt(1);
-                    if (player->PlayerTrinket && player->PlayerTrinket->DetailType == SwallowCoin)
-                    {
-                        SwallowCoinEffect();
-                    }
-                }
-                return RoomOfTheDoor(room->door[i],room);
-            }
-        }else if (room -> door[i]->DetailType == BossDoor)
-        {
-            if (JudgeIsReachDoor(room->door[i]))
-            {
-                Room* tempRoom = RoomOfTheDoor(room->door[i],room);
-                if (tempRoom->entities.head->type == boss)
-                {
-                    Boss = tempRoom->entities.head;
-                }
-                return tempRoom;
-            }
-        }else if (room -> door[i]->DetailType == HideDoor)
-        {
-            if (JudgeIsReachDoor(room->door[i]))
-            {
-                return RoomOfTheDoor(room->door[i],room);
-            }
-        }else if (room -> door[i]->DetailType == Portal && room->door[i]->IsOpen)
-        {
-            int cx = player->x+player->w/2;
-            int cy = player->y+player->h/2;
-            if (cx > room -> door[i]->x*SQUARE_SIZE+SQUARE_SIZE/5 &&  cx < room -> door[i]->x*SQUARE_SIZE+SQUARE_SIZE/5*4 && cy > room -> door[i]->y*SQUARE_SIZE+SQUARE_SIZE/5 && cy < room -> door[i]->y*SQUARE_SIZE+SQUARE_SIZE/5*4)
-            {
-                IsUpdateMap = true;
-                if (map == map1)
-                {
-                    NextMap = map2;
-                }else if (map == map2)
-                {
-                    NextMap = map3;
-                }else if (map == map3)
-                {
-                    NextMap = map4;
-                }
-                return NULL;
-            }
+            return HandleDoorReach(room->door[i]);
         }
     }
     return NULL;
@@ -527,73 +567,81 @@ bool JudgeLocationValidPlayer()
     return true;
 }
 
+static bool CanUpdateClosedDoor(const Square* door)
+{
+    return !room->IsExistMonster && !door->IsOpen;
+}
+
+static void OpenDoor(Square* door, const char* surface_path)
+{
+    door->surface = IMG_Load(surface_path);
+    door->IsReach = true;
+    door->IsOpen = true;
+}
+
+static void UpdateDoorState(Square* door)
+{
+    switch (door->DetailType)
+    {
+    case CommonDoor:
+        if (CanUpdateClosedDoor(door))
+        {
+            OpenDoor(door, "./external/image/CommonDoorOpen.png");
+        }
+        break;
+    case KeyDoor:
+        if (CanUpdateClosedDoor(door) && player->KeyNumber)
+        {
+            door->IsReach = true;
+        }
+        break;
+    case GoldenDoor:
+        if (CanUpdateClosedDoor(door))
+        {
+            OpenDoor(door, "./external/image/GoldenDoorOpen.png");
+        }
+        break;
+    case StoreDoor:
+        if (CanUpdateClosedDoor(door))
+        {
+            OpenDoor(door, "./external/image/StoreDoorOpen.png");
+        }
+        break;
+    case CurseDoor:
+        if (CanUpdateClosedDoor(door))
+        {
+            OpenDoor(door, "./external/image/CurseDoorOpen.png");
+        }
+        break;
+    case BossDoor:
+        if (CanUpdateClosedDoor(door))
+        {
+            OpenDoor(door, "./external/image/BossDoorOpen.png");
+        }
+        break;
+    case HideDoor:
+        if (!room->IsExistMonster && door->IsOpen)
+        {
+            door->IsReach = true;
+        }
+        break;
+    case Portal:
+        if (CanUpdateClosedDoor(door))
+        {
+            door->surface = IMG_Load("./external/image/Portal.png");
+            door->IsOpen = true;
+        }
+        break;
+    default:
+        break;
+    }
+}
+
 void DetectDoorSituation()
 {
     for (int i = 0; i < room->DoorNumber; i++)
     {
-        if (room->door[i]->DetailType == CommonDoor)
-        {
-            if (!room->IsExistMonster && !room->door[i]->IsOpen)
-            {
-                room->door[i]->surface = IMG_Load("./external/image/CommonDoorOpen.png");
-                room->door[i]->IsReach = true;
-                room->door[i]->IsOpen = true;
-            }
-        }else if (room->door[i]->DetailType == KeyDoor)
-        {
-            if (!room->IsExistMonster && !room->door[i]->IsOpen)
-            {
-                if (player->KeyNumber)
-                {
-                    room->door[i]->IsReach = true;
-                }
-            }
-        }else if (room->door[i]->DetailType == GoldenDoor)
-        {
-            if (!room->IsExistMonster && !room->door[i]->IsOpen)
-            {
-                room->door[i]->surface = IMG_Load("./external/image/GoldenDoorOpen.png");
-                room->door[i]->IsReach = true;
-                room->door[i]->IsOpen = true;
-            }
-        }else if (room->door[i]->DetailType == StoreDoor)
-        {
-            if (!room->IsExistMonster && !room->door[i]->IsOpen)
-            {
-                room->door[i]->surface = IMG_Load("./external/image/StoreDoorOpen.png");
-                room->door[i]->IsReach = true;
-                room->door[i]->IsOpen = true;
-            }
-        }else if (room->door[i]->DetailType == CurseDoor)
-        {
-            if (!room->IsExistMonster && !room->door[i]->IsOpen)
-            {
-                room->door[i]->surface = IMG_Load("./external/image/CurseDoorOpen.png");
-                room->door[i]->IsReach = true;
-                room->door[i]->IsOpen = true;
-            }
-        }else if (room->door[i]->DetailType == BossDoor)
-        {
-            if (!room->IsExistMonster && !room->door[i]->IsOpen)
-            {
-                room->door[i]->surface = IMG_Load("./external/image/BossDoorOpen.png");
-                room->door[i]->IsReach = true;
-                room->door[i]->IsOpen = true;
-            }
-        }else if (room->door[i]->DetailType == HideDoor)
-        {
-            if (!room->IsExistMonster && room->door[i]->IsOpen)
-            {
-                room->door[i]->IsReach = true;
-            }
-        }else if (room->door[i]->DetailType == Portal)
-        {
-            if (!room->IsExistMonster && !room->door[i]->IsOpen)
-            {
-                room->door[i]->surface = IMG_Load("./external/image/Portal.png");
-                room->door[i]->IsOpen = true;
-            }
-        }
+        UpdateDoorState(room->door[i]);
     }
 }
 

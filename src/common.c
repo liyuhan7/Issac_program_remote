@@ -30,7 +30,7 @@ int Distance(int x1, int y1, int x2, int y2)
     return sqrt(pow(x2 - x1, 2) + pow(y2 - y1, 2));
 }
 
-void InitScreen()
+void InitScreen(void)
 {
     SDL_Init(SDL_INIT_VIDEO);
     IMG_Init(IMG_INIT_JPG | IMG_INIT_PNG);
@@ -38,7 +38,7 @@ void InitScreen()
     renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
 }
 
-void CloseScreen()
+void CloseScreen(void)
 {
     SDL_DestroyWindow(window);
     SDL_DestroyRenderer(renderer);
@@ -46,7 +46,7 @@ void CloseScreen()
     SDL_Quit();
 }
 
-int IsStart()
+int IsStart(void)
 {
     while (SDL_PollEvent(&op))
     {

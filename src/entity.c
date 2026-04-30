@@ -2,11 +2,6 @@
 // Created by 24125 on 25-1-15.
 //
 #include "common.h"
-extern unsigned long long ID_LIBRARY;
-extern Room* room;
-extern Player* player;
-extern bool IsRunning;
-extern int InvincibleTime;
 
 bool IsEmptyRoom(EntityList* entities)
 {

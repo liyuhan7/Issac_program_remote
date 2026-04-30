@@ -3,23 +3,6 @@
 
 #include "common.h"
 
-extern int InvincibleTime;
-extern bool IsRunning;
-extern Room* room;
-extern Map* map;
-extern Map* map1;
-extern Map* map2;
-extern Map* map3;
-extern Map* map4;
-extern Room* NextRoom;
-extern Map* NextMap;
-extern Player* player;
-extern bool IsUpdateRoom;
-extern bool IsUpdateMap;
-extern int CardDamage;
-extern int CardMoveSpeed;
-extern int EndType;
-
 void LoadSquares()
 {
     for (int i = 0 ; i < room->RoomHeight ; i++)

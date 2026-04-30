@@ -2,30 +2,26 @@
 // Created by 24125 on 25-1-11.
 //
 #include "common.h"
-extern SDL_Window *window;
-extern SDL_Renderer *renderer;
-extern SDL_Event op;
-extern int PlayerType;
+
 int SelectDelay;
 
-int InterfaceInit()
+int InterfaceInit(void)
 {
-
-    BackgroundInit(window, renderer);
+    BackgroundInit();
     DrawInterfaceMayi(renderer);
-    DrawTittle(window,renderer);
-    DrawHintText(window,renderer);
+    DrawTittle(window, renderer);
+    DrawHintText(window, renderer);
     return 0;
 }
 
-void BackgroundInit()
+void BackgroundInit(void)
 {
     SDL_SetRenderDrawColor(renderer, 0xC3, 0x9B, 0x71, 0xFF);
     SDL_RenderClear(renderer);
     SDL_RenderPresent(renderer);
 }
 
-int SelectPlayer()
+int SelectPlayer(void)
 {
     while (SDL_PollEvent(&op))
     {
@@ -38,16 +34,24 @@ int SelectPlayer()
             if (op.key.keysym.sym == SDLK_SPACE)
             {
                 return 1;
-            }else if (op.key.keysym.sym == SDLK_LEFT && SelectDelay == 0)
+            }
+            else if (op.key.keysym.sym == SDLK_LEFT && SelectDelay == 0)
             {
-                PlayerType --;
-                if (PlayerType < 0)PlayerType += 3;
+                PlayerType--;
+                if (PlayerType < 0)
+                {
+                    PlayerType += 3;
+                }
                 DrawPlayerSelect();
                 SelectDelay = 30;
-            }else if (op.key.keysym.sym == SDLK_RIGHT && SelectDelay == 0)
+            }
+            else if (op.key.keysym.sym == SDLK_RIGHT && SelectDelay == 0)
             {
-                PlayerType ++;
-                if (PlayerType > 2)PlayerType -= 3;
+                PlayerType++;
+                if (PlayerType > 2)
+                {
+                    PlayerType -= 3;
+                }
                 DrawPlayerSelect();
                 SelectDelay = 30;
             }

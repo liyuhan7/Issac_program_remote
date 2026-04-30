@@ -4,8 +4,6 @@
 #include <math.h>
 
 #include "common.h"
-extern unsigned long long ID_LIBRARY;
-extern Player* player;
 
 void CreateMonster(MonsterType type,Room* ROOM,double x ,double y)
 {

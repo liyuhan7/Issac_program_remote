@@ -42,14 +42,40 @@
 #include "monster.h"
 #include "boss.h"
 
-int Distance(int,int,int,int);
+extern unsigned long long ID_LIBRARY;
+extern int InvincibleTime;
+extern SDL_Event op;
+extern bool IsRunning;
+extern Room* room;
+extern SDL_Window* window;
+extern SDL_Renderer* renderer;
+extern Player* player;
+extern Map* map;
+extern Map* map1;
+extern Map* map2;
+extern Map* map3;
+extern Map* map4;
+extern bool IsUpdateRoom;
+extern bool IsUpdateMap;
+extern Room* NextRoom;
+extern Map* NextMap;
+extern int EndType;
+extern int PlayerType;
+extern int SelectDelay;
+extern int CardDamage;
+extern int CardMoveSpeed;
+extern Entity* Boss;
+extern int effectDelay;
+extern char effectText[100];
 
-void InitScreen();
+int Distance(int x1, int y1, int x2, int y2);
 
-void CloseScreen();
+void InitScreen(void);
 
-int IsStart();
+void CloseScreen(void);
 
-void CreateMap1();
+int IsStart(void);
+
+void CreateMap1(void);
 
 #endif //COMMON_H

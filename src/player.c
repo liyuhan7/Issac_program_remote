@@ -2,21 +2,8 @@
 #include "common.h"
 #include <math.h>
 
-extern SDL_Event op;
-extern bool IsRunning;
-extern Room* room;
-extern Player* player;
-extern int InvincibleTime;
-extern Map* map;
-extern bool IsUpdateRoom;
-extern Room* NextRoom;
 int CardDamage;
 int CardMoveSpeed;
-extern int effectDelay;
-extern char effectText[100];
-extern Entity* Boss;
-extern int EndType;
-extern int PlayerType;
 
 
 void CreatePlayer()
@@ -189,10 +176,13 @@ void DoPlayer()
 {
     if (player->ShootDelay>0)player->ShootDelay--;
     if (player->BombDelay>0)player->BombDelay--;
+
+    SDL_PumpEvents();
+    ToMovePlayer();
+
     while (SDL_PollEvent(&op)){
         if (op.type == SDL_KEYDOWN)
         {
-            ToMovePlayer();
             if (!player->ShootDelay)
             {
                 ShootPlayer();

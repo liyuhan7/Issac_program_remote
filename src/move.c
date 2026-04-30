@@ -4,12 +4,6 @@
 #include "common.h"
 #include <math.h>
 
-extern Room* room;
-extern Player* player;
-extern bool IsUpdateRoom;
-extern Room* NextRoom;
-extern Entity* Boss;
-
 void MoveEntity(Entity* target)
 {
     if (target->type == buffet )

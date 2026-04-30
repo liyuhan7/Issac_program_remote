@@ -5,10 +5,10 @@
 #ifndef INTERFACE_H
 #define INTERFACE_H
 
-int InterfaceInit();
+int InterfaceInit(void);
 
-void BackgroundInit();
+void BackgroundInit(void);
 
-int SelectPlayer();
+int SelectPlayer(void);
 
 #endif //INTERFACE_H

@@ -5,9 +5,7 @@
 #include "common.h"
 #include <math.h>
 
-extern Player* player;
 Entity* Boss;
-extern Room* room;
 
 void CreateBoss(BossType type,Room* ROOM)
 {

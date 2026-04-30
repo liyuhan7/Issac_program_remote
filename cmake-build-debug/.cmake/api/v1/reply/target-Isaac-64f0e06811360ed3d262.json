@@ -62,21 +62,15 @@
 	"compileGroups" : 
 	[
 		{
-			"compileCommandFragments" : 
-			[
-				{
-					"fragment" : "-g -fdiagnostics-color=always"
-				}
-			],
 			"includes" : 
 			[
 				{
 					"backtrace" : 4,
-					"path" : "D:/CPL/Isaac/include"
+					"path" : "D:/CPL/Issac_program/include"
 				},
 				{
 					"backtrace" : 5,
-					"path" : "D:/CPL/Isaac/external/mingw(CLion+VSC)/SDL2-2.26.0-allinone/x86_64-w64-mingw32/include"
+					"path" : "D:/CPL/Issac_program/external/mingw(CLion+VSC)/SDL2-2.26.0-allinone/x86_64-w64-mingw32/include"
 				}
 			],
 			"language" : "C",
@@ -111,16 +105,12 @@
 		"commandFragments" : 
 		[
 			{
-				"fragment" : "-g",
-				"role" : "flags"
-			},
-			{
 				"fragment" : "",
 				"role" : "flags"
 			},
 			{
 				"backtrace" : 2,
-				"fragment" : "-LD:\\CPL\\Isaac\\external\\mingw(CLion+VSC)\\SDL2-2.26.0-allinone\\x86_64-w64-mingw32\\lib",
+				"fragment" : "-LD:\\CPL\\Issac_program\\external\\mingw(CLion+VSC)\\SDL2-2.26.0-allinone\\x86_64-w64-mingw32\\lib",
 				"role" : "libraryPath"
 			},
 			{

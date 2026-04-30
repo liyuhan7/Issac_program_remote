@@ -3,16 +3,10 @@
 //
 #include "common.h"
 
-extern int InvincibleTime;
-extern Room* room;
-extern SDL_Renderer* renderer;
-extern SDL_Window* window;
-extern Player* player;
 SDL_Texture* effectTextTexture;
 SDL_Surface* effectTextSurface;
 char effectText[100];
 int effectDelay;
-extern int PlayerType;
 
 
 void LoadDelay()

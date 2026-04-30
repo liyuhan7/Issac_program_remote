@@ -43,7 +43,7 @@
 				}
 			],
 			"type" : "STRING",
-			"value" : "Debug"
+			"value" : ""
 		},
 		{
 			"name" : "CMAKE_CACHEFILE_DIR",
@@ -55,7 +55,7 @@
 				}
 			],
 			"type" : "INTERNAL",
-			"value" : "d:/CPL/Isaac/cmake-build-debug"
+			"value" : "d:/CPL/Issac_program/cmake-build-debug"
 		},
 		{
 			"name" : "CMAKE_CACHE_MAJOR_VERSION",
@@ -92,18 +92,6 @@
 			],
 			"type" : "INTERNAL",
 			"value" : "5"
-		},
-		{
-			"name" : "CMAKE_COLOR_DIAGNOSTICS",
-			"properties" : 
-			[
-				{
-					"name" : "HELPSTRING",
-					"value" : "Enable colored diagnostics throughout."
-				}
-			],
-			"type" : "BOOL",
-			"value" : "ON"
 		},
 		{
 			"name" : "CMAKE_COMMAND",
@@ -154,7 +142,7 @@
 					"value" : "C compiler"
 				}
 			],
-			"type" : "FILEPATH",
+			"type" : "STRING",
 			"value" : "D:/CLion/bin/mingw/bin/gcc.exe"
 		},
 		{
@@ -431,7 +419,7 @@
 				}
 			],
 			"type" : "STATIC",
-			"value" : "D:/CPL/Isaac/cmake-build-debug/CMakeFiles/pkgRedirects"
+			"value" : "D:/CPL/Issac_program/cmake-build-debug/CMakeFiles/pkgRedirects"
 		},
 		{
 			"name" : "CMAKE_GENERATOR",
@@ -503,7 +491,7 @@
 				}
 			],
 			"type" : "INTERNAL",
-			"value" : "D:/CPL/Isaac"
+			"value" : "D:/CPL/Issac_program"
 		},
 		{
 			"name" : "CMAKE_INSTALL_PREFIX",
@@ -1126,18 +1114,6 @@
 			"value" : "FALSE"
 		},
 		{
-			"name" : "D:/CPL/Isaac_DIR",
-			"properties" : 
-			[
-				{
-					"name" : "HELPSTRING",
-					"value" : "The directory containing a CMake configuration file for D:/CPL/Isaac."
-				}
-			],
-			"type" : "PATH",
-			"value" : "D:/CPL/Isaac_DIR-NOTFOUND"
-		},
-		{
 			"name" : "Isaac_BINARY_DIR",
 			"properties" : 
 			[
@@ -1147,7 +1123,7 @@
 				}
 			],
 			"type" : "STATIC",
-			"value" : "D:/CPL/Isaac/cmake-build-debug"
+			"value" : "D:/CPL/Issac_program/cmake-build-debug"
 		},
 		{
 			"name" : "Isaac_IS_TOP_LEVEL",
@@ -1171,7 +1147,7 @@
 				}
 			],
 			"type" : "STATIC",
-			"value" : "D:/CPL/Isaac"
+			"value" : "D:/CPL/Issac_program"
 		},
 		{
 			"name" : "_CMAKE_LINKER_PUSHPOP_STATE_SUPPORTED",
