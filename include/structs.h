@@ -272,6 +272,11 @@ typedef struct entity_list
     Entity *tail;
 }EntityList;
 
+#define SYNERGY_TRIPLE_BLOOD    (1u << 0)
+#define SYNERGY_FUNGI_OVERDRIVE (1u << 1)
+#define SYNERGY_DARK_PACT       (1u << 2)
+#define SYNERGY_SWARM_LORD      (1u << 3)
+
 typedef struct
 {
     Attribute attr;
@@ -304,6 +309,8 @@ typedef struct
     int KeyNumber;
     int PickUpPropDelay;
     bool IsInvincible;
+    unsigned int SynergyFlags;
+    unsigned int PassiveMask;
     EntityList props;
     Entity* PlayerProp;
     Entity* PlayerCard;
@@ -328,6 +335,10 @@ typedef struct ROOM
 {
     RoomType type;
     bool IsVisible;
+    bool IsVisited;
+    bool HasGridPos;
+    int GridX;
+    int GridY;
     int RoomWidth;
     int RoomHeight;
     Square **Squares;

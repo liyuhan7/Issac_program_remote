@@ -24,6 +24,10 @@ Room* NextRoom;
 Map* NextMap;
 int EndType;
 int PlayerType;
+unsigned int RunSeed = 0;
+bool HasCustomSeed = false;
+Uint32 RunStartTicks = 0;
+bool IsPausedRequested = false;
 
 int Distance(int x1, int y1, int x2, int y2)
 {
@@ -32,16 +36,30 @@ int Distance(int x1, int y1, int x2, int y2)
 
 void InitScreen(void)
 {
-    SDL_Init(SDL_INIT_VIDEO);
+    SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO);
     IMG_Init(IMG_INIT_JPG | IMG_INIT_PNG);
-    window = SDL_CreateWindow("Mayi",WINDOW_LOCATION_X , WINDOW_LOCATION_Y, WINDOW_WIDTH, WINDOW_HEIGHT, SDL_WINDOW_SHOWN);
+    SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "1");
+    window = SDL_CreateWindow("蚂蚁的结合 · Isaac", WINDOW_LOCATION_X, WINDOW_LOCATION_Y, WINDOW_WIDTH, WINDOW_HEIGHT, SDL_WINDOW_SHOWN);
     renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
+    SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+    AssetsInit();
+    AudioInit();
 }
 
 void CloseScreen(void)
 {
-    SDL_DestroyWindow(window);
-    SDL_DestroyRenderer(renderer);
+    AudioQuit();
+    AssetsQuit();
+    if (renderer != NULL)
+    {
+        SDL_DestroyRenderer(renderer);
+        renderer = NULL;
+    }
+    if (window != NULL)
+    {
+        SDL_DestroyWindow(window);
+        window = NULL;
+    }
     IMG_Quit();
     SDL_Quit();
 }

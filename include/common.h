@@ -10,11 +10,11 @@
 #define WINDOW_HEIGHT 640
 #define WINDOW_LOCATION_X 240
 #define WINDOW_LOCATION_Y 120
-#define FPS 120
-#define FRAME_DELAY (int)1000/FPS
-#define ACC_SPEED_START 5
-#define ACC_SPEED_STOP 1
-#define PLAYER_BUFFET_SPEED 10;
+#define FPS 60
+#define FRAME_DELAY (1000 / FPS)
+#define ACC_SPEED_START 2
+#define ACC_SPEED_STOP 2
+#define PLAYER_BUFFET_SPEED 10
 #define MONSTER_BUFFET_SPEED 5
 
 #define MIN(a,b) (((a)<(b))?(a):(b))
@@ -30,7 +30,10 @@
 #include <SDL2/SDL_image.h>
 #include <SDL2/SDL_mixer.h>
 #include <SDL2/SDL_ttf.h>
+#include "assets.h"
+#include "audio.h"
 #include "draw.h"
+#include "hud.h"
 #include "interface.h"
 #include "map.h"
 #include "structs.h"
@@ -67,6 +70,10 @@ extern int CardMoveSpeed;
 extern Entity* Boss;
 extern int effectDelay;
 extern char effectText[100];
+extern unsigned int RunSeed;
+extern bool HasCustomSeed;
+extern Uint32 RunStartTicks;
+extern bool IsPausedRequested;
 
 int Distance(int x1, int y1, int x2, int y2);
 

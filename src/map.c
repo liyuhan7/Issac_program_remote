@@ -79,16 +79,16 @@ Room* CreateInitialRoom(int type,Map* MAP)
     ROOM->Squares = calloc(ROOM->RoomHeight, sizeof(*ROOM->Squares));
     if (type == 1)
     {
-        CreateSquares(ROOM,&InitialRoom1Squares);
-        CreateEntities(ROOM,&InitialRoom1Entities);
+        CreateSquares(ROOM,InitialRoom1Squares);
+        CreateEntities(ROOM,InitialRoom1Entities);
     }else if (type == 2)
     {
-        CreateSquares(ROOM,&InitialRoom2Squares);
-        CreateEntities(ROOM,&InitialRoom2Entities);
+        CreateSquares(ROOM,InitialRoom2Squares);
+        CreateEntities(ROOM,InitialRoom2Entities);
     }else if (type == 3)
     {
-        CreateSquares(ROOM,&InitialRoom3Squares);
-        CreateEntities(ROOM,&InitialRoom3Entities);
+        CreateSquares(ROOM,InitialRoom3Squares);
+        CreateEntities(ROOM,InitialRoom3Entities);
     }
     ROOM->IsExistMonster = false;
     AppendRoom(MAP,ROOM);
@@ -111,6 +111,7 @@ void DoEntity()
 
 void FreeRoom(Room *ROOM)
 {
+    if (ROOM == NULL)return;
     FreeEntity(&(ROOM->entities));
     for (int i = 0 ; i < ROOM->RoomHeight ; i++)
     {
@@ -185,22 +186,22 @@ static SDL_Surface* LoadHideDoorSurface(Room* room_target, int floor_index)
     switch (room_target->type)
     {
     case HideRoom:
-        return IMG_Load("./external/image/HideRoomWall.png");
+        return AssetLoadSurface("./external/image/HideRoomWall.png");
     case BonusRoom:
-        return IMG_Load("./external/image/BonusRoomWall.png");
+        return AssetLoadSurface("./external/image/BonusRoomWall.png");
     case CurseRoom:
-        return IMG_Load("./external/image/CurseRoomWall.png");
+        return AssetLoadSurface("./external/image/CurseRoomWall.png");
     case StoreRoom:
-        return IMG_Load("./external/image/StoreRoomWall.png");
+        return AssetLoadSurface("./external/image/StoreRoomWall.png");
     default:
         switch (GetCommonWallDetailByFloor(floor_index))
         {
         case CommonWall:
-            return IMG_Load("./external/image/wall1.png");
+            return AssetLoadSurface("./external/image/wall1.png");
         case CommonWall1:
-            return IMG_Load("./external/image/wall2.png");
+            return AssetLoadSurface("./external/image/wall2.png");
         default:
-            return IMG_Load("./external/image/wall3.png");
+            return AssetLoadSurface("./external/image/wall3.png");
         }
     }
 }
@@ -210,21 +211,21 @@ static SDL_Surface* LoadDoorSurface(Room* room_target, DoorType door_type, int f
     switch (door_type)
     {
     case CommonDoor:
-        return IMG_Load("./external/image/CommonDoorClose.png");
+        return AssetLoadSurface("./external/image/CommonDoorClose.png");
     case KeyDoor:
-        return IMG_Load("./external/image/KeyDoorClose.png");
+        return AssetLoadSurface("./external/image/KeyDoorClose.png");
     case GoldenDoor:
-        return IMG_Load("./external/image/GoldenDoorClose.png");
+        return AssetLoadSurface("./external/image/GoldenDoorClose.png");
     case CurseDoor:
-        return IMG_Load("./external/image/CurseDoorClose.png");
+        return AssetLoadSurface("./external/image/CurseDoorClose.png");
     case StoreDoor:
-        return IMG_Load("./external/image/StoreDoorClose.png");
+        return AssetLoadSurface("./external/image/StoreDoorClose.png");
     case BossDoor:
-        return IMG_Load("./external/image/BossDoorClose.png");
+        return AssetLoadSurface("./external/image/BossDoorClose.png");
     case HideDoor:
         return LoadHideDoorSurface(room_target, floor_index);
     default:
-        return IMG_Load("./external/image/BossRoomFloor.png");
+        return AssetLoadSurface("./external/image/BossRoomFloor.png");
     }
 }
 
@@ -276,7 +277,7 @@ static void SetDoorSquare(Room* room_target, int x, int y, DoorType door_type, i
     square->DetailType = door_type;
     square->surface = LoadDoorSurface(room_target, door_type, floor_index);
     square->IsOpen = false;
-    square->IsReach = false;
+    square->IsReach = (door_type == Portal);
     room_target->door[room_target->DoorNumber++] = square;
 }
 
@@ -348,7 +349,7 @@ static Room* CreateScriptedInitialRoom(Map* target_map, int floor_index)
 
 static Room* CreateScriptedBonusRoom(Map* target_map, int floor_index)
 {
-    Room* room_target = CreateProceduralRoom(target_map, BonusRoom, floor_index, true, true);
+    Room* room_target = CreateProceduralRoom(target_map, BonusRoom, floor_index, true, false);
     const BarrierSpawn barriers[] = {
         {rock1, 5, 4},
         {rock2, 9, 4},
@@ -356,6 +357,7 @@ static Room* CreateScriptedBonusRoom(Map* target_map, int floor_index)
     };
 
     AddBarrierSpawns(room_target, barriers, sizeof(barriers) / sizeof(*barriers));
+    CreateProp((PropType)-2, room_target, 7, 5);
     return room_target;
 }
 
@@ -573,7 +575,7 @@ static Room* CreateScriptedBossRoom(Map* target_map, int floor_index)
         const BarrierSpawn barriers[] = {
             {rock2, 5, 4},
             {rock2, 9, 4},
-            {RedFire, 7, 3},
+            {RedFire, 7, 7},
         };
         CreateBoss(Monstro, room_target);
         AddBarrierSpawns(room_target, barriers, sizeof(barriers) / sizeof(*barriers));
@@ -593,6 +595,7 @@ static Room* CreateScriptedBossRoom(Map* target_map, int floor_index)
     }
     }
 
+    SetDoorSquare(room_target, COMMON_ROOM_WIDTH / 2, 2, Portal, floor_index);
     room_target->IsExistMonster = true;
     return room_target;
 }
@@ -901,20 +904,405 @@ static void CreateMap1VariantB(void)
     ConnectRooms(common3, boss, R, BossDoor, 1);
 }
 
+#define PROC_GRID_SIZE 9
+
+typedef struct
+{
+    bool used;
+    RoomType type;
+    int dist;
+    Room* room;
+} ProcCell;
+
+static unsigned int ProcNextRand(unsigned int* state)
+{
+    unsigned int x = *state;
+    if (x == 0)
+    {
+        x = 0x6D2B79F5u;
+    }
+    x ^= x << 13;
+    x ^= x >> 17;
+    x ^= x << 5;
+    *state = x;
+    return x;
+}
+
+static int ProcCountNeighbors(const ProcCell grid[PROC_GRID_SIZE][PROC_GRID_SIZE], int x, int y)
+{
+    static const int dx[4] = {0, 0, -1, 1};
+    static const int dy[4] = {-1, 1, 0, 0};
+    int count = 0;
+
+    for (int d = 0; d < 4; d++)
+    {
+        int nx = x + dx[d];
+        int ny = y + dy[d];
+        if (nx >= 0 && nx < PROC_GRID_SIZE && ny >= 0 && ny < PROC_GRID_SIZE && grid[ny][nx].used)
+        {
+            count++;
+        }
+    }
+    return count;
+}
+
+static DoorType ProcDoorBetween(RoomType a, RoomType b)
+{
+    if (a == HideRoom || b == HideRoom) return HideDoor;
+    if (a == BossRoom || b == BossRoom) return BossDoor;
+    if (a == CurseRoom || b == CurseRoom) return CurseDoor;
+    if (a == StoreRoom || b == StoreRoom) return StoreDoor;
+    if (a == BonusRoom || b == BonusRoom) return GoldenDoor;
+    return CommonDoor;
+}
+
+static bool ProcPlaceSpecialFallback(ProcCell grid[PROC_GRID_SIZE][PROC_GRID_SIZE], RoomType special_type, unsigned int* rng)
+{
+    static const int dx[4] = {0, 0, -1, 1};
+    static const int dy[4] = {-1, 1, 0, 0};
+    int cand_x[64];
+    int cand_y[64];
+    int cand_count = 0;
+
+    for (int y = 0; y < PROC_GRID_SIZE; y++)
+    {
+        for (int x = 0; x < PROC_GRID_SIZE; x++)
+        {
+            if (grid[y][x].used)
+            {
+                continue;
+            }
+            int adj = 0;
+            bool adj_boss = false;
+            for (int d = 0; d < 4; d++)
+            {
+                int nx = x + dx[d];
+                int ny = y + dy[d];
+                if (nx >= 0 && nx < PROC_GRID_SIZE && ny >= 0 && ny < PROC_GRID_SIZE && grid[ny][nx].used)
+                {
+                    adj++;
+                    if (grid[ny][nx].type == BossRoom || grid[ny][nx].type == HideRoom)
+                    {
+                        adj_boss = true;
+                    }
+                }
+            }
+            if (adj == 1 && !adj_boss && cand_count < 64)
+            {
+                cand_x[cand_count] = x;
+                cand_y[cand_count] = y;
+                cand_count++;
+            }
+        }
+    }
+
+    if (cand_count == 0)
+    {
+        return false;
+    }
+    int pick = (int)(ProcNextRand(rng) % (unsigned int)cand_count);
+    grid[cand_y[pick]][cand_x[pick]].used = true;
+    grid[cand_y[pick]][cand_x[pick]].type = special_type;
+    grid[cand_y[pick]][cand_x[pick]].dist = 2;
+    return true;
+}
+
+static Map* CreateProceduralFloor(int floor_index)
+{
+    static const int dx[4] = {0, 0, -1, 1};
+    static const int dy[4] = {-1, 1, 0, 0};
+    static const Vector dirs[4] = {U, D, L, R};
+
+    unsigned int rng = (RunSeed != 0 ? RunSeed : (unsigned int)time(NULL)) ^ (unsigned int)(floor_index * 0x9E3779B9u);
+    int target_rooms = (floor_index == 1) ? 10 : ((floor_index == 2) ? 12 : 14);
+
+    ProcCell grid[PROC_GRID_SIZE][PROC_GRID_SIZE];
+    memset(grid, 0, sizeof(grid));
+
+    int sx = PROC_GRID_SIZE / 2;
+    int sy = PROC_GRID_SIZE / 2;
+    grid[sy][sx].used = true;
+    grid[sy][sx].type = InitialRoom;
+    grid[sy][sx].dist = 0;
+
+    int qx[64];
+    int qy[64];
+    int qhead = 0;
+    int qtail = 0;
+    qx[qtail] = sx;
+    qy[qtail] = sy;
+    qtail++;
+
+    int placed = 1;
+    int guard = 0;
+    while (placed < target_rooms && guard < 256)
+    {
+        guard++;
+        if (qhead >= qtail)
+        {
+            qhead = 0;
+            qtail = 0;
+            for (int y = 0; y < PROC_GRID_SIZE; y++)
+            {
+                for (int x = 0; x < PROC_GRID_SIZE; x++)
+                {
+                    if (grid[y][x].used && qtail < 64)
+                    {
+                        qx[qtail] = x;
+                        qy[qtail] = y;
+                        qtail++;
+                    }
+                }
+            }
+        }
+
+        int cx = qx[qhead];
+        int cy = qy[qhead];
+        qhead++;
+
+        int order[4] = {0, 1, 2, 3};
+        for (int i = 3; i > 0; i--)
+        {
+            int j = (int)(ProcNextRand(&rng) % (unsigned int)(i + 1));
+            int tmp = order[i];
+            order[i] = order[j];
+            order[j] = tmp;
+        }
+
+        for (int i = 0; i < 4 && placed < target_rooms; i++)
+        {
+            int d = order[i];
+            int nx = cx + dx[d];
+            int ny = cy + dy[d];
+            if (nx < 0 || nx >= PROC_GRID_SIZE || ny < 0 || ny >= PROC_GRID_SIZE)
+            {
+                continue;
+            }
+            if (grid[ny][nx].used)
+            {
+                continue;
+            }
+            if (ProcCountNeighbors(grid, nx, ny) > 1)
+            {
+                continue;
+            }
+            if (placed > 2 && (ProcNextRand(&rng) % 100u) >= 58u)
+            {
+                continue;
+            }
+
+            grid[ny][nx].used = true;
+            grid[ny][nx].type = CommonRoom;
+            grid[ny][nx].dist = grid[cy][cx].dist + 1;
+            placed++;
+            if (qtail < 64)
+            {
+                qx[qtail] = nx;
+                qy[qtail] = ny;
+                qtail++;
+            }
+        }
+    }
+
+    int leaf_x[64];
+    int leaf_y[64];
+    int leaf_count = 0;
+    for (int y = 0; y < PROC_GRID_SIZE; y++)
+    {
+        for (int x = 0; x < PROC_GRID_SIZE; x++)
+        {
+            if (grid[y][x].used && !(x == sx && y == sy) && ProcCountNeighbors(grid, x, y) == 1)
+            {
+                leaf_x[leaf_count] = x;
+                leaf_y[leaf_count] = y;
+                leaf_count++;
+            }
+        }
+    }
+
+    int boss_idx = -1;
+    int best_dist = -1;
+    for (int i = 0; i < leaf_count; i++)
+    {
+        int d = grid[leaf_y[i]][leaf_x[i]].dist;
+        if (d > best_dist)
+        {
+            best_dist = d;
+            boss_idx = i;
+        }
+    }
+    if (boss_idx >= 0)
+    {
+        grid[leaf_y[boss_idx]][leaf_x[boss_idx]].type = BossRoom;
+        leaf_x[boss_idx] = leaf_x[leaf_count - 1];
+        leaf_y[boss_idx] = leaf_y[leaf_count - 1];
+        leaf_count--;
+    }
+    else
+    {
+        ProcPlaceSpecialFallback(grid, BossRoom, &rng);
+    }
+
+    for (int i = leaf_count - 1; i > 0; i--)
+    {
+        int j = (int)(ProcNextRand(&rng) % (unsigned int)(i + 1));
+        int tx = leaf_x[i];
+        int ty = leaf_y[i];
+        leaf_x[i] = leaf_x[j];
+        leaf_y[i] = leaf_y[j];
+        leaf_x[j] = tx;
+        leaf_y[j] = ty;
+    }
+
+    const RoomType specials[4] = {BonusRoom, StoreRoom, CurseRoom, Library};
+    int leaf_cursor = 0;
+    for (int s = 0; s < 4; s++)
+    {
+        if (leaf_cursor < leaf_count)
+        {
+            grid[leaf_y[leaf_cursor]][leaf_x[leaf_cursor]].type = specials[s];
+            leaf_cursor++;
+        }
+        else
+        {
+            ProcPlaceSpecialFallback(grid, specials[s], &rng);
+        }
+    }
+
+    int secret_x = -1;
+    int secret_y = -1;
+    int best_adj = 0;
+    for (int y = 0; y < PROC_GRID_SIZE; y++)
+    {
+        for (int x = 0; x < PROC_GRID_SIZE; x++)
+        {
+            if (grid[y][x].used)
+            {
+                continue;
+            }
+            int adj = 0;
+            bool touches_boss = false;
+            for (int d = 0; d < 4; d++)
+            {
+                int nx = x + dx[d];
+                int ny = y + dy[d];
+                if (nx >= 0 && nx < PROC_GRID_SIZE && ny >= 0 && ny < PROC_GRID_SIZE && grid[ny][nx].used)
+                {
+                    if (grid[ny][nx].type == BossRoom)
+                    {
+                        touches_boss = true;
+                        break;
+                    }
+                    adj++;
+                }
+            }
+            if (!touches_boss && adj > best_adj)
+            {
+                best_adj = adj;
+                secret_x = x;
+                secret_y = y;
+            }
+        }
+    }
+    if (secret_x >= 0 && secret_y >= 0)
+    {
+        grid[secret_y][secret_x].used = true;
+        grid[secret_y][secret_x].type = HideRoom;
+    }
+
+    Map* target_map = calloc(1, sizeof(Map));
+    map = target_map;
+
+    grid[sy][sx].room = CreateScriptedInitialRoom(target_map, floor_index);
+
+    int max_patterns = (floor_index == 1) ? 6 : ((floor_index == 2) ? 7 : 9);
+    int last_pattern = -1;
+
+    for (int y = 0; y < PROC_GRID_SIZE; y++)
+    {
+        for (int x = 0; x < PROC_GRID_SIZE; x++)
+        {
+            if (!grid[y][x].used || (x == sx && y == sy))
+            {
+                continue;
+            }
+            switch (grid[y][x].type)
+            {
+            case BonusRoom:
+                grid[y][x].room = CreateScriptedBonusRoom(target_map, floor_index);
+                break;
+            case StoreRoom:
+                grid[y][x].room = CreateScriptedStoreRoom(target_map, floor_index);
+                break;
+            case CurseRoom:
+                grid[y][x].room = CreateScriptedCurseRoom(target_map, floor_index);
+                break;
+            case Library:
+                grid[y][x].room = CreateScriptedLibraryRoom(target_map, floor_index, (int)(ProcNextRand(&rng) % 2u) + 1);
+                break;
+            case HideRoom:
+                grid[y][x].room = CreateScriptedHideRoom(target_map, floor_index, (int)(ProcNextRand(&rng) % 2u) + 1);
+                break;
+            case BossRoom:
+                grid[y][x].room = CreateScriptedBossRoom(target_map, floor_index);
+                break;
+            default:
+            {
+                int pat = (int)(ProcNextRand(&rng) % (unsigned int)max_patterns) + 1;
+                if (pat == last_pattern)
+                {
+                    pat = (pat % max_patterns) + 1;
+                }
+                last_pattern = pat;
+                grid[y][x].room = CreateScriptedCommonRoom(target_map, floor_index, pat);
+                break;
+            }
+            }
+        }
+    }
+
+    for (int y = 0; y < PROC_GRID_SIZE; y++)
+    {
+        for (int x = 0; x < PROC_GRID_SIZE; x++)
+        {
+            if (!grid[y][x].used || grid[y][x].room == NULL)
+            {
+                continue;
+            }
+            for (int d = 0; d < 4; d++)
+            {
+                if (d != 1 && d != 3)
+                {
+                    continue;
+                }
+                int nx = x + dx[d];
+                int ny = y + dy[d];
+                if (nx < 0 || nx >= PROC_GRID_SIZE || ny < 0 || ny >= PROC_GRID_SIZE)
+                {
+                    continue;
+                }
+                if (!grid[ny][nx].used || grid[ny][nx].room == NULL)
+                {
+                    continue;
+                }
+                RoomType ta = grid[y][x].type;
+                RoomType tb = grid[ny][nx].type;
+                if ((ta == BossRoom && tb == HideRoom) || (ta == HideRoom && tb == BossRoom))
+                {
+                    continue;
+                }
+                DoorType door_type = ProcDoorBetween(ta, tb);
+                ConnectRooms(grid[y][x].room, grid[ny][nx].room, dirs[d], door_type, floor_index);
+            }
+        }
+    }
+
+    return target_map;
+}
+
 void CreateMap1()
 {
-    switch (rand() % 3)
-    {
-    case 0:
-        CreateMap1Original();
-        break;
-    case 1:
-        CreateMap1VariantA();
-        break;
-    default:
-        CreateMap1VariantB();
-        break;
-    }
+    map1 = CreateProceduralFloor(1);
 }
 
 static void CreateMap2Original(void)
@@ -1035,18 +1423,7 @@ static void CreateMap2VariantB(void)
 
 void CreateMap2()
 {
-    switch (rand() % 3)
-    {
-    case 0:
-        CreateMap2Original();
-        break;
-    case 1:
-        CreateMap2VariantA();
-        break;
-    default:
-        CreateMap2VariantB();
-        break;
-    }
+    map2 = CreateProceduralFloor(2);
 }
 
 static void CreateMap3Original(void)
@@ -1199,18 +1576,7 @@ static void CreateMap3VariantB(void)
 
 void CreateMap3()
 {
-    switch (rand() % 3)
-    {
-    case 0:
-        CreateMap3Original();
-        break;
-    case 1:
-        CreateMap3VariantA();
-        break;
-    default:
-        CreateMap3VariantB();
-        break;
-    }
+    map3 = CreateProceduralFloor(3);
 }
 
 void CreateMap4()
@@ -1241,6 +1607,7 @@ void AppendRoom(Map* MAP,Room* ROOM)
 
 void FreeMap(Map* MAP)
 {
+    if (MAP == NULL)return;
     Room *ROOM = MAP->head;
     while (ROOM != NULL)
     {
@@ -1267,92 +1634,92 @@ Room* CreateCommonRoom(int type,Map* MAP)
     switch (type)
     {
     case 1:
-        CreateSquares(ROOM,&CommonRoom1Squares);
-        CreateEntities(ROOM,&CommonRoom1Entities);
+        CreateSquares(ROOM,CommonRoom1Squares);
+        CreateEntities(ROOM,CommonRoom1Entities);
         break;
     case 2:
-        CreateSquares(ROOM,&CommonRoom2Squares);
-        CreateEntities(ROOM,&CommonRoom2Entities);
+        CreateSquares(ROOM,CommonRoom2Squares);
+        CreateEntities(ROOM,CommonRoom2Entities);
         break;
     case 3:
-        CreateSquares(ROOM,&CommonRoom3Squares);
-        CreateEntities(ROOM,&CommonRoom3Entities);
+        CreateSquares(ROOM,CommonRoom3Squares);
+        CreateEntities(ROOM,CommonRoom3Entities);
         break;
     case 4:
-        CreateSquares(ROOM,&CommonRoom4Squares);
-        CreateEntities(ROOM,&CommonRoom4Entities);
+        CreateSquares(ROOM,CommonRoom4Squares);
+        CreateEntities(ROOM,CommonRoom4Entities);
         break;
     case 5:
-        CreateSquares(ROOM,&CommonRoom5Squares);
-        CreateEntities(ROOM,&CommonRoom5Entities);
+        CreateSquares(ROOM,CommonRoom5Squares);
+        CreateEntities(ROOM,CommonRoom5Entities);
         break;
     case 6:
-        CreateSquares(ROOM,&CommonRoom6Squares);
-        CreateEntities(ROOM,&CommonRoom6Entities);
+        CreateSquares(ROOM,CommonRoom6Squares);
+        CreateEntities(ROOM,CommonRoom6Entities);
         break;
     case 7:
-        CreateSquares(ROOM,&CommonRoom7Squares);
-        CreateEntities(ROOM,&CommonRoom7Entities);
+        CreateSquares(ROOM,CommonRoom7Squares);
+        CreateEntities(ROOM,CommonRoom7Entities);
         break;
     case 8:
-        CreateSquares(ROOM,&CommonRoom8Squares);
-        CreateEntities(ROOM,&CommonRoom8Entities);
+        CreateSquares(ROOM,CommonRoom8Squares);
+        CreateEntities(ROOM,CommonRoom8Entities);
         break;
     case 9:
-        CreateSquares(ROOM,&CommonRoom9Squares);
-        CreateEntities(ROOM,&CommonRoom9Entities);
+        CreateSquares(ROOM,CommonRoom9Squares);
+        CreateEntities(ROOM,CommonRoom9Entities);
         break;
     case 10:
-        CreateSquares(ROOM,&CommonRoom10Squares);
-        CreateEntities(ROOM,&CommonRoom10Entities);
+        CreateSquares(ROOM,CommonRoom10Squares);
+        CreateEntities(ROOM,CommonRoom10Entities);
         break;
     case 11:
-        CreateSquares(ROOM,&CommonRoom11Squares);
-        CreateEntities(ROOM,&CommonRoom11Entities);
+        CreateSquares(ROOM,CommonRoom11Squares);
+        CreateEntities(ROOM,CommonRoom11Entities);
         break;
     case 12:
-        CreateSquares(ROOM,&CommonRoom12Squares);
-        CreateEntities(ROOM,&CommonRoom12Entities);
+        CreateSquares(ROOM,CommonRoom12Squares);
+        CreateEntities(ROOM,CommonRoom12Entities);
         break;
     case 13:
-        CreateSquares(ROOM,&CommonRoom13Squares);
-        CreateEntities(ROOM,&CommonRoom13Entities);
+        CreateSquares(ROOM,CommonRoom13Squares);
+        CreateEntities(ROOM,CommonRoom13Entities);
         break;
     case 14:
-        CreateSquares(ROOM,&CommonRoom14Squares);
-        CreateEntities(ROOM,&CommonRoom14Entities);
+        CreateSquares(ROOM,CommonRoom14Squares);
+        CreateEntities(ROOM,CommonRoom14Entities);
         break;
     case 15:
-        CreateSquares(ROOM,&CommonRoom15Squares);
-        CreateEntities(ROOM,&CommonRoom15Entities);
+        CreateSquares(ROOM,CommonRoom15Squares);
+        CreateEntities(ROOM,CommonRoom15Entities);
         break;
     case 16:
-        CreateSquares(ROOM,&CommonRoom16Squares);
-        CreateEntities(ROOM,&CommonRoom16Entities);
+        CreateSquares(ROOM,CommonRoom16Squares);
+        CreateEntities(ROOM,CommonRoom16Entities);
         break;
     case 17:
-        CreateSquares(ROOM,&CommonRoom17Squares);
-        CreateEntities(ROOM,&CommonRoom17Entities);
+        CreateSquares(ROOM,CommonRoom17Squares);
+        CreateEntities(ROOM,CommonRoom17Entities);
         break;
     case 18:
-        CreateSquares(ROOM,&CommonRoom18Squares);
-        CreateEntities(ROOM,&CommonRoom18Entities);
+        CreateSquares(ROOM,CommonRoom18Squares);
+        CreateEntities(ROOM,CommonRoom18Entities);
         break;
     case 19:
-        CreateSquares(ROOM,&CommonRoom19Squares);
-        CreateEntities(ROOM,&CommonRoom19Entities);
+        CreateSquares(ROOM,CommonRoom19Squares);
+        CreateEntities(ROOM,CommonRoom19Entities);
         break;
     case 20:
-        CreateSquares(ROOM,&CommonRoom20Squares);
-        CreateEntities(ROOM,&CommonRoom20Entities);
+        CreateSquares(ROOM,CommonRoom20Squares);
+        CreateEntities(ROOM,CommonRoom20Entities);
         break;
     case 21:
-        CreateSquares(ROOM,&CommonRoom21Squares);
-        CreateEntities(ROOM,&CommonRoom21Entities);
+        CreateSquares(ROOM,CommonRoom21Squares);
+        CreateEntities(ROOM,CommonRoom21Entities);
         break;
     case 22:
-        CreateSquares(ROOM,&CommonRoom22Squares);
-        CreateEntities(ROOM,&CommonRoom22Entities);
+        CreateSquares(ROOM,CommonRoom22Squares);
+        CreateEntities(ROOM,CommonRoom22Entities);
         break;
     default:
         break;
@@ -1369,6 +1736,15 @@ void UpdateRoom()
         room = NextRoom;
         NextRoom = NULL;
         IsUpdateRoom = false;
+        if (room != NULL)
+        {
+            room->IsVisited = true;
+            if (room->type == HideRoom)
+            {
+                room->IsVisible = true;
+            }
+        }
+        AudioPlaySfx(SFX_DOOR);
         if (CardDamage)
         {
             player->DamageValue -= CardDamage;
@@ -1396,31 +1772,31 @@ void CreateSquares(Room* ROOM,SquareType (*Room)[COMMON_ROOM_WIDTH][2])
                 if (Room[i][j][1] == CommonWall)
                 {
                     ROOM->Squares[i][j].DetailType = CommonWall;
-                    ROOM->Squares[i][j].surface = IMG_Load("./external/image/wall1.png");
+                    ROOM->Squares[i][j].surface = AssetLoadSurface("./external/image/wall1.png");
                 }else if (Room[i][j][1] == CommonWall1)
                 {
                     ROOM->Squares[i][j].DetailType = CommonWall1;
-                    ROOM->Squares[i][j].surface = IMG_Load("./external/image/wall2.png");
+                    ROOM->Squares[i][j].surface = AssetLoadSurface("./external/image/wall2.png");
                 }else if (Room[i][j][1] == CommonWall2)
                 {
                     ROOM->Squares[i][j].DetailType = CommonWall2;
-                    ROOM->Squares[i][j].surface = IMG_Load("./external/image/wall3.png");
+                    ROOM->Squares[i][j].surface = AssetLoadSurface("./external/image/wall3.png");
                 }else if (Room[i][j][1] == BonusRoomWall)
                 {
                     ROOM->Squares[i][j].DetailType = BonusRoomWall;
-                    ROOM->Squares[i][j].surface = IMG_Load("./external/image/BonusRoomWall.png");
+                    ROOM->Squares[i][j].surface = AssetLoadSurface("./external/image/BonusRoomWall.png");
                 }else if (Room[i][j][1] == CurseRoomWall)
                 {
                     ROOM->Squares[i][j].DetailType = CurseRoomWall;
-                    ROOM->Squares[i][j].surface = IMG_Load("./external/image/CurseRoomWall.png");
+                    ROOM->Squares[i][j].surface = AssetLoadSurface("./external/image/CurseRoomWall.png");
                 }else if (Room[i][j][1] == StoreRoomWall)
                 {
                     ROOM->Squares[i][j].DetailType = StoreRoomWall;
-                    ROOM->Squares[i][j].surface = IMG_Load("./external/image/StoreRoomWall.png");
+                    ROOM->Squares[i][j].surface = AssetLoadSurface("./external/image/StoreRoomWall.png");
                 }else if (Room[i][j][1] == HideRoomWall)
                 {
                     ROOM->Squares[i][j].DetailType = HideRoomWall;
-                    ROOM->Squares[i][j].surface = IMG_Load("./external/image/HideRoomWall.png");
+                    ROOM->Squares[i][j].surface = AssetLoadSurface("./external/image/HideRoomWall.png");
                 }
             }else if (Room[i][j][0] == Floor)
             {
@@ -1429,40 +1805,40 @@ void CreateSquares(Room* ROOM,SquareType (*Room)[COMMON_ROOM_WIDTH][2])
                 if (Room[i][j][1] == CommonFloor)
                 {
                     ROOM->Squares[i][j].DetailType = CommonFloor;
-                    ROOM->Squares[i][j].surface = IMG_Load("./external/image/CommonFloor.png");
+                    ROOM->Squares[i][j].surface = AssetLoadSurface("./external/image/CommonFloor.png");
                 }else if (Room[i][j][1] == CommonFloor1)
                 {
                     ROOM->Squares[i][j].DetailType = CommonFloor1;
-                    ROOM->Squares[i][j].surface = IMG_Load("./external/image/CommonFloor0.png");
+                    ROOM->Squares[i][j].surface = AssetLoadSurface("./external/image/CommonFloor0.png");
                 }else if (Room[i][j][1] == CommonFloor2)
                 {
                     ROOM->Squares[i][j].DetailType = CommonFloor2;
-                    ROOM->Squares[i][j].surface = IMG_Load("./external/image/CommonFloor3.png");
+                    ROOM->Squares[i][j].surface = AssetLoadSurface("./external/image/CommonFloor3.png");
                 }else if (Room[i][j][1] == CommonFloor3)
                 {
                     ROOM->Squares[i][j].DetailType = CommonFloor3;
-                    ROOM->Squares[i][j].surface = IMG_Load("./external/image/CommonFloor4.png");
+                    ROOM->Squares[i][j].surface = AssetLoadSurface("./external/image/CommonFloor4.png");
                 }else if (Room[i][j][1] == CurseRoomFloor)
                 {
                     ROOM->Squares[i][j].DetailType = CurseRoomFloor;
-                    ROOM->Squares[i][j].surface = IMG_Load("./external/image/CurseRoomFloor.png");
+                    ROOM->Squares[i][j].surface = AssetLoadSurface("./external/image/CurseRoomFloor.png");
                 }else if (Room[i][j][1] == StoreRoomFloor)
                 {
                     ROOM->Squares[i][j].DetailType = StoreRoomFloor;
-                    ROOM->Squares[i][j].surface = IMG_Load("./external/image/StoreRoomFloor.png");
+                    ROOM->Squares[i][j].surface = AssetLoadSurface("./external/image/StoreRoomFloor.png");
                 }else if (Room[i][j][1] == HideRoomFloor)
                 {
                     ROOM->Squares[i][j].DetailType = HideRoomFloor;
-                    ROOM->Squares[i][j].surface = IMG_Load("./external/image/HideRoomFloor.png");
+                    ROOM->Squares[i][j].surface = AssetLoadSurface("./external/image/HideRoomFloor.png");
                 }else if (Room[i][j][1] == BossRoomFloor)
                 {
                     ROOM->Squares[i][j].DetailType = BossRoomFloor;
                     if (!(rand()%3))
                     {
-                        ROOM->Squares[i][j].surface = IMG_Load("./external/image/BossRoomFloor.png");
+                        ROOM->Squares[i][j].surface = AssetLoadSurface("./external/image/BossRoomFloor.png");
                     }else
                     {
-                        ROOM->Squares[i][j].surface = IMG_Load("./external/image/CommonFloor1.png");
+                        ROOM->Squares[i][j].surface = AssetLoadSurface("./external/image/CommonFloor1.png");
                     }
                 }
             }else if (Room[i][j][0] == Door)
@@ -1471,32 +1847,32 @@ void CreateSquares(Room* ROOM,SquareType (*Room)[COMMON_ROOM_WIDTH][2])
                 if (Room[i][j][1] == CommonDoor)
                 {
                     ROOM->Squares[i][j].DetailType = CommonDoor;
-                    ROOM->Squares[i][j].surface = IMG_Load("./external/image/CommonDoorClose.png");
+                    ROOM->Squares[i][j].surface = AssetLoadSurface("./external/image/CommonDoorClose.png");
                     ROOM->door[ROOM->DoorNumber++] = &ROOM->Squares[i][j];
                 }else if (Room[i][j][1] == KeyDoor)
                 {
                     ROOM->Squares[i][j].DetailType = KeyDoor;
-                    ROOM->Squares[i][j].surface = IMG_Load("./external/image/KeyDoorClose.png");
+                    ROOM->Squares[i][j].surface = AssetLoadSurface("./external/image/KeyDoorClose.png");
                     ROOM->door[ROOM->DoorNumber++] = &ROOM->Squares[i][j];
                 }else if (Room[i][j][1] == GoldenDoor)
                 {
                     ROOM->Squares[i][j].DetailType = GoldenDoor;
-                    ROOM->Squares[i][j].surface = IMG_Load("./external/image/GoldenDoorClose.png");
+                    ROOM->Squares[i][j].surface = AssetLoadSurface("./external/image/GoldenDoorClose.png");
                     ROOM->door[ROOM->DoorNumber++] = &ROOM->Squares[i][j];
                 }else if (Room[i][j][1] == StoreDoor)
                 {
                     ROOM->Squares[i][j].DetailType = StoreDoor;
-                    ROOM->Squares[i][j].surface = IMG_Load("./external/image/StoreDoorClose.png");
+                    ROOM->Squares[i][j].surface = AssetLoadSurface("./external/image/StoreDoorClose.png");
                     ROOM->door[ROOM->DoorNumber++] = &ROOM->Squares[i][j];
                 }else if (Room[i][j][1] == CurseDoor)
                 {
                     ROOM->Squares[i][j].DetailType = CurseDoor;
-                    ROOM->Squares[i][j].surface = IMG_Load("./external/image/CurseDoorClose.png");
+                    ROOM->Squares[i][j].surface = AssetLoadSurface("./external/image/CurseDoorClose.png");
                     ROOM->door[ROOM->DoorNumber++] = &ROOM->Squares[i][j];
                 }else if(Room[i][j][1] == BossDoor)
                 {
                     ROOM->Squares[i][j].DetailType = BossDoor;
-                    ROOM->Squares[i][j].surface = IMG_Load("./external/image/BossDoorClose.png");
+                    ROOM->Squares[i][j].surface = AssetLoadSurface("./external/image/BossDoorClose.png");
                     ROOM->door[ROOM->DoorNumber++] = &ROOM->Squares[i][j];
                 }else if (Room[i][j][1] == HideDoor)
                 {
@@ -1504,29 +1880,29 @@ void CreateSquares(Room* ROOM,SquareType (*Room)[COMMON_ROOM_WIDTH][2])
                     switch (ROOM->type)
                     {
                     case HideRoom:
-                        ROOM->Squares[i][j].surface = IMG_Load("./external/image/HideRoomWall.png");
+                        ROOM->Squares[i][j].surface = AssetLoadSurface("./external/image/HideRoomWall.png");
                         break;
                     case CommonRoom:
                     case Library:
                         if (map == map1)
                         {
-                            ROOM->Squares[i][j].surface = IMG_Load("./external/image/wall1.png");
+                            ROOM->Squares[i][j].surface = AssetLoadSurface("./external/image/wall1.png");
                         }else if (map == map2)
                         {
-                            ROOM->Squares[i][j].surface = IMG_Load("./external/image/wall2.png");
+                            ROOM->Squares[i][j].surface = AssetLoadSurface("./external/image/wall2.png");
                         }else if (map == map3)
                         {
-                            ROOM->Squares[i][j].surface = IMG_Load("./external/image/wall3.png");
+                            ROOM->Squares[i][j].surface = AssetLoadSurface("./external/image/wall3.png");
                         }
                         break;
                     case BonusRoom:
-                        ROOM->Squares[i][j].surface = IMG_Load("./external/image/BonusRoomWall.png");
+                        ROOM->Squares[i][j].surface = AssetLoadSurface("./external/image/BonusRoomWall.png");
                         break;
                     case CurseRoom:
-                        ROOM->Squares[i][j].surface = IMG_Load("./external/image/CurseRoomWall.png");
+                        ROOM->Squares[i][j].surface = AssetLoadSurface("./external/image/CurseRoomWall.png");
                         break;
                     case StoreRoom:
-                        ROOM->Squares[i][j].surface = IMG_Load("./external/image/StoreRoomWall.png");
+                        ROOM->Squares[i][j].surface = AssetLoadSurface("./external/image/StoreRoomWall.png");
                         break;
                     default:
                         break;
@@ -1535,7 +1911,7 @@ void CreateSquares(Room* ROOM,SquareType (*Room)[COMMON_ROOM_WIDTH][2])
                 }else if (Room[i][j][1] == Portal)
                 {
                     ROOM->Squares[i][j].DetailType = Portal;
-                    ROOM->Squares[i][j].surface = IMG_Load("./external/image/BossRoomFloor.png");
+                    ROOM->Squares[i][j].surface = AssetLoadSurface("./external/image/BossRoomFloor.png");
                     ROOM->Squares[i][j].IsReach = true;
                     ROOM->door[ROOM->DoorNumber++] = &ROOM->Squares[i][j];
                 }
@@ -1568,20 +1944,20 @@ Room* CreateBonusRoom(int type,Map* MAP)
     ROOM->Squares = calloc(ROOM->RoomHeight, sizeof(*ROOM->Squares));
     if (type == 1)
     {
-        CreateSquares(ROOM,&BonusRoom1Squares);
-        CreateEntities(ROOM,&BonusRoom1Entities);
+        CreateSquares(ROOM,BonusRoom1Squares);
+        CreateEntities(ROOM,BonusRoom1Entities);
     }else if (type == 2)
     {
-        CreateSquares(ROOM,&BonusRoom2Squares);
-        CreateEntities(ROOM,&BonusRoom2Entities);
+        CreateSquares(ROOM,BonusRoom2Squares);
+        CreateEntities(ROOM,BonusRoom2Entities);
     }else if (type == 3)
     {
-        CreateSquares(ROOM,&BonusRoom3Squares);
-        CreateEntities(ROOM,&BonusRoom3Entities);
+        CreateSquares(ROOM,BonusRoom3Squares);
+        CreateEntities(ROOM,BonusRoom3Entities);
     }else if (type == 4)
     {
-        CreateSquares(ROOM,&BonusRoom4Squares);
-        CreateEntities(ROOM,&BonusRoom4Entities);
+        CreateSquares(ROOM,BonusRoom4Squares);
+        CreateEntities(ROOM,BonusRoom4Entities);
     }
     AppendRoom(MAP,ROOM);
     return ROOM;
@@ -1601,16 +1977,16 @@ Room* CreateStoreRoom(int type,Map* MAP)
     ROOM->Squares = calloc(ROOM->RoomHeight, sizeof(*ROOM->Squares));
     if (type == 1)
     {
-        CreateSquares(ROOM,&StoreRoom1Squares);
-        CreateEntities(ROOM,&StoreRoom1Entities);
+        CreateSquares(ROOM,StoreRoom1Squares);
+        CreateEntities(ROOM,StoreRoom1Entities);
     }else  if (type == 2)
     {
-        CreateSquares(ROOM,&StoreRoom2Squares);
-        CreateEntities(ROOM,&StoreRoom2Entities);
+        CreateSquares(ROOM,StoreRoom2Squares);
+        CreateEntities(ROOM,StoreRoom2Entities);
     }else if (type == 3)
     {
-        CreateSquares(ROOM,&StoreRoom3Squares);
-        CreateEntities(ROOM,&StoreRoom3Entities);
+        CreateSquares(ROOM,StoreRoom3Squares);
+        CreateEntities(ROOM,StoreRoom3Entities);
     }
     AppendRoom(MAP,ROOM);
     return ROOM;
@@ -1630,16 +2006,16 @@ Room* CreateCurseRoom(int type,Map* MAP)
     ROOM->Squares = calloc(ROOM->RoomHeight, sizeof(*ROOM->Squares));
     if (type == 1)
     {
-        CreateSquares(ROOM,&CurseRoom1Squares);
-        CreateEntities(ROOM,&CurseRoom1Entities);
+        CreateSquares(ROOM,CurseRoom1Squares);
+        CreateEntities(ROOM,CurseRoom1Entities);
     }else  if (type == 2)
     {
-        CreateSquares(ROOM,&CurseRoom2Squares);
-        CreateEntities(ROOM,&CurseRoom2Entities);
+        CreateSquares(ROOM,CurseRoom2Squares);
+        CreateEntities(ROOM,CurseRoom2Entities);
     }else if (type == 3)
     {
-        CreateSquares(ROOM,&CurseRoom3Squares);
-        CreateEntities(ROOM,&CurseRoom3Entities);
+        CreateSquares(ROOM,CurseRoom3Squares);
+        CreateEntities(ROOM,CurseRoom3Entities);
     }
     AppendRoom(MAP,ROOM);
     return ROOM;
@@ -1660,18 +2036,18 @@ Room* CreateBossRoom(int type,Map* MAP)
     if (type == 1)
     {
         CreateBoss(FlyDuke,ROOM);
-        CreateSquares(ROOM,&BossRoom1Squares);
-        CreateEntities(ROOM,&BossRoom1Entities);
+        CreateSquares(ROOM,BossRoom1Squares);
+        CreateEntities(ROOM,BossRoom1Entities);
     }else if (type == 2)
     {
         CreateBoss(Monstro,ROOM);
-        CreateSquares(ROOM,&BossRoom2Squares);
-        CreateEntities(ROOM,&BossRoom2Entities);
+        CreateSquares(ROOM,BossRoom2Squares);
+        CreateEntities(ROOM,BossRoom2Entities);
     }else if (type == 3)
     {
         CreateBoss(Gurdy,ROOM);
-        CreateSquares(ROOM,&BossRoom3Squares);
-        CreateEntities(ROOM,&BossRoom3Entities);
+        CreateSquares(ROOM,BossRoom3Squares);
+        CreateEntities(ROOM,BossRoom3Entities);
     }
     ROOM->bonus = true;
     AppendRoom(MAP,ROOM);
@@ -1692,20 +2068,20 @@ Room* CreateHideRoom(int type,Map* MAP)
     ROOM->Squares = calloc(ROOM->RoomHeight, sizeof(*ROOM->Squares));
     if (type == 1)
     {
-        CreateSquares(ROOM,&HideRoom1Squares);
-        CreateEntities(ROOM,&HideRoom1Entities);
+        CreateSquares(ROOM,HideRoom1Squares);
+        CreateEntities(ROOM,HideRoom1Entities);
     }else if (type == 2)
     {
-        CreateSquares(ROOM,&HideRoom2Squares);
-        CreateEntities(ROOM,&HideRoom2Entities);
+        CreateSquares(ROOM,HideRoom2Squares);
+        CreateEntities(ROOM,HideRoom2Entities);
     }else if (type == 3)
     {
-        CreateSquares(ROOM,&HideRoom3Squares);
-        CreateEntities(ROOM,&HideRoom3Entities);
+        CreateSquares(ROOM,HideRoom3Squares);
+        CreateEntities(ROOM,HideRoom3Entities);
     }else if (type == 4)
     {
-        CreateSquares(ROOM,&HideRoom4Squares);
-        CreateEntities(ROOM,&HideRoom4Entities);
+        CreateSquares(ROOM,HideRoom4Squares);
+        CreateEntities(ROOM,HideRoom4Entities);
     }
     AppendRoom(MAP,ROOM);
     return ROOM;
@@ -1725,20 +2101,20 @@ Room* CreateLibrary(int type,Map* MAP)
     ROOM->Squares = calloc(ROOM->RoomHeight, sizeof(*ROOM->Squares));
     if (type == 1)
     {
-        CreateSquares(ROOM,&Library1Squares);
-        CreateEntities(ROOM,&Library1Entities);
+        CreateSquares(ROOM,Library1Squares);
+        CreateEntities(ROOM,Library1Entities);
     }else if (type == 2)
     {
-        CreateSquares(ROOM,&Library2Squares);
-        CreateEntities(ROOM,&Library2Entities);
+        CreateSquares(ROOM,Library2Squares);
+        CreateEntities(ROOM,Library2Entities);
     }else if (type == 3)
     {
-        CreateSquares(ROOM,&Library3Squares);
-        CreateEntities(ROOM,&Library3Entities);
+        CreateSquares(ROOM,Library3Squares);
+        CreateEntities(ROOM,Library3Entities);
     }else if (type == 4)
     {
-        CreateSquares(ROOM,&Library4Squares);
-        CreateEntities(ROOM,&Library4Entities);
+        CreateSquares(ROOM,Library4Squares);
+        CreateEntities(ROOM,Library4Entities);
     }
     AppendRoom(MAP,ROOM);
     return ROOM;
@@ -1752,8 +2128,8 @@ Room* CreateEndRoom(int type,Map* MAP)
     ROOM->RoomWidth = COMMON_ROOM_WIDTH;
     ROOM->RoomHeight = COMMON_ROOM_HEIGHT;
     ROOM->Squares = calloc(ROOM->RoomHeight, sizeof(*ROOM->Squares));
-    CreateSquares(ROOM,&EndRoomSquares);
-    CreateEntities(ROOM,&EndRoomEntities);
+    CreateSquares(ROOM,EndRoomSquares);
+    CreateEntities(ROOM,EndRoomEntities);
     AppendRoom(MAP,ROOM);
     return ROOM;
 }
@@ -1765,9 +2141,15 @@ void UpdateMap()
     {
         map = NextMap;
         room = map->head;
+        if (room != NULL)
+        {
+            room->IsVisited = true;
+        }
+        Boss = NULL;
         player->x = room->RoomWidth/2*SQUARE_SIZE;
         player->y = room->RoomHeight/2*SQUARE_SIZE;
         IsUpdateMap = false;
+        AudioPlaySfx(SFX_DOOR);
         LoadDelay();
     }
 }

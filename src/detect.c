@@ -65,6 +65,7 @@ static void DetectBossEntity(void)
     {
         RemoveEntity(&room->entities, Boss);
         Boss = NULL;
+        AudioPlaySfx(SFX_BOSS_DEFEAT);
     }
 }
 
@@ -137,6 +138,10 @@ void DetectBuffet(Entity* buffet)
                 if (!entity->IsInvincible)
                 {
                     entity->hp -= buffet->DamageValue;
+                    if (buffet->attr == friendly)
+                    {
+                        AudioPlaySfx(SFX_HIT);
+                    }
                 }
                 break;
             }
@@ -344,7 +349,7 @@ static void OpenKeyDoor(Square* door)
 {
     door->IsOpen = true;
     door->IsReach = true;
-    door->surface = IMG_Load("./external/image/CommonDoorOpen.png");
+    door->surface = AssetLoadSurface("./external/image/CommonDoorOpen.png");
 }
 
 static void OpenLinkedKeyDoor(Room* target_room)
@@ -390,10 +395,19 @@ static Room* HandleCurseDoor(Square* door)
 static Room* HandleBossDoor(Square* door)
 {
     Room* target_room = RoomOfTheDoor(door, room);
-
-    if (target_room->entities.head->type == boss)
+    Boss = NULL;
+    if (target_room != NULL)
     {
-        Boss = target_room->entities.head;
+        Entity* e = target_room->entities.head;
+        while (e != NULL)
+        {
+            if (e->type == boss)
+            {
+                Boss = e;
+                break;
+            }
+            e = e->next;
+        }
     }
 
     return target_room;
@@ -517,6 +531,7 @@ bool JudgeMonsterRange(Entity* monster)
             && Distance(player->x+player->w/2,player->y+player->h/2,monster->x+monster->w/2,monster->y+monster->h/2) < monster->DetectRange) return true;
         return false;
     }
+    return false;
 }
 
 bool JudgeCrashEntity(Entity* a, Entity* b)
@@ -538,32 +553,61 @@ bool JudgeLocationValidEntity(Entity* target)
     return true;
 }
 
+static bool IsReachableDoorCell(int gx, int gy)
+{
+    if (gx < 0 || gx >= room->RoomWidth || gy < 0 || gy >= room->RoomHeight)
+    {
+        return false;
+    }
+    return room->Squares[gy][gx].type == Door && room->Squares[gy][gx].IsReach;
+}
+
 bool JudgeLocationValidPlayer()
 {
-     if (player->x < 0 || player->x + player->w > room->RoomWidth*SQUARE_SIZE || player->y < 0 || player->y + player->h > room->RoomHeight*SQUARE_SIZE)return false;
-    switch (player->facing)
+    const int pad = 8;
+    int left = player->x + pad;
+    int right = player->x + player->w - 1 - pad;
+    int top = player->y + pad;
+    int bottom = player->y + player->h - 1 - pad;
+    int cx = player->x + player->w / 2;
+    int cy = player->y + player->h / 2;
+
+    if (left < 0 || right >= room->RoomWidth * SQUARE_SIZE || top < 0 || bottom >= room->RoomHeight * SQUARE_SIZE)
     {
-        case U:
-            if (room->Squares[player->y/SQUARE_SIZE][(player->x+player->w/2)/SQUARE_SIZE].type == Door && room->Squares[player->y/SQUARE_SIZE][(player->x+player->w/2)/SQUARE_SIZE].IsReach)return true;
-            break;
-        case D:
-            if (room->Squares[(player->y+player->h-1)/SQUARE_SIZE][(player->x+player->w/2)/SQUARE_SIZE].type == Door && room->Squares[(player->y+player->h-1)/SQUARE_SIZE][(player->x+player->w/2)/SQUARE_SIZE].IsReach)return true;
-            break;
-        case L:
-            if (room->Squares[(player->y+player->h/2)/SQUARE_SIZE][player->x/SQUARE_SIZE].type == Door && room->Squares[(player->y+player->h/2)/SQUARE_SIZE][player->x/SQUARE_SIZE].IsReach)return true;
-            break;
-        case R:
-            if (room->Squares[(player->y+player->h/2)/SQUARE_SIZE][(player->x+player->w)/SQUARE_SIZE].type == Door && room->Squares[(player->y+player->h/2)/SQUARE_SIZE][(player->x+player->w)/SQUARE_SIZE].IsReach)return true;
-            break;
-        default:
-            break;
+        return false;
     }
-    if (player->x < SQUARE_SIZE || player->x + player->w > (room->RoomWidth-1)*SQUARE_SIZE || player->y < SQUARE_SIZE || player->y + player->h > (room->RoomHeight-1)*SQUARE_SIZE)return false;
-    if (player->CanFly)return true;
-    if (!room->Squares[player->y/SQUARE_SIZE][player->x/SQUARE_SIZE].IsReach)return false;
-    if (!room->Squares[(player->y+player->h-1)/SQUARE_SIZE][player->x/SQUARE_SIZE].IsReach)return false;
-    if (!room->Squares[player->y/SQUARE_SIZE][(player->x+player->w-1)/SQUARE_SIZE].IsReach)return false;
-    if (!room->Squares[(player->y+player->h-1)/SQUARE_SIZE][(player->x+player->w-1)/SQUARE_SIZE].IsReach)return false;
+
+    bool outside_inner = (left < SQUARE_SIZE || right >= (room->RoomWidth - 1) * SQUARE_SIZE ||
+                          top < SQUARE_SIZE || bottom >= (room->RoomHeight - 1) * SQUARE_SIZE);
+    if (outside_inner)
+    {
+        if (top < SQUARE_SIZE && IsReachableDoorCell(cx / SQUARE_SIZE, 0))
+        {
+            return true;
+        }
+        if (bottom >= (room->RoomHeight - 1) * SQUARE_SIZE && IsReachableDoorCell(cx / SQUARE_SIZE, room->RoomHeight - 1))
+        {
+            return true;
+        }
+        if (left < SQUARE_SIZE && IsReachableDoorCell(0, cy / SQUARE_SIZE))
+        {
+            return true;
+        }
+        if (right >= (room->RoomWidth - 1) * SQUARE_SIZE && IsReachableDoorCell(room->RoomWidth - 1, cy / SQUARE_SIZE))
+        {
+            return true;
+        }
+        return false;
+    }
+
+    if (player->CanFly)
+    {
+        return true;
+    }
+    if (!room->Squares[top / SQUARE_SIZE][left / SQUARE_SIZE].IsReach) return false;
+    if (!room->Squares[bottom / SQUARE_SIZE][left / SQUARE_SIZE].IsReach) return false;
+    if (!room->Squares[top / SQUARE_SIZE][right / SQUARE_SIZE].IsReach) return false;
+    if (!room->Squares[bottom / SQUARE_SIZE][right / SQUARE_SIZE].IsReach) return false;
     return true;
 }
 
@@ -574,7 +618,7 @@ static bool CanUpdateClosedDoor(const Square* door)
 
 static void OpenDoor(Square* door, const char* surface_path)
 {
-    door->surface = IMG_Load(surface_path);
+    door->surface = AssetLoadSurface(surface_path);
     door->IsReach = true;
     door->IsOpen = true;
 }
@@ -628,7 +672,7 @@ static void UpdateDoorState(Square* door)
     case Portal:
         if (CanUpdateClosedDoor(door))
         {
-            door->surface = IMG_Load("./external/image/Portal.png");
+            door->surface = AssetLoadSurface("./external/image/Portal.png");
             door->IsOpen = true;
         }
         break;
@@ -704,14 +748,91 @@ Room* RoomOfTheDoor(Square* door,Room* ROOM)
     return NULL;
 }
 
+static bool IsSafeDropTile(Room* target_room, int gx, int gy)
+{
+    if (target_room == NULL || gx <= 0 || gx >= target_room->RoomWidth - 1 || gy <= 0 || gy >= target_room->RoomHeight - 1)
+    {
+        return false;
+    }
+    Square* sq = &target_room->Squares[gy][gx];
+    if (sq->type != Floor || !sq->IsReach)
+    {
+        return false;
+    }
+
+    int cell_left = gx * SQUARE_SIZE;
+    int cell_right = cell_left + SQUARE_SIZE;
+    int cell_top = gy * SQUARE_SIZE;
+    int cell_bottom = cell_top + SQUARE_SIZE;
+
+    Entity* e = target_room->entities.head;
+    while (e != NULL)
+    {
+        if (e->type == barrier || e->type == prop)
+        {
+            if (e->x < cell_right && e->x + e->w > cell_left &&
+                e->y < cell_bottom && e->y + e->h > cell_top)
+            {
+                return false;
+            }
+        }
+        e = e->next;
+    }
+    return true;
+}
+
+static bool FindSafeDropTile(Room* target_room, int pref_x, int pref_y, int* out_x, int* out_y)
+{
+    if (IsSafeDropTile(target_room, pref_x, pref_y))
+    {
+        *out_x = pref_x;
+        *out_y = pref_y;
+        return true;
+    }
+
+    int max_radius = MAX(target_room->RoomWidth, target_room->RoomHeight);
+    for (int radius = 1; radius < max_radius; radius++)
+    {
+        for (int dy = -radius; dy <= radius; dy++)
+        {
+            for (int dx = -radius; dx <= radius; dx++)
+            {
+                if (ABS(dx) != radius && ABS(dy) != radius)
+                {
+                    continue;
+                }
+                int nx = pref_x + dx;
+                int ny = pref_y + dy;
+                if (IsSafeDropTile(target_room, nx, ny))
+                {
+                    *out_x = nx;
+                    *out_y = ny;
+                    return true;
+                }
+            }
+        }
+    }
+    return false;
+}
+
 void DetectBonus()
 {
     if (room->bonus && !room->IsExistMonster)
     {
-        CreateProp(-1,room,room->RoomWidth/2,room->RoomHeight/2);
+        int drop_x = room->RoomWidth / 2;
+        int drop_y = room->RoomHeight / 2;
+        if (FindSafeDropTile(room, drop_x, drop_y, &drop_x, &drop_y))
+        {
+            CreateProp(-1, room, drop_x, drop_y);
+        }
         if (room->type == BossRoom)
         {
-            CreateProp(-2,room,room->RoomWidth/2,room->RoomHeight/2+1);
+            int boss_x = room->RoomWidth / 2;
+            int boss_y = room->RoomHeight / 2 + 1;
+            if (FindSafeDropTile(room, boss_x, boss_y, &boss_x, &boss_y))
+            {
+                CreateProp(-2, room, boss_x, boss_y);
+            }
         }
         room->bonus = false;
     }
@@ -756,19 +877,19 @@ void DetectSack(Entity* Monster)
     }
     if (Monster->hp > 0 && Monster->hp <=2)
     {
-        Monster->surface = IMG_Load("./external/image/Sack5.png");
+        Monster->surface = AssetLoadSurface("./external/image/Sack5.png");
     }else if (Monster->hp > 2 && Monster->hp <=4)
     {
-        Monster->surface = IMG_Load("./external/image/Sack4.png");
+        Monster->surface = AssetLoadSurface("./external/image/Sack4.png");
     }else if (Monster->hp > 4 && Monster->hp <=6)
     {
-        Monster->surface = IMG_Load("./external/image/Sack3.png");
+        Monster->surface = AssetLoadSurface("./external/image/Sack3.png");
     }else if (Monster->hp > 6 && Monster->hp <=8)
     {
-        Monster->surface = IMG_Load("./external/image/Sack2.png");
+        Monster->surface = AssetLoadSurface("./external/image/Sack2.png");
     }else if (Monster->hp > 8 && Monster->hp <= Monster->hp_max)
     {
-        Monster->surface = IMG_Load("./external/image/Sack1.png");
+        Monster->surface = AssetLoadSurface("./external/image/Sack1.png");
     }
     if (Monster->hp == Monster->hp_max && Monster->DelayTime == 0)
     {
@@ -795,19 +916,19 @@ void DetectBoil(Entity* Monster)
     }
     if (Monster->hp > 0 && Monster->hp <=2)
     {
-        Monster->surface = IMG_Load("./external/image/Boil5.png");
+        Monster->surface = AssetLoadSurface("./external/image/Boil5.png");
     }else if (Monster->hp > 2 && Monster->hp <=4)
     {
-        Monster->surface = IMG_Load("./external/image/Boil4.png");
+        Monster->surface = AssetLoadSurface("./external/image/Boil4.png");
     }else if (Monster->hp > 4 && Monster->hp <=6)
     {
-        Monster->surface = IMG_Load("./external/image/Boil3.png");
+        Monster->surface = AssetLoadSurface("./external/image/Boil3.png");
     }else if (Monster->hp > 6 && Monster->hp <=8)
     {
-        Monster->surface = IMG_Load("./external/image/Boil2.png");
+        Monster->surface = AssetLoadSurface("./external/image/Boil2.png");
     }else if (Monster->hp > 8 && Monster->hp <= Monster->hp_max)
     {
-        Monster->surface = IMG_Load("./external/image/Boil1.png");
+        Monster->surface = AssetLoadSurface("./external/image/Boil1.png");
     }
     if (Monster->hp == Monster->hp_max && Monster->DelayTime == 0)
     {

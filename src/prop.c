@@ -137,6 +137,91 @@ void CreateProp(PropType PropType,Room* ROOM,int x,int y)
     }
 }
 
+static unsigned int PassiveBit(PropType type)
+{
+    if (type > KindsOfPassivePropCommon && type < KindsOfPropSpecial)
+    {
+        return 1u << (unsigned int)(type - KindsOfPassivePropCommon - 1);
+    }
+    return 0u;
+}
+
+static void CheckAndActivateSynergies(PropType picked)
+{
+    unsigned int bit = PassiveBit(picked);
+    if (bit == 0u)
+    {
+        return;
+    }
+    player->PassiveMask |= bit;
+
+    unsigned int mask = player->PassiveMask;
+
+    if ((player->SynergyFlags & SYNERGY_TRIPLE_BLOOD) == 0 &&
+        (mask & PassiveBit(MartyrBlood)) != 0 &&
+        ((mask & PassiveBit(SadOnion)) != 0 || (mask & PassiveBit(CricketHead)) != 0))
+    {
+        player->SynergyFlags |= SYNERGY_TRIPLE_BLOOD;
+        snprintf(effectText, sizeof(effectText), "协同激活：三向血泪！");
+        effectDelay = 110;
+        AudioPlaySfx(SFX_BOSS_DEFEAT);
+    }
+
+    if ((player->SynergyFlags & SYNERGY_FUNGI_OVERDRIVE) == 0 &&
+        (mask & PassiveBit(LittleMushroom)) != 0 &&
+        (mask & PassiveBit(MagicMushroom)) != 0)
+    {
+        player->SynergyFlags |= SYNERGY_FUNGI_OVERDRIVE;
+        player->CanFly = true;
+        player->DamageValue += 2;
+        player->MoveSpeedLimit += 2;
+        if (player->MoveSpeedLimit > 18) player->MoveSpeedLimit = 18;
+        player->ShootRange += 15;
+        snprintf(effectText, sizeof(effectText), "协同激活：菌菇过载！");
+        effectDelay = 110;
+        AudioPlaySfx(SFX_BOSS_DEFEAT);
+    }
+
+    if ((player->SynergyFlags & SYNERGY_DARK_PACT) == 0 &&
+        (mask & PassiveBit(Mark)) != 0 &&
+        (mask & PassiveBit(Pentagram)) != 0)
+    {
+        player->SynergyFlags |= SYNERGY_DARK_PACT;
+        player->HaveBlackHeart = true;
+        player->BlackHeartValue += 4;
+        player->DamageValue += 3;
+        player->BuffetType = BloodBuffet;
+        BlackHeartBlast();
+        snprintf(effectText, sizeof(effectText), "协同激活：暗影契约！");
+        effectDelay = 110;
+        AudioPlaySfx(SFX_BOSS_DEFEAT);
+    }
+
+    if ((player->SynergyFlags & SYNERGY_SWARM_LORD) == 0 &&
+        (mask & PassiveBit(BrotherBobby)) != 0 &&
+        (mask & PassiveBit(HaloOfFiles)) != 0)
+    {
+        player->SynergyFlags |= SYNERGY_SWARM_LORD;
+        CreateHaloOfFilesEntity();
+        if (player->props.tail != NULL && player->props.tail->DetailType == HaloOfFiles)
+        {
+            player->props.tail->angle = 180;
+        }
+        Entity* fam = player->props.head;
+        while (fam != NULL)
+        {
+            if (fam->DetailType == BrotherBobby && fam->ShootSpeed > 12)
+            {
+                fam->ShootSpeed = fam->ShootSpeed / 2;
+            }
+            fam = fam->next;
+        }
+        snprintf(effectText, sizeof(effectText), "协同激活：虫群领主！");
+        effectDelay = 110;
+        AudioPlaySfx(SFX_BOSS_DEFEAT);
+    }
+}
+
 void DetectPickUpProp(Entity* TargetEntity)
 {
     if (TargetEntity->type != prop)return;
@@ -218,27 +303,28 @@ void DetectPickUpProp(Entity* TargetEntity)
         break;
     case CricketHead:
         player->DamageValue +=1;
-        sprintf(effectText,"Damage Up");
-        effectDelay = 50;
+        snprintf(effectText, sizeof(effectText), "攻击提升！");
+        effectDelay = 60;
         break;
     case WoodenSpoon:
         player->MoveSpeedLimit += 1;
-        sprintf(effectText,"MoveSpeed  Up");
-        effectDelay = 50;
+        snprintf(effectText, sizeof(effectText), "移速提升！");
+        effectDelay = 60;
         break;
     case HaloOfFiles:
         CreateHaloOfFilesEntity();
         break;
     case SadOnion:
         player->ShootSpeed -= 2;
-        sprintf(effectText,"ShootSpeed  Up");
-        effectDelay = 50;
+        if (player->ShootSpeed < 4)player->ShootSpeed = 4;
+        snprintf(effectText, sizeof(effectText), "射速提升！");
+        effectDelay = 60;
         break;
     case MartyrBlood:
         player->DamageValue +=2;
         player->BuffetType = BloodBuffet;
-        sprintf(effectText,"Damage  Up");
-        effectDelay = 50;
+        snprintf(effectText, sizeof(effectText), "血泪 · 攻击大增！");
+        effectDelay = 60;
         break;
     case LittleMushroom:
         if (player->w == SQUARE_SIZE)
@@ -247,28 +333,28 @@ void DetectPickUpProp(Entity* TargetEntity)
             player->h = player->h*4/5;
         }
         player->MoveSpeedLimit += 2;
-        sprintf(effectText,"Size  Down  MoveSpeed  Up");
-        effectDelay = 50;
+        snprintf(effectText, sizeof(effectText), "体型缩小 · 移速提升！");
+        effectDelay = 60;
         break;
     case MagicMushroom:
         player->MoveSpeedLimit += 1;
         player->DamageValue +=2;
         player->hp_max += 2;
         player->hp = player->hp_max;
-        sprintf(effectText,"Damage  Up  MoveSpeed  Up");
-        effectDelay = 50;
+        snprintf(effectText, sizeof(effectText), "全属性提升！");
+        effectDelay = 60;
         break;
     case Mark:
         player->HaveBlackHeart = true;
         player->BlackHeartValue += 2;
         player->DamageValue +=2;
-        sprintf(effectText,"Damage  Up");
-        effectDelay = 50;
+        snprintf(effectText, sizeof(effectText), "恶魔印记 · 攻击提升！");
+        effectDelay = 60;
         break;
     case Pentagram:
         player->DamageValue +=3;
-        sprintf(effectText,"Damage  Up");
-        effectDelay = 50;
+        snprintf(effectText, sizeof(effectText), "五芒星 · 攻击暴涨！");
+        effectDelay = 60;
         break;
     case YumHeart:
     case GuppyPaw:
@@ -323,6 +409,8 @@ void DetectPickUpProp(Entity* TargetEntity)
     }
     player->Money -= TargetEntity->ConditionValue;
     player->PickUpPropDelay = 40;
+    AudioPlaySfx(SFX_PICKUP);
+    CheckAndActivateSynergies(TargetEntity->DetailType);
     if (TargetEntity->attr == passive)
     {
         RemoveEntity(&room->entities, TargetEntity);
@@ -394,7 +482,7 @@ void CreateWholeHeart(Room* ROOM,int x,int y)
     Prop -> y = y*SQUARE_SIZE;
     Prop -> w = SQUARE_SIZE;
     Prop -> h = SQUARE_SIZE;
-    Prop->surface = IMG_Load("./external/image/WholeHeart.png");
+    Prop->surface = AssetLoadSurface("./external/image/WholeHeart.png");
     if (ROOM -> type == StoreRoom)
     {
         FlagCondition(Prop);
@@ -413,7 +501,7 @@ void CreateHalfHeart(Room* ROOM,int x,int y)
     Prop -> y = y*SQUARE_SIZE;
     Prop -> w = SQUARE_SIZE;
     Prop -> h = SQUARE_SIZE;
-    Prop->surface = IMG_Load("./external/image/HalfHeart.png");
+    Prop->surface = AssetLoadSurface("./external/image/HalfHeart.png");
     if (ROOM -> type == StoreRoom)
     {
         FlagCondition(Prop);
@@ -432,7 +520,7 @@ void CreateSoulHeart(Room* ROOM,int x,int y)
     Prop -> y = y*SQUARE_SIZE;
     Prop -> w = SQUARE_SIZE;
     Prop -> h = SQUARE_SIZE;
-    Prop->surface = IMG_Load("./external/image/SoulHeart.png");
+    Prop->surface = AssetLoadSurface("./external/image/SoulHeart.png");
     if (ROOM -> type == StoreRoom)
     {
         FlagCondition(Prop);
@@ -451,7 +539,7 @@ void CreateBlackHeart(Room* ROOM,int x,int y)
     Prop -> y = y*SQUARE_SIZE;
     Prop -> w = SQUARE_SIZE;
     Prop -> h = SQUARE_SIZE;
-    Prop->surface = IMG_Load("./external/image/BlackHeart.png");
+    Prop->surface = AssetLoadSurface("./external/image/BlackHeart.png");
     if (ROOM -> type == StoreRoom)
     {
         FlagCondition(Prop);
@@ -470,7 +558,7 @@ void CreateCoin(Room* ROOM,int x,int y)
     Prop -> y = y*SQUARE_SIZE;
     Prop -> w = SQUARE_SIZE;
     Prop -> h = SQUARE_SIZE;
-    Prop->surface = IMG_Load("./external/image/CoinEntity.png");
+    Prop->surface = AssetLoadSurface("./external/image/CoinEntity.png");
     AppendEntity(&ROOM->entities, Prop);
 }
 
@@ -485,7 +573,7 @@ void CreateKey(Room* ROOM,int x,int y)
     Prop -> y = y*SQUARE_SIZE;
     Prop -> w = SQUARE_SIZE;
     Prop -> h = SQUARE_SIZE;
-    Prop->surface = IMG_Load("./external/image/KeyEntity.png");
+    Prop->surface = AssetLoadSurface("./external/image/KeyEntity.png");
     if (ROOM -> type == StoreRoom)
     {
         FlagCondition(Prop);
@@ -504,7 +592,7 @@ void CreateBombProp(Room* ROOM,int x,int y)
     Prop -> y = y*SQUARE_SIZE;
     Prop -> w = SQUARE_SIZE;
     Prop -> h = SQUARE_SIZE;
-    Prop->surface = IMG_Load("./external/image/BombProp.png");
+    Prop->surface = AssetLoadSurface("./external/image/BombProp.png");
     if (ROOM -> type == StoreRoom)
     {
         FlagCondition(Prop);
@@ -523,7 +611,7 @@ void CreateCommonBox(Room* ROOM,int x,int y)
     Prop -> y = y*SQUARE_SIZE;
     Prop -> w = SQUARE_SIZE;
     Prop -> h = SQUARE_SIZE;
-    Prop->surface = IMG_Load("./external/image/CommonBox.png");
+    Prop->surface = AssetLoadSurface("./external/image/CommonBox.png");
     AppendEntity(&ROOM->entities, Prop);
 }
 
@@ -538,7 +626,7 @@ void CreateRedBox(Room* ROOM,int x,int y)
     Prop -> y = y*SQUARE_SIZE;
     Prop -> w = SQUARE_SIZE;
     Prop -> h = SQUARE_SIZE;
-    Prop->surface = IMG_Load("./external/image/RedBox.png");
+    Prop->surface = AssetLoadSurface("./external/image/RedBox.png");
     AppendEntity(&ROOM->entities, Prop);
 }
 
@@ -553,7 +641,7 @@ void CreateGoldenBox(Room* ROOM,int x,int y)
     Prop -> y = y*SQUARE_SIZE;
     Prop -> w = SQUARE_SIZE;
     Prop -> h = SQUARE_SIZE;
-    Prop->surface = IMG_Load("./external/image/GoldenBox.png");
+    Prop->surface = AssetLoadSurface("./external/image/GoldenBox.png");
     AppendEntity(&ROOM->entities, Prop);
 }
 
@@ -570,7 +658,7 @@ void CreateYumHeart(Room* ROOM,int x,int y)
     Prop -> h = SQUARE_SIZE;
     Prop -> DelayTime = 0;
     Prop -> chargeValue = 4;
-    Prop->surface = IMG_Load("./external/image/YumHeart.png");
+    Prop->surface = AssetLoadSurface("./external/image/YumHeart.png");
     if (ROOM -> type == StoreRoom)
     {
         FlagCondition(Prop);
@@ -591,7 +679,7 @@ void CreateDeathBook(Room* ROOM,int x,int y)
     Prop -> h = SQUARE_SIZE;
     Prop -> DelayTime = 0;
     Prop -> chargeValue = 5;
-    Prop->surface = IMG_Load("./external/image/DeathBook.png");
+    Prop->surface = AssetLoadSurface("./external/image/DeathBook.png");
     if (ROOM -> type == StoreRoom)
     {
         FlagCondition(Prop);
@@ -610,7 +698,7 @@ void CreateBrotherBobbyProp(Room* ROOM,int x,int y)
     Prop -> y = y*SQUARE_SIZE;
     Prop -> w = SQUARE_SIZE;
     Prop -> h = SQUARE_SIZE;
-    Prop->surface = IMG_Load("./external/image/BrotherBobby.png");
+    Prop->surface = AssetLoadSurface("./external/image/BrotherBobby.png");
     if (ROOM -> type == StoreRoom)
     {
         FlagCondition(Prop);
@@ -656,7 +744,7 @@ void CreateCricketHead(Room* ROOM,int x,int y)
     Prop -> y = y*SQUARE_SIZE;
     Prop -> w = SQUARE_SIZE;
     Prop -> h = SQUARE_SIZE;
-    Prop->surface = IMG_Load("./external/image/CricketHead.png");
+    Prop->surface = AssetLoadSurface("./external/image/CricketHead.png");
     if (ROOM -> type == StoreRoom)
     {
         FlagCondition(Prop);
@@ -675,7 +763,7 @@ void CreateHaloOfFilesProp(Room* ROOM,int x,int y)
     Prop -> y = y*SQUARE_SIZE;
     Prop -> w = SQUARE_SIZE;
     Prop -> h = SQUARE_SIZE;
-    Prop->surface = IMG_Load("./external/image/HaloOfFiles.png");
+    Prop->surface = AssetLoadSurface("./external/image/HaloOfFiles.png");
     if (ROOM -> type == StoreRoom)
     {
         FlagCondition(Prop);
@@ -694,7 +782,7 @@ void CreateWoodenSpoon(Room* ROOM,int x,int y)
     Prop -> y = y*SQUARE_SIZE;
     Prop -> w = SQUARE_SIZE;
     Prop -> h = SQUARE_SIZE;
-    Prop->surface = IMG_Load("./external/image/WoodenSpoon.png");
+    Prop->surface = AssetLoadSurface("./external/image/WoodenSpoon.png");
     if (ROOM -> type == StoreRoom)
     {
         FlagCondition(Prop);
@@ -713,7 +801,7 @@ void CreateSadOnion(Room* ROOM,int x,int y)
     Prop -> y = y*SQUARE_SIZE;
     Prop -> w = SQUARE_SIZE;
     Prop -> h = SQUARE_SIZE;
-    Prop->surface = IMG_Load("./external/image/SadOnion.png");
+    Prop->surface = AssetLoadSurface("./external/image/SadOnion.png");
     if (ROOM -> type == StoreRoom)
     {
         FlagCondition(Prop);
@@ -732,7 +820,7 @@ void CreateGuppyPaw(Room* ROOM,int x,int y)
     Prop -> y = y*SQUARE_SIZE;
     Prop -> w = SQUARE_SIZE;
     Prop -> h = SQUARE_SIZE;
-    Prop->surface = IMG_Load("./external/image/GuppyPaw.png");
+    Prop->surface = AssetLoadSurface("./external/image/GuppyPaw.png");
     if (ROOM -> type == StoreRoom)
     {
         FlagCondition(Prop);
@@ -751,7 +839,7 @@ void CreateMartyrBlood(Room* ROOM,int x,int y)
     Prop -> y = y*SQUARE_SIZE;
     Prop -> w = SQUARE_SIZE;
     Prop -> h = SQUARE_SIZE;
-    Prop->surface = IMG_Load("./external/image/MartyrBlood.png");
+    Prop->surface = AssetLoadSurface("./external/image/MartyrBlood.png");
     if (ROOM -> type == StoreRoom)
     {
         FlagCondition(Prop);
@@ -770,7 +858,7 @@ void CreateLittleMushroom(Room* ROOM,int x,int y)
     Prop -> y = y*SQUARE_SIZE;
     Prop -> w = SQUARE_SIZE;
     Prop -> h = SQUARE_SIZE;
-    Prop->surface = IMG_Load("./external/image/LittleMushroom.png");
+    Prop->surface = AssetLoadSurface("./external/image/LittleMushroom.png");
     if (ROOM -> type == StoreRoom)
     {
         FlagCondition(Prop);
@@ -789,7 +877,7 @@ void CreateMagicMushroom(Room* ROOM,int x,int y)
     Prop -> y = y*SQUARE_SIZE;
     Prop -> w = SQUARE_SIZE;
     Prop -> h = SQUARE_SIZE;
-    Prop->surface = IMG_Load("./external/image/MagicMushroom.png");
+    Prop->surface = AssetLoadSurface("./external/image/MagicMushroom.png");
     if (ROOM -> type == StoreRoom)
     {
         FlagCondition(Prop);
@@ -808,7 +896,7 @@ void CreateMark(Room* ROOM,int x,int y)
     Prop -> y = y*SQUARE_SIZE;
     Prop -> w = SQUARE_SIZE;
     Prop -> h = SQUARE_SIZE;
-    Prop->surface = IMG_Load("./external/image/Mark.png");
+    Prop->surface = AssetLoadSurface("./external/image/Mark.png");
     if (ROOM -> type == StoreRoom)
     {
         FlagCondition(Prop);
@@ -827,7 +915,7 @@ void CreatePentagram(Room* ROOM,int x,int y)
     Prop -> y = y*SQUARE_SIZE;
     Prop -> w = SQUARE_SIZE;
     Prop -> h = SQUARE_SIZE;
-    Prop->surface = IMG_Load("./external/image/Pentagram.png");
+    Prop->surface = AssetLoadSurface("./external/image/Pentagram.png");
     if (ROOM -> type == StoreRoom)
     {
         FlagCondition(Prop);
@@ -846,7 +934,7 @@ void CreateSwallowCoin(Room* ROOM,int x, int y)
     Prop -> y = y*SQUARE_SIZE;
     Prop -> w = SQUARE_SIZE;
     Prop -> h = SQUARE_SIZE;
-    Prop->surface = IMG_Load("./external/image/SwallowCoin.png");
+    Prop->surface = AssetLoadSurface("./external/image/SwallowCoin.png");
     AppendEntity(&ROOM->entities, Prop);
 }
 
@@ -876,7 +964,7 @@ void CreateBlindRage(Room* ROOM,int x, int y)
     Prop -> y = y*SQUARE_SIZE;
     Prop -> w = SQUARE_SIZE;
     Prop -> h = SQUARE_SIZE;
-    Prop->surface = IMG_Load("./external/image/BlindRage.png");
+    Prop->surface = AssetLoadSurface("./external/image/BlindRage.png");
     AppendEntity(&ROOM->entities, Prop);
 }
 
@@ -891,7 +979,7 @@ void CreateMysteriousCandy(Room* ROOM,int x, int y)
     Prop -> y = y*SQUARE_SIZE;
     Prop -> w = SQUARE_SIZE;
     Prop -> h = SQUARE_SIZE;
-    Prop->surface = IMG_Load("./external/image/MysteriousCandy.png");
+    Prop->surface = AssetLoadSurface("./external/image/MysteriousCandy.png");
     AppendEntity(&ROOM->entities, Prop);
 }
 
@@ -906,7 +994,7 @@ void CreateCallus(Room* ROOM,int x, int y)
     Prop -> y = y*SQUARE_SIZE;
     Prop -> w = SQUARE_SIZE;
     Prop -> h = SQUARE_SIZE;
-    Prop->surface = IMG_Load("./external/image/Callus.png");
+    Prop->surface = AssetLoadSurface("./external/image/Callus.png");
     AppendEntity(&ROOM->entities, Prop);
 }
 
@@ -921,7 +1009,7 @@ void CreateCardFool(Room* ROOM,int x, int y)
     Prop -> y = y*SQUARE_SIZE;
     Prop -> w = SQUARE_SIZE;
     Prop -> h = SQUARE_SIZE;
-    Prop->surface = IMG_Load("./external/image/Fool.png");
+    Prop->surface = AssetLoadSurface("./external/image/Fool.png");
     AppendEntity(&ROOM->entities, Prop);
 }
 
@@ -936,7 +1024,7 @@ void CreateCardEmpress(Room* ROOM,int x, int y)
     Prop -> y = y*SQUARE_SIZE;
     Prop -> w = SQUARE_SIZE;
     Prop -> h = SQUARE_SIZE;
-    Prop->surface = IMG_Load("./external/image/Empress.png");
+    Prop->surface = AssetLoadSurface("./external/image/Empress.png");
     AppendEntity(&ROOM->entities, Prop);
 }
 
@@ -951,7 +1039,7 @@ void CreateCardEmperor(Room* ROOM,int x, int y)
     Prop -> y = y*SQUARE_SIZE;
     Prop -> w = SQUARE_SIZE;
     Prop -> h = SQUARE_SIZE;
-    Prop->surface = IMG_Load("./external/image/Emperor.png");
+    Prop->surface = AssetLoadSurface("./external/image/Emperor.png");
     AppendEntity(&ROOM->entities, Prop);
 }
 
@@ -966,7 +1054,7 @@ void CreateCardHierophant(Room* ROOM,int x, int y)
     Prop -> y = y*SQUARE_SIZE;
     Prop -> w = SQUARE_SIZE;
     Prop -> h = SQUARE_SIZE;
-    Prop->surface = IMG_Load("./external/image/Hierophant.png");
+    Prop->surface = AssetLoadSurface("./external/image/Hierophant.png");
     AppendEntity(&ROOM->entities, Prop);
 }
 
@@ -981,7 +1069,7 @@ void CreateCardLovers(Room* ROOM,int x, int y)
     Prop -> y = y*SQUARE_SIZE;
     Prop -> w = SQUARE_SIZE;
     Prop -> h = SQUARE_SIZE;
-    Prop->surface = IMG_Load("./external/image/Lovers.png");
+    Prop->surface = AssetLoadSurface("./external/image/Lovers.png");
     AppendEntity(&ROOM->entities, Prop);
 }
 
@@ -996,7 +1084,7 @@ void CreateCardJustice(Room* ROOM,int x, int y)
     Prop -> y = y*SQUARE_SIZE;
     Prop -> w = SQUARE_SIZE;
     Prop -> h = SQUARE_SIZE;
-    Prop->surface = IMG_Load("./external/image/Justice.png");
+    Prop->surface = AssetLoadSurface("./external/image/Justice.png");
     AppendEntity(&ROOM->entities, Prop);
 }
 
@@ -1011,7 +1099,7 @@ void CreatePill(Room* ROOM,int x, int y)
     Prop -> y = y*SQUARE_SIZE;
     Prop -> w = SQUARE_SIZE;
     Prop -> h = SQUARE_SIZE;
-    Prop->surface = IMG_Load("./external/image/Pill.png");
+    Prop->surface = AssetLoadSurface("./external/image/Pill.png");
     AppendEntity(&ROOM->entities, Prop);
 }
 
@@ -1026,6 +1114,6 @@ void CreateCbook(Room* ROOM,int x, int y)
     Prop -> y = y*SQUARE_SIZE;
     Prop -> w = SQUARE_SIZE;
     Prop -> h = SQUARE_SIZE;
-    Prop->surface = IMG_Load("./external/image/Cbook.png");
+    Prop->surface = AssetLoadSurface("./external/image/Cbook.png");
     AppendEntity(&ROOM->entities, Prop);
 }

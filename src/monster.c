@@ -100,10 +100,10 @@ void CreateGaper(Room* ROOM,double x,double y)
     Monster->DamageValue = 1;
     Monster->DetectWay = Round;
     Monster->DetectRange = 200;
-    Monster->surface = IMG_Load("./external/image/Gaper1.png");
+    Monster->surface = AssetLoadSurface("./external/image/Gaper1.png");
     Monster->SurfaceSituation = 1;
-    Monster->surface1 = IMG_Load("./external/image/Gaper1.png");
-    Monster->surface2 = IMG_Load("./external/image/Gaper2.png");
+    Monster->surface1 = AssetLoadSurface("./external/image/Gaper1.png");
+    Monster->surface2 = AssetLoadSurface("./external/image/Gaper2.png");
     AppendEntity(&(ROOM->entities),Monster);
 }
 
@@ -135,10 +135,10 @@ void CreateShootGaper(Room* ROOM,double x,double y)
     Monster->ShootDelay = 90;
     Monster->ShootRange = 30;
     Monster->IsMoveable = true;
-    Monster->surface = IMG_Load("./external/image/Gaper1.png");
+    Monster->surface = AssetLoadSurface("./external/image/Gaper1.png");
     Monster->SurfaceSituation = 1;
-    Monster->surface1 = IMG_Load("./external/image/Gaper1.png");
-    Monster->surface2 = IMG_Load("./external/image/Gaper2.png");
+    Monster->surface1 = AssetLoadSurface("./external/image/Gaper1.png");
+    Monster->surface2 = AssetLoadSurface("./external/image/Gaper2.png");
     AppendEntity(&(ROOM->entities),Monster);
 }
 
@@ -164,10 +164,10 @@ void CreateCommonFly(Room* ROOM,double x,double y)
     Monster->DetectWay = Round;
     Monster->DetectRange = 300;
     Monster->CanFly = true;
-    Monster->surface = IMG_Load("./external/image/CommonFly1.png");
+    Monster->surface = AssetLoadSurface("./external/image/CommonFly1.png");
     Monster->SurfaceSituation = 1;
-    Monster->surface1 = IMG_Load("./external/image/CommonFly1.png");
-    Monster->surface2 = IMG_Load("./external/image/CommonFly2.png");
+    Monster->surface1 = AssetLoadSurface("./external/image/CommonFly1.png");
+    Monster->surface2 = AssetLoadSurface("./external/image/CommonFly2.png");
     AppendEntity(&(ROOM->entities),Monster);
 }
 
@@ -195,10 +195,10 @@ void CreateRedFly(Room* ROOM,double x,double y)
     Monster->DetectWay = Round;
     Monster->DetectRange = 300;
     Monster->CanFly = true;
-    Monster->surface = IMG_Load("./external/image/RedFly1.png");
+    Monster->surface = AssetLoadSurface("./external/image/RedFly1.png");
     Monster->SurfaceSituation = 1;
-    Monster->surface1 = IMG_Load("./external/image/RedFly1.png");
-    Monster->surface2 = IMG_Load("./external/image/RedFly2.png");
+    Monster->surface1 = AssetLoadSurface("./external/image/RedFly1.png");
+    Monster->surface2 = AssetLoadSurface("./external/image/RedFly2.png");
     AppendEntity(&(ROOM->entities),Monster);
 }
 
@@ -230,10 +230,10 @@ void CreatePooter(Room* ROOM,double x,double y)
     Monster->ShootSpeed = 90;
     Monster->ShootDelay = 90;
     Monster->ShootRange = 30;
-    Monster->surface = IMG_Load("./external/image/Pooter1.png");
+    Monster->surface = AssetLoadSurface("./external/image/Pooter1.png");
     Monster->SurfaceSituation = 1;
-    Monster->surface1 = IMG_Load("./external/image/Pooter1.png");
-    Monster->surface2 = IMG_Load("./external/image/Pooter2.png");
+    Monster->surface1 = AssetLoadSurface("./external/image/Pooter1.png");
+    Monster->surface2 = AssetLoadSurface("./external/image/Pooter2.png");
     AppendEntity(&(ROOM->entities),Monster);
 }
 
@@ -260,10 +260,10 @@ void CreateFrowningGaper(Room* ROOM,double x,double y)
     Monster->DamageValue = 1;
     Monster->DetectWay = Round;
     Monster->DetectRange = 200;
-    Monster->surface = IMG_Load("./external/image/Gaper1.png");
+    Monster->surface = AssetLoadSurface("./external/image/Gaper1.png");
     Monster->SurfaceSituation = 1;
-    Monster->surface1 = IMG_Load("./external/image/Gaper1.png");
-    Monster->surface2 = IMG_Load("./external/image/Gaper2.png");
+    Monster->surface1 = AssetLoadSurface("./external/image/Gaper1.png");
+    Monster->surface2 = AssetLoadSurface("./external/image/Gaper2.png");
     AppendEntity(&(ROOM->entities),Monster);
 }
 
@@ -290,10 +290,10 @@ void CreateMulligan(Room* ROOM,double x,double y)
     Monster->DamageValue = 1;
     Monster->DetectWay = Round;
     Monster->DetectRange = 200;
-    Monster->surface = IMG_Load("./external/image/Mulligan1.png");
+    Monster->surface = AssetLoadSurface("./external/image/Mulligan1.png");
     Monster->SurfaceSituation = 1;
-    Monster->surface1 = IMG_Load("./external/image/Mulligan1.png");
-    Monster->surface2 = IMG_Load("./external/image/Mulligan2.png");
+    Monster->surface1 = AssetLoadSurface("./external/image/Mulligan1.png");
+    Monster->surface2 = AssetLoadSurface("./external/image/Mulligan2.png");
     AppendEntity(&(ROOM->entities),Monster);
 }
 
@@ -320,7 +320,7 @@ void CreateBrotherBobbyEntity()
     Monster -> ShootSpeed = 40;
     Monster -> ShootDelay = 0;
     Monster -> ShootRange = 40;
-    Monster->surface = IMG_Load("./external/image/BrotherBobby.png");
+    Monster->surface = AssetLoadSurface("./external/image/BrotherBobby.png");
     AppendEntity(&(player->props),Monster);
 }
 
@@ -354,10 +354,10 @@ void CreateHaloOfFilesEntity()
         Monster->MoveDelay = 5;
         Monster->CanHurt = true;
         Monster->DamageValue = 1;
-        Monster->surface = IMG_Load("./external/image/FriendlyFly1.png");
+        Monster->surface = AssetLoadSurface("./external/image/FriendlyFly1.png");
         Monster->SurfaceSituation = 1;
-        Monster->surface1 = IMG_Load("./external/image/FriendlyFly1.png");
-        Monster->surface2 = IMG_Load("./external/image/FriendlyFly2.png");
+        Monster->surface1 = AssetLoadSurface("./external/image/FriendlyFly1.png");
+        Monster->surface2 = AssetLoadSurface("./external/image/FriendlyFly2.png");
         AppendEntity(&(player->props),Monster);
     }
 }
@@ -385,10 +385,10 @@ void CreateClotty(Room* ROOM,double x,double y)
     Monster->hp = 5;
     Monster->DamageValue = 1;
     Monster->IsFree = true;
-    Monster->surface = IMG_Load("./external/image/Clotty1.png");
+    Monster->surface = AssetLoadSurface("./external/image/Clotty1.png");
     Monster->SurfaceSituation = 1;
-    Monster->surface1 = IMG_Load("./external/image/Clotty1.png");
-    Monster->surface2 = IMG_Load("./external/image/Clotty2.png");
+    Monster->surface1 = AssetLoadSurface("./external/image/Clotty1.png");
+    Monster->surface2 = AssetLoadSurface("./external/image/Clotty2.png");
     AppendEntity(&ROOM->entities,Monster);
 }
 
@@ -415,10 +415,10 @@ void CreateHopper(Room* ROOM,double x,double y)
     Monster->DamageValue = 1;
     Monster->DetectWay = Round;
     Monster->DetectRange = 200;
-    Monster->surface = IMG_Load("./external/image/Hopper1.png");
+    Monster->surface = AssetLoadSurface("./external/image/Hopper1.png");
     Monster->SurfaceSituation = 0;
-    Monster->surface1 = IMG_Load("./external/image/Hopper1.png");
-    Monster->surface2 = IMG_Load("./external/image/Hopper2.png");
+    Monster->surface1 = AssetLoadSurface("./external/image/Hopper1.png");
+    Monster->surface2 = AssetLoadSurface("./external/image/Hopper2.png");
     AppendEntity(&ROOM->entities,Monster);
 }
 
@@ -445,10 +445,10 @@ void CreateTrite(Room* ROOM,double x,double y)
     Monster->DamageValue = 1;
     Monster->DetectWay = Round;
     Monster->DetectRange = 200;
-    Monster->surface = IMG_Load("./external/image/Trite1.png");
+    Monster->surface = AssetLoadSurface("./external/image/Trite1.png");
     Monster->SurfaceSituation = 0;
-    Monster->surface1 = IMG_Load("./external/image/Trite1.png");
-    Monster->surface2 = IMG_Load("./external/image/Trite2.png");
+    Monster->surface1 = AssetLoadSurface("./external/image/Trite1.png");
+    Monster->surface2 = AssetLoadSurface("./external/image/Trite2.png");
     AppendEntity(&ROOM->entities,Monster);
 }
 
@@ -475,10 +475,10 @@ void CreateSpider(Room* ROOM,double x,double y)
     Monster->DamageValue = 1;
     Monster->DetectWay = Round;
     Monster->DetectRange = 200;
-    Monster->surface = IMG_Load("./external/image/Spider1.png");
+    Monster->surface = AssetLoadSurface("./external/image/Spider1.png");
     Monster->SurfaceSituation = 1;
-    Monster->surface1 = IMG_Load("./external/image/Spider1.png");
-    Monster->surface2 = IMG_Load("./external/image/Spider2.png");
+    Monster->surface1 = AssetLoadSurface("./external/image/Spider1.png");
+    Monster->surface2 = AssetLoadSurface("./external/image/Spider2.png");
     AppendEntity(&(ROOM->entities),Monster);
 }
 
@@ -506,10 +506,10 @@ void CreateLongLegsSpider(Room* ROOM,double x,double y)
     Monster->DetectWay = Round;
     Monster->DetectRange = 200;
     Monster->ShootRange = 30;
-    Monster->surface = IMG_Load("./external/image/LongLegsSpider1.png");
+    Monster->surface = AssetLoadSurface("./external/image/LongLegsSpider1.png");
     Monster->SurfaceSituation = 1;
-    Monster->surface1 = IMG_Load("./external/image/LongLegsSpider1.png");
-    Monster->surface2 = IMG_Load("./external/image/LongLegsSpider2.png");
+    Monster->surface1 = AssetLoadSurface("./external/image/LongLegsSpider1.png");
+    Monster->surface2 = AssetLoadSurface("./external/image/LongLegsSpider2.png");
     AppendEntity(&(ROOM->entities),Monster);
 }
 
@@ -537,10 +537,10 @@ void CreateBabyLongLegs(Room* ROOM,double x,double y)
     Monster->DetectWay = Round;
     Monster->DetectRange = 200;
     Monster->ShootRange = 30;
-    Monster->surface = IMG_Load("./external/image/BabyLongLegs1.png");
+    Monster->surface = AssetLoadSurface("./external/image/BabyLongLegs1.png");
     Monster->SurfaceSituation = 1;
-    Monster->surface1 = IMG_Load("./external/image/BabyLongLegs1.png");
-    Monster->surface2 = IMG_Load("./external/image/BabyLongLegs2.png");
+    Monster->surface1 = AssetLoadSurface("./external/image/BabyLongLegs1.png");
+    Monster->surface2 = AssetLoadSurface("./external/image/BabyLongLegs2.png");
     AppendEntity(&(ROOM->entities),Monster);
 }
 
@@ -558,7 +558,7 @@ void CreateSack(Room* ROOM,double x, double y)
     Monster->IsLive = true;
     Monster->hp_max = 10;
     Monster->hp = 4;
-    Monster->surface = IMG_Load("./external/image/Sack4.png");
+    Monster->surface = AssetLoadSurface("./external/image/Sack4.png");
     Monster->SurfaceSituation = 0;
     AppendEntity(&(ROOM->entities),Monster);
 }
@@ -578,7 +578,7 @@ void CreateBoil(Room* ROOM,double x, double y)
     Monster->hp_max = 10;
     Monster->hp = 4;
     Monster->ShootRange = 30;
-    Monster->surface = IMG_Load("./external/image/Boil4.png");
+    Monster->surface = AssetLoadSurface("./external/image/Boil4.png");
     Monster->SurfaceSituation = 0;
     AppendEntity(&(ROOM->entities),Monster);
 }
@@ -605,10 +605,10 @@ void CreateMaggot(Room* ROOM,double x,double y)
     Monster->hp = 2;
     Monster->DamageValue = 1;
     Monster->IsFree = true;
-    Monster->surface = IMG_Load("./external/image/Maggot1.png");
+    Monster->surface = AssetLoadSurface("./external/image/Maggot1.png");
     Monster->SurfaceSituation = 1;
-    Monster->surface1 = IMG_Load("./external/image/Maggot1.png");
-    Monster->surface2 = IMG_Load("./external/image/Maggot2.png");
+    Monster->surface1 = AssetLoadSurface("./external/image/Maggot1.png");
+    Monster->surface2 = AssetLoadSurface("./external/image/Maggot2.png");
     AppendEntity(&ROOM->entities,Monster);
 }
 
@@ -634,10 +634,10 @@ void CreateDip(Room* ROOM,double x,double y)
     Monster->hp = 1;
     Monster->DamageValue = 1;
     Monster->IsFree = true;
-    Monster->surface = IMG_Load("./external/image/Dip1.png");
+    Monster->surface = AssetLoadSurface("./external/image/Dip1.png");
     Monster->SurfaceSituation = 1;
-    Monster->surface1 = IMG_Load("./external/image/Dip1.png");
-    Monster->surface2 = IMG_Load("./external/image/Dip2.png");
+    Monster->surface1 = AssetLoadSurface("./external/image/Dip1.png");
+    Monster->surface2 = AssetLoadSurface("./external/image/Dip2.png");
     AppendEntity(&ROOM->entities,Monster);
 }
 
@@ -664,10 +664,10 @@ void CreateSquirt(Room* ROOM,double x,double y)
     Monster->DamageValue = 1;
     Monster->DetectWay = Round;
     Monster->DetectRange = 200;
-    Monster->surface = IMG_Load("./external/image/Squirt1.png");
+    Monster->surface = AssetLoadSurface("./external/image/Squirt1.png");
     Monster->SurfaceSituation = 1;
-    Monster->surface1 = IMG_Load("./external/image/Squirt1.png");
-    Monster->surface2 = IMG_Load("./external/image/Squirt2.png");
+    Monster->surface1 = AssetLoadSurface("./external/image/Squirt1.png");
+    Monster->surface2 = AssetLoadSurface("./external/image/Squirt2.png");
     AppendEntity(&ROOM->entities,Monster);
 }
 
@@ -694,10 +694,10 @@ void CreateCharger(Room* ROOM,double x,double y)
     Monster->DamageValue = 1;
     Monster->DetectWay = Straight;
     Monster->DetectRange = 200;
-    Monster->surface = IMG_Load("./external/image/Charger1.png");
+    Monster->surface = AssetLoadSurface("./external/image/Charger1.png");
     Monster->SurfaceSituation = 1;
-    Monster->surface1 = IMG_Load("./external/image/Charger1.png");
-    Monster->surface2 = IMG_Load("./external/image/Charger2.png");
+    Monster->surface1 = AssetLoadSurface("./external/image/Charger1.png");
+    Monster->surface2 = AssetLoadSurface("./external/image/Charger2.png");
     AppendEntity(&ROOM->entities,Monster);
 }
 
@@ -718,10 +718,10 @@ void CreateMaw(Room* ROOM,double x, double y)
     Monster->ShootRange = 40;
     Monster->DetectWay = Round;
     Monster->DetectRange = 300;
-    Monster->surface = IMG_Load("./external/image/Maw1.png");
+    Monster->surface = AssetLoadSurface("./external/image/Maw1.png");
     Monster->SurfaceSituation = 1;
-    Monster->surface1 = IMG_Load("./external/image/Maw1.png");
-    Monster->surface2 = IMG_Load("./external/image/Maw2.png");
+    Monster->surface1 = AssetLoadSurface("./external/image/Maw1.png");
+    Monster->surface2 = AssetLoadSurface("./external/image/Maw2.png");
     AppendEntity(&(ROOM->entities),Monster);
 }
 
@@ -743,9 +743,9 @@ void CreateHost(Room* ROOM,double x, double y)
     Monster->DetectWay = Round;
     Monster->DetectRange = 250;
     Monster->IsInvincible = true;
-    Monster->surface = IMG_Load("./external/image/Host1.png");
+    Monster->surface = AssetLoadSurface("./external/image/Host1.png");
     Monster->SurfaceSituation = 0;
-    Monster->surface1 = IMG_Load("./external/image/Host1.png");
-    Monster->surface2 = IMG_Load("./external/image/Host2.png");
+    Monster->surface1 = AssetLoadSurface("./external/image/Host1.png");
+    Monster->surface2 = AssetLoadSurface("./external/image/Host2.png");
     AppendEntity(&(ROOM->entities),Monster);
 }

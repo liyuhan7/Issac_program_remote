@@ -39,9 +39,14 @@ Entity* QueryEntity(EntityList* entities,unsigned long long targetID)
 void RemoveEntity(EntityList* entities,Entity* entity)
 {
     if(IsEmptyRoom(entities) || entity == NULL)return;
-    if(entity->type == barrier)
+    if(entity->type == barrier && room != NULL)
     {
-        room->Squares[entity->y/SQUARE_SIZE][entity->x/SQUARE_SIZE].IsReach = true;
+        int gx = entity->x / SQUARE_SIZE;
+        int gy = entity->y / SQUARE_SIZE;
+        if (gy >= 0 && gy < room->RoomHeight && gx >= 0 && gx < room->RoomWidth)
+        {
+            room->Squares[gy][gx].IsReach = true;
+        }
     }
     if(entity->prev == NULL)
     {
@@ -83,14 +88,16 @@ void DisplaceEntity(EntityList* entities,Entity* entity)
 
 void FreeEntity(EntityList* entities)
 {
+    if (entities == NULL)return;
     Entity* entity = entities->head;
     while(entity != NULL)
     {
         Entity* temp = entity;
         entity = entity->next;
-        SDL_FreeSurface(temp->surface);
         free(temp);
     }
+    entities->head = NULL;
+    entities->tail = NULL;
 }
 
 void CreateEntities(Room* ROOM,EntityType (*entities)[COMMON_ROOM_WIDTH][2])
@@ -120,111 +127,91 @@ void CreateEntity(EntityType type,int DetailType,Room* ROOM,int x,int y)
     }
 }
 
+static void SpawnPlayerTear(BuffetType tear_type, int spread_offset)
+{
+    Entity* Buffet = calloc(1, sizeof(Entity));
+    Buffet->type = buffet;
+    Buffet->DetailType = tear_type;
+    Buffet->attr = player->attr;
+    Buffet->ID = ID_LIBRARY++;
+    Buffet->w = SQUARE_SIZE / 5 * 2;
+    Buffet->h = SQUARE_SIZE / 5 * 2;
+    Buffet->MoveSpeed = PLAYER_BUFFET_SPEED;
+    Buffet->MoveWay = Straight;
+
+    switch (player->ShootVector)
+    {
+    case U:
+        Buffet->x = player->x + (player->w - Buffet->w) / 2;
+        Buffet->y = player->y - Buffet->h;
+        Buffet->vx = spread_offset * 3;
+        Buffet->vy = -Buffet->MoveSpeed;
+        break;
+    case D:
+        Buffet->x = player->x + (player->w - Buffet->w) / 2;
+        Buffet->y = player->y + player->h;
+        Buffet->vx = spread_offset * 3;
+        Buffet->vy = Buffet->MoveSpeed;
+        break;
+    case L:
+        Buffet->x = player->x - Buffet->w;
+        Buffet->y = player->y + (player->h - Buffet->h) / 2;
+        Buffet->vx = -Buffet->MoveSpeed;
+        Buffet->vy = spread_offset * 3;
+        break;
+    case R:
+        Buffet->x = player->x + player->w;
+        Buffet->y = player->y + (player->h - Buffet->h) / 2;
+        Buffet->vx = Buffet->MoveSpeed;
+        Buffet->vy = spread_offset * 3;
+        break;
+    default:
+        break;
+    }
+
+    if (player->ShootVector == U || player->ShootVector == D)
+    {
+        Buffet->vx += player->vx / 2;
+    }
+    else
+    {
+        Buffet->vy += player->vy / 2;
+    }
+
+    Buffet->facing = player->ShootVector;
+    Buffet->IsMoveable = true;
+    Buffet->IsTemporary = true;
+    Buffet->DelayTime = player->ShootRange;
+    Buffet->CanHurt = true;
+    Buffet->DamageValue = player->DamageValue;
+    Buffet->surface = AssetLoadSurface(
+        tear_type == BloodBuffet
+            ? "./external/image/CommonBuffetHostile.png"
+            : "./external/image/CommonBuffetFriendly.png"
+    );
+    AppendEntity(&(room->entities), Buffet);
+}
+
 void CreateBuffetPlayer()
 {
-    switch (player->BuffetType)
+    AudioPlaySfx(SFX_SHOOT);
+    BuffetType tear_type = (player->BuffetType == BloodBuffet) ? BloodBuffet : CommonBuffetFriendly;
+    SpawnPlayerTear(tear_type, 0);
+    if ((player->SynergyFlags & SYNERGY_TRIPLE_BLOOD) != 0)
     {
-        case CommonBuffetFriendly:
-            CreateBuffetPlayer1();
-            break;
-        case BloodBuffet:
-            CreateBloodBuffet();
-            break;
-        default:
-            break;
+        SpawnPlayerTear(tear_type, -1);
+        SpawnPlayerTear(tear_type, 1);
     }
 }
 
 void CreateBuffetPlayer1()
 {
-    Entity* Buffet = calloc(1,sizeof(Entity));
-    Buffet->type = buffet;
-    Buffet->DetailType = CommonBuffetFriendly;
-    Buffet->attr = player->attr;
-    Buffet->ID = ID_LIBRARY++;
-    Buffet->w = SQUARE_SIZE/5*2;
-    Buffet->h = SQUARE_SIZE/5*2;
-    Buffet->MoveSpeed = 10;
-    Buffet->MoveWay = Straight;
-    switch(player->ShootVector)
-    {
-    case U:
-        Buffet->x = player->x+(player->w-Buffet->w)/2;
-        Buffet->y = player->y-Buffet->h;
-        Buffet->vy = -Buffet->MoveSpeed;
-        break;
-    case D:
-        Buffet->x = player->x+(player->w-Buffet->w)/2;;
-        Buffet->y = player->y+player->h;
-        Buffet->vy = Buffet->MoveSpeed;
-        break;
-    case L:
-        Buffet->x = player->x-Buffet->w;;
-        Buffet->y = player->y+(player->h-Buffet->h)/2;
-        Buffet->vx = -Buffet->MoveSpeed;
-        break;
-    case R:
-        Buffet->x = player->x+player->w;;
-        Buffet->y = player->y+(player->w-Buffet->w)/2;
-        Buffet->vx = Buffet->MoveSpeed;
-        break;
-    }
-    if (Buffet->vx == 0)Buffet->vx += player->vx;
-    if (Buffet->vy == 0)Buffet->vy += player->vy;
-    Buffet->facing = player->ShootVector;
-    Buffet->IsMoveable = true;
-    Buffet->IsTemporary = true;
-    Buffet->DelayTime = player->ShootRange;
-    Buffet->CanHurt = true;
-    Buffet->DamageValue = player->DamageValue;
-    Buffet->surface = IMG_Load("./external/image/CommonBuffetFriendly.png");
-    AppendEntity(&(room->entities),Buffet);
+    SpawnPlayerTear(CommonBuffetFriendly, 0);
 }
 
 void CreateBloodBuffet()
 {
-    Entity* Buffet = calloc(1,sizeof(Entity));
-    Buffet->type = buffet;
-    Buffet->DetailType = BloodBuffet;
-    Buffet->attr = player->attr;
-    Buffet->ID = ID_LIBRARY++;
-    Buffet->w = SQUARE_SIZE/5*2;
-    Buffet->h = SQUARE_SIZE/5*2;
-    Buffet->MoveSpeed = 10;
-    Buffet->MoveWay = Straight;
-    switch(player->ShootVector)
-    {
-    case U:
-        Buffet->x = player->x+(player->w-Buffet->w)/2;
-        Buffet->y = player->y-Buffet->h;
-        Buffet->vy = -Buffet->MoveSpeed;
-        break;
-    case D:
-        Buffet->x = player->x+(player->w-Buffet->w)/2;;
-        Buffet->y = player->y+player->h;
-        Buffet->vy = Buffet->MoveSpeed;
-        break;
-    case L:
-        Buffet->x = player->x-Buffet->w;;
-        Buffet->y = player->y+(player->h-Buffet->h)/2;
-        Buffet->vx = -Buffet->MoveSpeed;
-        break;
-    case R:
-        Buffet->x = player->x+player->w;;
-        Buffet->y = player->y+(player->w-Buffet->w)/2;
-        Buffet->vx = Buffet->MoveSpeed;
-        break;
-    }
-    if (Buffet->vx == 0)Buffet->vx += player->vx;
-    if (Buffet->vy == 0)Buffet->vy += player->vy;
-    Buffet->facing = player->ShootVector;
-    Buffet->IsMoveable = true;
-    Buffet->IsTemporary = true;
-    Buffet->DelayTime = player->ShootRange;
-    Buffet->CanHurt = true;
-    Buffet->DamageValue = player->DamageValue;
-    Buffet->surface = IMG_Load("./external/image/CommonBuffetHostile.png");
-    AppendEntity(&(room->entities),Buffet);
+    SpawnPlayerTear(BloodBuffet, 0);
 }
 
 void CreateBomb(BombType BombType)
@@ -251,12 +238,13 @@ void CreateCommonBomb()
     Bomb->w = SQUARE_SIZE;
     Bomb->h = SQUARE_SIZE;
     Bomb->DamageValue = 5;
-    Bomb->surface = IMG_Load("./external/image/BombEntity.png");
+    Bomb->surface = AssetLoadSurface("./external/image/BombEntity.png");
     AppendEntity(&room->entities,Bomb);
 }
 
 void Blast(Entity* BlastSource)
 {
+    AudioPlaySfx(SFX_EXPLOSION);
     if (JudgePlayerInBombRange(BlastSource) && !player->IsInvincible)
     {
         PlayerHurt(1);
@@ -291,6 +279,7 @@ void Blast(Entity* BlastSource)
 
 void BombBlast(Entity* bomb)
 {
+    AudioPlaySfx(SFX_EXPLOSION);
     if (JudgePlayerInBombRange(bomb) && !player->IsInvincible)
     {
         PlayerHurt(1);
@@ -349,7 +338,7 @@ void BombBlast(Entity* bomb)
                 }
             }
     }
-    bomb->surface = IMG_Load("./external/image/BombBlast.png");
+    bomb->surface = AssetLoadSurface("./external/image/BombBlast.png");
 }
 
 void CreateBarrier(BarrierType type,Room* ROOM,int x, int y)
@@ -429,7 +418,7 @@ void CreateBuffetMonster1(Entity* monster,double vx, double vy)
     Buffet->DelayTime = monster->ShootRange;
     Buffet->CanHurt = true;
     Buffet->DamageValue = monster->DamageValue;
-    Buffet->surface = IMG_Load("./external/image/CommonBuffetHostile.png");
+    Buffet->surface = AssetLoadSurface("./external/image/CommonBuffetHostile.png");
     AppendEntity(&(room->entities),Buffet);
 }
 
@@ -445,7 +434,7 @@ void CreateRock1(Room* ROOM,int x, int y)
     Barrier->w = SQUARE_SIZE;
     Barrier->h = SQUARE_SIZE;
     Barrier->CanDestroy = true;
-    Barrier->surface = IMG_Load("./external/image/rock1.png");
+    Barrier->surface = AssetLoadSurface("./external/image/rock1.png");
     ROOM->Squares[y][x].IsReach = false;
     AppendEntity(&(ROOM->entities),Barrier);
 }
@@ -462,7 +451,7 @@ void CreateRock2(Room* ROOM,int x, int y)
     Barrier->w = SQUARE_SIZE;
     Barrier->h = SQUARE_SIZE;
     Barrier->CanDestroy = true;
-    Barrier->surface = IMG_Load("./external/image/rock2.png");
+    Barrier->surface = AssetLoadSurface("./external/image/rock2.png");
     ROOM->Squares[y][x].IsReach = false;
     AppendEntity(&(ROOM->entities),Barrier);
 }
@@ -479,7 +468,7 @@ void CreateRock3(Room* ROOM,int x, int y)
     Barrier->w = SQUARE_SIZE;
     Barrier->h = SQUARE_SIZE;
     Barrier->CanDestroy = true;
-    Barrier->surface = IMG_Load("./external/image/rock3.png");
+    Barrier->surface = AssetLoadSurface("./external/image/rock3.png");
     ROOM->Squares[y][x].IsReach = false;
     AppendEntity(&(ROOM->entities),Barrier);
 }
@@ -496,7 +485,7 @@ void CreateBombRock(Room* ROOM,int x, int y)
     Barrier->w = SQUARE_SIZE;
     Barrier->h = SQUARE_SIZE;
     Barrier->CanDestroy = true;
-    Barrier->surface = IMG_Load("./external/image/BombRock.png");
+    Barrier->surface = AssetLoadSurface("./external/image/BombRock.png");
     ROOM->Squares[y][x].IsReach = false;
     AppendEntity(&(ROOM->entities),Barrier);
 }
@@ -517,12 +506,12 @@ void CreateRedFire(Room* ROOM,int x, int y)
     Barrier->DamageValue = 1;
     Barrier->hp_max = 3;
     Barrier->hp = 3;
-    Barrier->surface = IMG_Load("./external/image/RedFire1.png");
+    Barrier->surface = AssetLoadSurface("./external/image/RedFire1.png");
     Barrier->SurfaceSituation = 1;
-    Barrier->surface0 = IMG_Load("./external/image/RedFirePlace.png");
-    Barrier->surface1 = IMG_Load("./external/image/RedFire1.png");
-    Barrier->surface2 = IMG_Load("./external/image/RedFire2.png");
-    Barrier->surface3 = IMG_Load("./external/image/RedFire3.png");
+    Barrier->surface0 = AssetLoadSurface("./external/image/RedFirePlace.png");
+    Barrier->surface1 = AssetLoadSurface("./external/image/RedFire1.png");
+    Barrier->surface2 = AssetLoadSurface("./external/image/RedFire2.png");
+    Barrier->surface3 = AssetLoadSurface("./external/image/RedFire3.png");
     AppendEntity(&(ROOM->entities),Barrier);
 }
 
@@ -540,11 +529,11 @@ void CreateBlueFire(Room* ROOM,int x, int y)
     Barrier->CanDestroy = true;
     Barrier->CanHurt = true;
     Barrier->DamageValue = 1;
-    Barrier->surface = IMG_Load("./external/image/BlueFire1.png");
+    Barrier->surface = AssetLoadSurface("./external/image/BlueFire1.png");
     Barrier->SurfaceSituation = 1;
-    Barrier->surface1 = IMG_Load("./external/image/BlueFire1.png");
-    Barrier->surface2 = IMG_Load("./external/image/BlueFire2.png");
-    Barrier->surface3 = IMG_Load("./external/image/BlueFire3.png");
+    Barrier->surface1 = AssetLoadSurface("./external/image/BlueFire1.png");
+    Barrier->surface2 = AssetLoadSurface("./external/image/BlueFire2.png");
+    Barrier->surface3 = AssetLoadSurface("./external/image/BlueFire3.png");
     AppendEntity(&(ROOM->entities),Barrier);
 }
 
@@ -561,7 +550,7 @@ void CreateSpike(Room* ROOM,int x, int y)
     Barrier->h = SQUARE_SIZE;
     Barrier->CanHurt = true;
     Barrier->DamageValue = 1;
-    Barrier->surface = IMG_Load("./external/image/spike.png");
+    Barrier->surface = AssetLoadSurface("./external/image/spike.png");
     AppendEntity(&(ROOM->entities),Barrier);
 }
 
@@ -576,7 +565,7 @@ void CreateMetalBlock(Room* ROOM,int x, int y)
     Barrier->y = y*SQUARE_SIZE;
     Barrier->w = SQUARE_SIZE;
     Barrier->h = SQUARE_SIZE;
-    Barrier->surface = IMG_Load("./external/image/MetalBlock.png");
+    Barrier->surface = AssetLoadSurface("./external/image/MetalBlock.png");
     ROOM->Squares[y][x].IsReach = false;
     AppendEntity(&(ROOM->entities),Barrier);
 }
@@ -593,7 +582,7 @@ void CreateCobWebs(Room* ROOM,int x, int y)
     Barrier->w = SQUARE_SIZE;
     Barrier->h = SQUARE_SIZE;
     Barrier->CanDestroy = true;
-    Barrier->surface = IMG_Load("./external/image/CobWebs.png");
+    Barrier->surface = AssetLoadSurface("./external/image/CobWebs.png");
     AppendEntity(&(ROOM->entities),Barrier);
 }
 
@@ -608,7 +597,7 @@ void CreateIsaac(Room* ROOM,int x, int y)
     Barrier->y = y*SQUARE_SIZE;
     Barrier->w = SQUARE_SIZE;
     Barrier->h = SQUARE_SIZE;
-    Barrier->surface = IMG_Load("./external/image/Isaac.png");
+    Barrier->surface = AssetLoadSurface("./external/image/Isaac.png");
     ROOM->Squares[y][x].IsReach = false;
     AppendEntity(&(ROOM->entities),Barrier);
 }
@@ -625,10 +614,10 @@ void CreateShopKeeper(Room* ROOM,int x, int y)
     Barrier->w = SQUARE_SIZE;
     Barrier->h = SQUARE_SIZE;
     Barrier->CanDestroy = true;
-    Barrier->surface = IMG_Load("./external/image/ShopKeeper1.png");
+    Barrier->surface = AssetLoadSurface("./external/image/ShopKeeper1.png");
     Barrier->SurfaceSituation = 1;
-    Barrier->surface1 = IMG_Load("./external/image/ShopKeeper1.png");
-    Barrier->surface2 = IMG_Load("./external/image/ShopKeeper2.png");
+    Barrier->surface1 = AssetLoadSurface("./external/image/ShopKeeper1.png");
+    Barrier->surface2 = AssetLoadSurface("./external/image/ShopKeeper2.png");
     ROOM->Squares[y][x].IsReach = false;
     AppendEntity(&(ROOM->entities),Barrier);
 }
@@ -647,10 +636,10 @@ void CreateShit(Room* ROOM,int x, int y)
     Barrier->CanDestroy = true;
     Barrier->hp_max = 3;
     Barrier->hp = 3;
-    Barrier->surface = IMG_Load("./external/image/shit0.png");
+    Barrier->surface = AssetLoadSurface("./external/image/shit0.png");
     Barrier->SurfaceSituation = 0;
-    Barrier->surface1 = IMG_Load("./external/image/shit1.png");
-    Barrier->surface2 = IMG_Load("./external/image/shit2.png");
+    Barrier->surface1 = AssetLoadSurface("./external/image/shit1.png");
+    Barrier->surface2 = AssetLoadSurface("./external/image/shit2.png");
     ROOM->Squares[y][x].IsReach = false;
     if (room != NULL)
     {
@@ -679,7 +668,7 @@ void CreateBuffetOthers(Entity* shooter,double vx,double vy)
     Buffet->DelayTime = 30;
     Buffet->CanHurt = true;
     Buffet->DamageValue = shooter->DamageValue;
-    Buffet->surface = IMG_Load("./external/image/CommonBuffetFriendly.png");
+    Buffet->surface = AssetLoadSurface("./external/image/CommonBuffetFriendly.png");
     AppendEntity(&(room->entities),Buffet);
 }
 

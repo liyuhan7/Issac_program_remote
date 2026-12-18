@@ -40,9 +40,9 @@ void CreatePlayer()
         player->PlayerProp = NULL;
         player->PlayerTrinket = NULL;
         player->PlayerCard = NULL;
-        player->surface = IMG_Load("./external/image/Mayi_left.png");
-        player->surfaceL = IMG_Load("./external/image/Mayi_left.png");
-        player->surfaceR = IMG_Load("./external/image/Mayi_right.png");
+        player->surface = AssetLoadSurface("./external/image/Mayi_left.png");
+        player->surfaceL = AssetLoadSurface("./external/image/Mayi_left.png");
+        player->surfaceR = AssetLoadSurface("./external/image/Mayi_right.png");
         break;
     case 1:
         player->attr = friendly;
@@ -74,9 +74,9 @@ void CreatePlayer()
         player->PlayerProp = NULL;
         player->PlayerTrinket = NULL;
         player->PlayerCard = NULL;
-        player->surface = IMG_Load("./external/image/Niu_left.png");
-        player->surfaceL = IMG_Load("./external/image/Niu_left.png");
-        player->surfaceR = IMG_Load("./external/image/Niu_right.png");
+        player->surface = AssetLoadSurface("./external/image/Niu_left.png");
+        player->surfaceL = AssetLoadSurface("./external/image/Niu_left.png");
+        player->surfaceR = AssetLoadSurface("./external/image/Niu_right.png");
         break;
     case 2:
         player->attr = friendly;
@@ -109,9 +109,9 @@ void CreatePlayer()
         player->PlayerProp = NULL;
         player->PlayerTrinket = NULL;
         player->PlayerCard = NULL;
-        player->surface = IMG_Load("./external/image/ShuiLong_left.png");
-        player->surfaceL = IMG_Load("./external/image/ShuiLong_left.png");
-        player->surfaceR = IMG_Load("./external/image/ShuiLong_right.png");
+        player->surface = AssetLoadSurface("./external/image/ShuiLong_left.png");
+        player->surfaceL = AssetLoadSurface("./external/image/ShuiLong_left.png");
+        player->surfaceR = AssetLoadSurface("./external/image/ShuiLong_right.png");
         break;
     default:
         break;
@@ -126,49 +126,35 @@ void FreePlayer()
     if (player->PlayerTrinket != NULL)free(player->PlayerTrinket);
     if (player->PlayerCard != NULL)free(player->PlayerCard);
     free(player);
+    player = NULL;
 }
 
 void ToMovePlayer()
 {
     const Uint8* keyState = SDL_GetKeyboardState(NULL);
-    if (keyState[SDL_SCANCODE_W] && keyState[SDL_SCANCODE_A])
+    int input_x = (keyState[SDL_SCANCODE_D] ? 1 : 0) - (keyState[SDL_SCANCODE_A] ? 1 : 0);
+    int input_y = (keyState[SDL_SCANCODE_S] ? 1 : 0) - (keyState[SDL_SCANCODE_W] ? 1 : 0);
+
+    player->ax = input_x;
+    player->ay = input_y;
+
+    if (input_x < 0)
     {
-        player->ax = -ACC_SPEED_START;
-        player->ay = -ACC_SPEED_START;
         player->surface = player->surfaceL;
-    }else if (keyState[SDL_SCANCODE_W] && keyState[SDL_SCANCODE_D])
+        player->facing = L;
+    }
+    else if (input_x > 0)
     {
-        player->ax = ACC_SPEED_START;
-        player->ay = -ACC_SPEED_START;
         player->surface = player->surfaceR;
-    }else if (keyState[SDL_SCANCODE_S] && keyState[SDL_SCANCODE_A])
-    {
-        player->ax = -ACC_SPEED_START;
-        player->ay = ACC_SPEED_START;
-        player->surface = player->surfaceL;
-    }else if (keyState[SDL_SCANCODE_S] && keyState[SDL_SCANCODE_D])
-    {
-        player->ax = ACC_SPEED_START;
-        player->ay = ACC_SPEED_START;
-        player->surface = player->surfaceR;
-    }else if (keyState[SDL_SCANCODE_W])
+        player->facing = R;
+    }
+    else if (input_y < 0)
     {
         player->facing = U;
-        player->ay = -ACC_SPEED_START;
-    }else if (keyState[SDL_SCANCODE_S])
+    }
+    else if (input_y > 0)
     {
         player->facing = D;
-        player->ay = ACC_SPEED_START;
-    }else if (keyState[SDL_SCANCODE_D])
-    {
-        player->facing = R;
-        player->surface = player->surfaceR;
-        player->ax = ACC_SPEED_START;
-    }else if (keyState[SDL_SCANCODE_A])
-    {
-        player->facing = L;
-        player->surface = player->surfaceL;
-        player->ax = -ACC_SPEED_START;
     }
 }
 
@@ -179,10 +165,24 @@ void DoPlayer()
 
     SDL_PumpEvents();
     ToMovePlayer();
+    if (!player->ShootDelay)
+    {
+        ShootPlayer();
+    }
 
     while (SDL_PollEvent(&op)){
         if (op.type == SDL_KEYDOWN)
         {
+            if (op.key.keysym.sym == SDLK_ESCAPE)
+            {
+                IsPausedRequested = true;
+                return;
+            }
+            if (op.key.keysym.sym == SDLK_m)
+            {
+                AudioToggleMute();
+                continue;
+            }
             if (!player->ShootDelay)
             {
                 ShootPlayer();
@@ -276,6 +276,7 @@ void PlayerHurt(int DamageValue)
     player->IsInvincible = true;
     InvincibleTime = 90;
     if (player->PlayerTrinket && player->PlayerTrinket->DetailType == BlindRage)InvincibleTime += 90;
+    AudioPlaySfx(SFX_HURT);
 }
 
 void PlayerUseProp()
@@ -492,10 +493,16 @@ void PlayerUseCard()
             player->PlayerCard = NULL;
             break;
         case Cbook:
-            sprintf(effectText,"C Language Level UP UP UP!");
-            effectDelay = 500;
+            snprintf(effectText, sizeof(effectText), "C语言水平 UP UP UP！");
+            effectDelay = 120;
             free(player->PlayerCard);
             player->PlayerCard = NULL;
+            AudioPlaySfx(SFX_VICTORY);
+            if (room != NULL && room->type == EndRoom)
+            {
+                IsRunning = false;
+                EndType = 3;
+            }
             break;
         case Pill:
             int PillEffect = rand() % 10;
@@ -506,38 +513,46 @@ void PlayerUseCard()
                     player->hp += 2;
                 break;
                 case 1:
-                    player->hp_max -= 2;
-                    player->hp -= 2;
+                    if (player->hp_max > 2)
+                    {
+                        player->hp_max -= 2;
+                        if (player->hp > player->hp_max)player->hp = player->hp_max;
+                    }
                 break;
                 case 2:
                     player->ShootSpeed -= 3;
-                    sprintf(effectText,"ShootSpeed  Up");
-                    effectDelay = 50;
+                    if (player->ShootSpeed < 4)player->ShootSpeed = 4;
+                    snprintf(effectText, sizeof(effectText), "药丸：射速提升！");
+                    effectDelay = 60;
                 break;
                 case 3:
                     player->ShootSpeed += 3;
-                    sprintf(effectText,"ShootSpeed  Down");
-                    effectDelay = 50;
+                    if (player->ShootSpeed > 30)player->ShootSpeed = 30;
+                    snprintf(effectText, sizeof(effectText), "药丸：射速降低");
+                    effectDelay = 60;
                 break;
                 case 4:
                     player->ShootRange += 10;
-                    sprintf(effectText,"ShootRange  Up");
-                    effectDelay = 50;
+                    snprintf(effectText, sizeof(effectText), "药丸：射程提升！");
+                    effectDelay = 60;
                 break;
                 case 5:
                     player->ShootRange -= 10;
-                    sprintf(effectText,"ShootRange  Down");
-                    effectDelay = 50;
+                    if (player->ShootRange < 12)player->ShootRange = 12;
+                    snprintf(effectText, sizeof(effectText), "药丸：射程降低");
+                    effectDelay = 60;
                 break;
                 case 6:
                     player->MoveSpeedLimit++;
-                    sprintf(effectText,"MoveSpeed  Up");
-                    effectDelay = 50;
+                    if (player->MoveSpeedLimit > 18)player->MoveSpeedLimit = 18;
+                    snprintf(effectText, sizeof(effectText), "药丸：移速提升！");
+                    effectDelay = 60;
                 break;
                 case 7:
                     player->MoveSpeedLimit--;
-                    sprintf(effectText,"MoveSpeed  Down");
-                    effectDelay = 50;
+                    if (player->MoveSpeedLimit < 4)player->MoveSpeedLimit = 4;
+                    snprintf(effectText, sizeof(effectText), "药丸：移速降低");
+                    effectDelay = 60;
                 break;
                 case 8:
                     player->hp = player->hp_max;

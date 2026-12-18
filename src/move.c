@@ -15,85 +15,124 @@ void MoveEntity(Entity* target)
     }
 }
 
+static int ApproachValue(int current, int target, int step)
+{
+    if (current < target)
+    {
+        current += step;
+        return (current > target) ? target : current;
+    }
+    if (current > target)
+    {
+        current -= step;
+        return (current < target) ? target : current;
+    }
+    return current;
+}
+
+static void MovePlayerAxis(int* coord, int* velocity)
+{
+    int delta = *velocity;
+    if (delta == 0)
+    {
+        return;
+    }
+
+    *coord += delta;
+    if (JudgeLocationValidPlayer())
+    {
+        return;
+    }
+
+    *coord -= delta;
+    int step = (delta > 0) ? 1 : -1;
+    int remaining = ABS(delta);
+    while (remaining > 0)
+    {
+        *coord += step;
+        if (!JudgeLocationValidPlayer())
+        {
+            *coord -= step;
+            *velocity = 0;
+            return;
+        }
+        remaining--;
+    }
+}
+
 void MovePlayer()
 {
-    if (player->vx == 0 && player->vy == 0 && player->ax == 0 &&player->ay == 0)return;
-        if (player->ax == 0)
+    int max_speed = (player->MoveSpeedLimit * 6 + 5) / 10;
+    if (max_speed < 3)
+    {
+        max_speed = 3;
+    }
+
+    int target_vx = player->ax * max_speed;
+    int target_vy = player->ay * max_speed;
+    if (player->ax != 0 && player->ay != 0)
+    {
+        int diag_speed = (int)lround((double)max_speed * 0.70710678);
+        if (diag_speed < 2)
         {
-            if (player->vx < 0)
-            {
-                player->vx += ACC_SPEED_STOP;
-            }else if (player->vx > 0)
-            {
-                player->vx -= ACC_SPEED_STOP;
-            }
-        }else
-        {
-            if (ABS(player->vx) < player->MoveSpeedLimit)
-            {
-                player->vx += player->ax;
-                IsLimitValue(&player->vx, player->MoveSpeedLimit);
-            }
+            diag_speed = 2;
         }
-        if (player->ay == 0)
+        target_vx = player->ax * diag_speed;
+        target_vy = player->ay * diag_speed;
+    }
+
+    int accel_x = (player->ax != 0) ? ACC_SPEED_START : ACC_SPEED_STOP;
+    int accel_y = (player->ay != 0) ? ACC_SPEED_START : ACC_SPEED_STOP;
+    if ((player->ax > 0 && player->vx < 0) || (player->ax < 0 && player->vx > 0))
+    {
+        accel_x = ACC_SPEED_START * 2;
+    }
+    if ((player->ay > 0 && player->vy < 0) || (player->ay < 0 && player->vy > 0))
+    {
+        accel_y = ACC_SPEED_START * 2;
+    }
+
+    player->vx = ApproachValue(player->vx, target_vx, accel_x);
+    player->vy = ApproachValue(player->vy, target_vy, accel_y);
+
+    MovePlayerAxis(&player->x, &player->vx);
+    MovePlayerAxis(&player->y, &player->vy);
+
+    NextRoom = PlayerReachDoor();
+    if (NextRoom != NULL)
+    {
+        if (NextRoom == room->U)
         {
-            if (player->vy < 0)
-            {
-                player->vy += ACC_SPEED_STOP;
-            }else if (player->vy > 0)
-            {
-                player->vy -= ACC_SPEED_STOP;
-            }
-        }else
-        {
-            if (ABS(player->vy) < player->MoveSpeedLimit)
-            {
-                player->vy += player->ay;
-                IsLimitValue(&player->vy, player->MoveSpeedLimit);
-            }
+            player->x = room->U->RoomWidth / 2 * SQUARE_SIZE;
+            player->y = (room->U->RoomHeight - 2) * SQUARE_SIZE;
+            player->vx = 0;
+            player->vy = 0;
         }
-        player->x += player->vx;
-        if (!JudgeLocationValidPlayer())
+        else if (NextRoom == room->D)
         {
-            player->x -= player->vx;
+            player->x = room->D->RoomWidth / 2 * SQUARE_SIZE;
+            player->y = SQUARE_SIZE;
+            player->vx = 0;
+            player->vy = 0;
         }
-        player->y += player->vy;
-        if (!JudgeLocationValidPlayer())
+        else if (NextRoom == room->R)
         {
-            player->y -= player->vy;
+            player->x = SQUARE_SIZE;
+            player->y = (room->R->RoomHeight / 2) * SQUARE_SIZE;
+            player->vx = 0;
+            player->vy = 0;
         }
-        NextRoom = PlayerReachDoor();
-        if (NextRoom != NULL)
+        else if (NextRoom == room->L)
         {
-            if (NextRoom == room->U)
-            {
-                player->x = room->U->RoomWidth/2*SQUARE_SIZE;
-                player->y = (room->U->RoomHeight-2)*SQUARE_SIZE;
-                player->vx = 0;
-                player->vy = 0;
-            }else if (NextRoom == room->D)
-            {
-                player->x = room->D->RoomWidth/2*SQUARE_SIZE;
-                player->y = SQUARE_SIZE;
-                player->vx = 0;
-                player->vy = 0;
-            }else if (NextRoom == room->R)
-            {
-                player->x = SQUARE_SIZE;
-                player->y = (room->R->RoomHeight/2)*SQUARE_SIZE;
-                player->vx = 0;
-                player->vy = 0;
-            }else if (NextRoom == room->L)
-            {
-                player->x = (room->L->RoomWidth-2)*SQUARE_SIZE;
-                player->y = (room->L->RoomHeight/2)*SQUARE_SIZE;
-                player->vx = 0;
-                player->vy = 0;
-            }
-            IsUpdateRoom = true;
+            player->x = (room->L->RoomWidth - 2) * SQUARE_SIZE;
+            player->y = (room->L->RoomHeight / 2) * SQUARE_SIZE;
+            player->vx = 0;
+            player->vy = 0;
         }
-        player->ax = 0;
-        player->ay = 0;
+        IsUpdateRoom = true;
+    }
+    player->ax = 0;
+    player->ay = 0;
 }
 
 void MoveBullet(Entity* target)
@@ -116,8 +155,8 @@ void MoveMonster(Entity* monster)
         if (monster->DetailType == FrowningGaper)
         {
             monster->MoveSpeed = 4;
-            monster->surface1 = IMG_Load("./external/image/FrowningGaper1.png");
-            monster->surface2 = IMG_Load("./external/image/FrowningGaper2.png");
+            monster->surface1 = AssetLoadSurface("./external/image/FrowningGaper1.png");
+            monster->surface2 = AssetLoadSurface("./external/image/FrowningGaper2.png");
         }
         if (monster->MoveWay == Straight)
         {
@@ -337,8 +376,8 @@ void MoveMonster(Entity* monster)
         if (monster->DetailType == FrowningGaper)
         {
             monster->MoveSpeed = 3;
-            monster->surface1 = IMG_Load("./external/image/Gaper1.png");
-            monster->surface2 = IMG_Load("./external/image/Gaper2.png");
+            monster->surface1 = AssetLoadSurface("./external/image/Gaper1.png");
+            monster->surface2 = AssetLoadSurface("./external/image/Gaper2.png");
         }
         RandomMove(monster);
     }

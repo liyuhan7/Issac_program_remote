@@ -46,12 +46,12 @@ void CreateMonstro(Room* ROOM)
 	BOSS->CanHurt = true;
 	BOSS->DamageValue = 1;
 	BOSS->SkillDelay = 7*FPS;
-	BOSS->surface = IMG_Load("./external/image/Monstro.png");
+	BOSS->surface = AssetLoadSurface("./external/image/Monstro.png");
 	BOSS->SurfaceSituation = 0;
-	BOSS->surface0 = IMG_Load("./external/image/Monstro.png");
-	BOSS->surface1 = IMG_Load("./external/image/Monstro1.png");
-	BOSS->surface2 = IMG_Load("./external/image/Monstro2.png");
-	BOSS->surface3 = IMG_Load("./external/image/Monstro3.png");
+	BOSS->surface0 = AssetLoadSurface("./external/image/Monstro.png");
+	BOSS->surface1 = AssetLoadSurface("./external/image/Monstro1.png");
+	BOSS->surface2 = AssetLoadSurface("./external/image/Monstro2.png");
+	BOSS->surface3 = AssetLoadSurface("./external/image/Monstro3.png");
 	AppendEntity(&ROOM->entities, BOSS);
 }
 
@@ -74,10 +74,10 @@ void CreateFlyDuke(Room* ROOM)
 	BOSS->CanHurt = true;
 	BOSS->DamageValue = 1;
 	BOSS->SkillDelay = 0;
-	BOSS->surface = IMG_Load("./external/image/FlyDuke1.png");
+	BOSS->surface = AssetLoadSurface("./external/image/FlyDuke1.png");
 	BOSS->SurfaceSituation = 1;
-	BOSS->surface1 = IMG_Load("./external/image/FlyDuke1.png");
-	BOSS->surface2 = IMG_Load("./external/image/FlyDuke2.png");
+	BOSS->surface1 = AssetLoadSurface("./external/image/FlyDuke1.png");
+	BOSS->surface2 = AssetLoadSurface("./external/image/FlyDuke2.png");
 	AppendEntity(&ROOM->entities, BOSS);
 }
 
@@ -99,11 +99,11 @@ void CreateGurdy(Room* ROOM)
 	BOSS->CanHurt = true;
 	BOSS->DamageValue = 1;
 	BOSS->SkillDelay = 3*FPS;
-	BOSS->surface = IMG_Load("./external/image/Gurdy1.png");
+	BOSS->surface = AssetLoadSurface("./external/image/Gurdy1.png");
 	BOSS->SurfaceSituation = 1;
-	BOSS->surface0 = IMG_Load("./external/image/Gurdy0.png");
-	BOSS->surface1 = IMG_Load("./external/image/Gurdy1.png");
-	BOSS->surface2 = IMG_Load("./external/image/Gurdy2.png");
+	BOSS->surface0 = AssetLoadSurface("./external/image/Gurdy0.png");
+	BOSS->surface1 = AssetLoadSurface("./external/image/Gurdy1.png");
+	BOSS->surface2 = AssetLoadSurface("./external/image/Gurdy2.png");
 	AppendEntity(&ROOM->entities, BOSS);
 }
 
@@ -347,10 +347,10 @@ void SkillBoss()
 			Monster->DetectWay = Round;
 			Monster->DetectRange = 2000;
 			Monster->CanFly = true;
-			Monster->surface = IMG_Load("./external/image/RedFly1.png");
+			Monster->surface = AssetLoadSurface("./external/image/RedFly1.png");
 			Monster->SurfaceSituation = 1;
-			Monster->surface1 = IMG_Load("./external/image/RedFly1.png");
-			Monster->surface2 = IMG_Load("./external/image/RedFly2.png");
+			Monster->surface1 = AssetLoadSurface("./external/image/RedFly1.png");
+			Monster->surface2 = AssetLoadSurface("./external/image/RedFly2.png");
 			AppendEntity(&(room->entities),Monster);
 		}
 		int count = 0;
@@ -427,10 +427,10 @@ void SkillBoss()
 					Monster->DetectWay = Round;
 					Monster->DetectRange = 2000;
 					Monster->CanFly = true;
-					Monster->surface = IMG_Load("./external/image/RedFly1.png");
+					Monster->surface = AssetLoadSurface("./external/image/RedFly1.png");
 					Monster->SurfaceSituation = 1;
-					Monster->surface1 = IMG_Load("./external/image/RedFly1.png");
-					Monster->surface2 = IMG_Load("./external/image/RedFly2.png");
+					Monster->surface1 = AssetLoadSurface("./external/image/RedFly1.png");
+					Monster->surface2 = AssetLoadSurface("./external/image/RedFly2.png");
 					AppendEntity(&(room->entities),Monster);
 				}
 			}
@@ -471,7 +471,7 @@ void CreateBossBuffet(int type)
 		double sin = dy / length;
 		if (cos >= 0 && sin >= -sqrt(2)/2 && sin <= sqrt(2)/2)//R
 		{
-			if (Boss->DetailType == Gurdy)Boss->surface = IMG_Load("./external/image/GurdyR.png");
+			if (Boss->DetailType == Gurdy)Boss->surface = AssetLoadSurface("./external/image/GurdyR.png");
 			CreateBuffetBoss(1,-1);
 			CreateBuffetBoss(1,1);
 			CreateBuffetBoss(1,0);
@@ -479,7 +479,7 @@ void CreateBossBuffet(int type)
 			CreateBuffetBoss(sqrt(3)/2,-0.5);
 		}else if (cos <= 0 && sin >= -sqrt(2)/2 && sin <= sqrt(2)/2)//L
 		{
-			if (Boss->DetailType == Gurdy)Boss->surface = IMG_Load("./external/image/GurdyL.png");
+			if (Boss->DetailType == Gurdy)Boss->surface = AssetLoadSurface("./external/image/GurdyL.png");
 			CreateBuffetBoss(-1,-1);
 			CreateBuffetBoss(-1,1);
 			CreateBuffetBoss(-1,0);
@@ -487,7 +487,7 @@ void CreateBossBuffet(int type)
 			CreateBuffetBoss(-sqrt(3)/2,-0.5);
 		}else if (sin <= 0 && cos >= -sqrt(2)/2 && cos <= sqrt(2)/2)//U
 		{
-			if (Boss->DetailType == Gurdy)Boss->surface = IMG_Load("./external/image/GurdyU.png");
+			if (Boss->DetailType == Gurdy)Boss->surface = AssetLoadSurface("./external/image/GurdyU.png");
 			CreateBuffetBoss(1,-1);
 			CreateBuffetBoss(-1,-1);
 			CreateBuffetBoss(0,-1);
@@ -495,7 +495,7 @@ void CreateBossBuffet(int type)
 			CreateBuffetBoss(0.5,-sqrt(3)/2);
 		}else if (sin >= 0 && cos >= -sqrt(2)/2 && cos <= sqrt(2)/2)//D
 		{
-			if (Boss->DetailType == Gurdy)Boss->surface = IMG_Load("./external/image/GurdyD.png");
+			if (Boss->DetailType == Gurdy)Boss->surface = AssetLoadSurface("./external/image/GurdyD.png");
 			CreateBuffetBoss(1,1);
 			CreateBuffetBoss(-1,1);
 			CreateBuffetBoss(0,1);
@@ -524,6 +524,6 @@ void CreateBuffetBoss(double vx,double vy)
 	Buffet->DelayTime = 60;
 	Buffet->CanHurt = true;
 	Buffet->DamageValue = Boss->DamageValue;
-	Buffet->surface = IMG_Load("./external/image/CommonBuffetHostile.png");
+	Buffet->surface = AssetLoadSurface("./external/image/CommonBuffetHostile.png");
 	AppendEntity(&(room->entities),Buffet);
 }

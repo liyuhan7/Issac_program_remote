@@ -8,9 +8,9 @@ int SelectDelay;
 int InterfaceInit(void)
 {
     BackgroundInit();
-    DrawInterfaceMayi(renderer);
-    DrawTittle(window, renderer);
-    DrawHintText(window, renderer);
+    DrawInterfaceMayi();
+    DrawTittle();
+    DrawHintText();
     return 0;
 }
 

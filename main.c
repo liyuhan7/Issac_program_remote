@@ -69,9 +69,18 @@ static int RunPlayerSelection(void)
 
 static void PrepareGameSession(void)
 {
+    if (!HasCustomSeed)
+    {
+        RunSeed = (unsigned int)time(NULL) ^ (SDL_GetTicks() * 2654435761u);
+    }
+    srand(RunSeed);
+    RunStartTicks = SDL_GetTicks();
+    IsPausedRequested = false;
+
     player = calloc(1, sizeof(Player));
     map = NULL;
     room = NULL;
+    Boss = NULL;
 
     CreatePlayer();
     CreateMap1();
@@ -79,8 +88,18 @@ static void PrepareGameSession(void)
     CreateMap3();
     CreateMap4();
 
+    ComputeMapGridCoordinates(map1);
+    ComputeMapGridCoordinates(map2);
+    ComputeMapGridCoordinates(map3);
+    ComputeMapGridCoordinates(map4);
+
     map = map1;
     room = map->head;
+    if (room != NULL)
+    {
+        room->IsVisited = true;
+    }
+    AudioUpdateBgm(false);
 }
 
 static void CleanupGameSession(void)
@@ -88,12 +107,33 @@ static void CleanupGameSession(void)
     FreeMap(map1);
     FreeMap(map2);
     FreeMap(map3);
+    FreeMap(map4);
+    map1 = NULL;
+    map2 = NULL;
+    map3 = NULL;
+    map4 = NULL;
+    map = NULL;
+    room = NULL;
+    NextRoom = NULL;
+    NextMap = NULL;
+    Boss = NULL;
     FreePlayer();
+    player = NULL;
 }
 
-int main(void)
+int main(int argc, char* argv[])
 {
     Uint32 frame_start;
+
+    for (int i = 1; i < argc - 1; i++)
+    {
+        if (strcmp(argv[i], "--seed") == 0)
+        {
+            RunSeed = (unsigned int)strtoul(argv[i + 1], NULL, 16);
+            HasCustomSeed = true;
+            break;
+        }
+    }
 
     InitScreen();
     InterfaceInit();
@@ -121,12 +161,35 @@ Start:
         SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0xFF);
         SDL_RenderClear(renderer);
         DoPlayer();
+        if (IsPausedRequested)
+        {
+            IsPausedRequested = false;
+            LoadSquares();
+            LoadEntities();
+            LoadPlayer();
+            DrawGameHud();
+            int pause_action = RunPauseMenu();
+            if (pause_action == 1)
+            {
+                CleanupGameSession();
+                goto Start;
+            }
+            if (pause_action == 2)
+            {
+                IsRunning = false;
+                EndType = 1;
+                break;
+            }
+            continue;
+        }
         UpdatePlayer();
         DoEntity();
         DetectRoom();
+        AudioUpdateBgm(Boss != NULL);
         LoadSquares();
         LoadEntities();
         LoadPlayer();
+        DrawGameHud();
         SDL_RenderPresent(renderer);
 
         DelayFrame(frame_start);
@@ -134,44 +197,46 @@ Start:
         UpdateMap();
     }
 
-    switch (EndType)
+    if (EndType == 2 || EndType == 3)
     {
-    case 1:
-        break;
-    case 2:
-        DrawDeathInterface();
+        if (EndType == 2)
         {
-            bool is_select = false;
-
-            while (!is_select)
-            {
-                while (SDL_PollEvent(&op))
-                {
-                    switch (op.type)
-                    {
-                    case SDL_QUIT:
-                        is_select = true;
-                    case SDL_KEYDOWN:
-                        if (op.key.keysym.sym == SDLK_SPACE)
-                        {
-                            CleanupGameSession();
-                            goto Start;
-                        }
-                        else if (op.key.keysym.sym == SDLK_ESCAPE)
-                        {
-                            is_select = true;
-                        }
-                        break;
-                    default:
-                        break;
-                    }
-                }
-
-                DelayFrame(frame_start);
-            }
+            DrawDeathInterface();
         }
-    default:
-        break;
+        else
+        {
+            DrawVictoryInterface();
+        }
+        bool is_select = false;
+
+        while (!is_select)
+        {
+            frame_start = SDL_GetTicks();
+            while (SDL_PollEvent(&op))
+            {
+                switch (op.type)
+                {
+                case SDL_QUIT:
+                    is_select = true;
+                    break;
+                case SDL_KEYDOWN:
+                    if (op.key.keysym.sym == SDLK_SPACE)
+                    {
+                        CleanupGameSession();
+                        goto Start;
+                    }
+                    else if (op.key.keysym.sym == SDLK_ESCAPE)
+                    {
+                        is_select = true;
+                    }
+                    break;
+                default:
+                    break;
+                }
+            }
+
+            DelayFrame(frame_start);
+        }
     }
 
     CleanupGameSession();
